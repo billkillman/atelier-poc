@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "jour": "2026-12-01",
+ "sujet_id": "jev-reproduction-rerankers",
+ "depot": "20261201_typed_decision_reranker_french_bm25",
+ "titre": "Un reranker pointwise à décision typée (probabilité oui/non, Qwen3-Reranker-0.6B ouvert) rivalise-t-il avec un cross-encoder multilingue pour reranker en français le top BM25 ?",
+ "debut": "2026-12-01T02:46:06Z",
+ "maj": "2026-12-01T02:46:06Z",
+ "statut": "en_cours",
+ "etape": "ecriture",
+ "detail": "le modèle écrit le notebook : protocole, deux approches, évaluation",
+ "iteration": 0,
+ "iterations_max": 3,
+ "sous_progression": null,
+ "etapes": [
+  {
+   "code": "ecriture",
+   "libelle": "Écriture du notebook",
+   "statut": "en_cours",
+   "debut": "2026-12-01T02:46:06Z",
+   "fin": null
+  },
+  {
+   "code": "essai",
+   "libelle": "Exécution à échelle réduite",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue_prealable",
+   "libelle": "Relecture avant l'échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "complete",
+   "libelle": "Échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue",
+   "libelle": "Revue de méthode",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "publication",
+   "libelle": "Publication",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  }
+ ],
+ "progression": 0.0,
+ "estimation_fin": "2026-12-01T04:06:06Z",
+ "resultat": null
+}
