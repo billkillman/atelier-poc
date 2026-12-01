@@ -5,10 +5,10 @@
  "depot": "20261201_granite_docling_french_pages_conversion",
  "titre": "Un petit VLM de conversion de page (Granite Docling V2, 500M et 2B) bat-il la chaîne Docling classique (layout + OCR + tableaux) sur des pages financières françaises ?",
  "debut": "2026-12-01T02:10:04Z",
- "maj": "2026-12-01T02:36:15Z",
+ "maj": "2026-12-01T02:37:02Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 2 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "detail": "itération 2 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.043,
+ "progression": 0.044,
  "estimation_fin": "2026-12-01T13:27:50Z",
  "resultat": null
 }
