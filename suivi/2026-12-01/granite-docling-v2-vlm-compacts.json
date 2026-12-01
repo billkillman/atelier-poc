@@ -5,10 +5,10 @@
  "depot": "20261201_granite_docling_french_pages_conversion",
  "titre": "Un petit VLM de conversion de page (Granite Docling V2, 500M et 2B) bat-il la chaîne Docling classique (layout + OCR + tableaux) sur des pages financières françaises ?",
  "debut": "2026-12-01T02:10:04Z",
- "maj": "2026-12-01T02:41:31Z",
- "statut": "en_cours",
- "etape": "essai",
- "detail": "itération 3 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "maj": "2026-12-01T02:41:44Z",
+ "statut": "echec",
+ "etape": "publication",
+ "detail": "",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -23,40 +23,46 @@
   {
    "code": "essai",
    "libelle": "Exécution à échelle réduite",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-01T02:31:50Z",
-   "fin": null
+   "fin": "2026-12-01T02:41:43Z"
   },
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "echec",
+   "debut": "2026-12-01T02:41:43Z",
+   "fin": "2026-12-01T02:41:44Z"
   }
  ],
- "progression": 0.049,
- "estimation_fin": "2026-12-01T13:53:50Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "echec",
+  "depot": "20261201_granite_docling_french_pages_conversion",
+  "raison": "la phase publique a échoué",
+  "cause": "methode",
+  "tentatives": 1
+ }
 }
