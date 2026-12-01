@@ -5,10 +5,10 @@
  "depot": "20261201_typed_decision_reranker_french_bm25",
  "titre": "Un reranker pointwise à décision typée (probabilité oui/non, Qwen3-Reranker-0.6B ouvert) rivalise-t-il avec un cross-encoder multilingue pour reranker en français le top BM25 ?",
  "debut": "2026-12-01T02:46:06Z",
- "maj": "2026-12-01T03:33:04Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-01T03:33:56Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,54 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-01T03:33:04Z",
-   "fin": null
+   "fin": "2026-12-01T03:33:48Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-01T03:33:48Z",
+   "fin": "2026-12-01T03:33:56Z"
   }
  ],
- "progression": 0.972,
- "estimation_fin": "2026-12-01T03:36:04Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261201_typed_decision_reranker_french_bm25",
+  "depot": "20261201_typed_decision_reranker_french_bm25",
+  "en_bref": "Le reranker ouvert à décision yes/no égale le cross-encoder multilingue en français et bat nettement BM25, mais l'échantillon est trop petit pour prouver l'équivalence. Il est plus lent, et la source n'est pas reproduite.",
+  "synthese": "ndcg_at_10 : Reranker à décision typée Qwen3-Reranker-0.6B 0,418 contre 0,418 pour Cross-encoder bge-reranker-v2-m3 (50 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "ndcg_at_10",
+  "libelle_metrique": "nDCG@10",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "Cross-encoder bge-reranker-v2-m3",
+    "role": "reference",
+    "valeur": 0.41759199431497523,
+    "ic95": [
+     0.30793153975066617,
+     0.5399166746874369
+    ]
+   },
+   {
+    "nom": "Reranker à décision typée Qwen3-Reranker-0.6B",
+    "role": "nouvelle",
+    "valeur": 0.41822737200328064,
+    "ic95": [
+     0.31727223593564985,
+     0.5322985707630246
+    ]
+   }
+  ],
+  "n_exemples": 50,
+  "jeu": "hotchpotch/NanoBEIR-fr-with-bm25",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
