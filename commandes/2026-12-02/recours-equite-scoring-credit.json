@@ -1,0 +1,376 @@
+{
+ "version": 1,
+ "jour": "2026-12-02",
+ "sujet_id": "recours-equite-scoring-credit",
+ "depot": "20261202_recourse_fairness_credit_counterfactuals",
+ "fiche": {
+  "sujet_id": "recours-equite-scoring-credit",
+  "titre": "Scoring crédit : un modèle « équitable » peut donner des conseils de recours plus coûteux aux groupes défavorisés",
+  "en_une_phrase": "Sur cinq jeux publics, corriger l'équité des décisions de crédit n'égalise pas l'effort demandé pour obtenir un accord. Preuve limitée : preprint, petits échantillons, méthodes classiques seulement.",
+  "probleme": "Un client refusé reçoit une explication « contrefactuelle » : ce qu'il devrait changer pour être accepté. Si cet effort est plus lourd pour un groupe protégé, le recours est inéquitable, même quand les taux d'acceptation sont corrigés. Cet effet n'était pas mesuré empiriquement.",
+  "comment_ca_marche": "Les auteurs mesurent l'écart d'effort entre groupes pour les clients refusés.\n\n1. Ils entraînent un modèle (régression logistique, forêt aléatoire ou gradient boosting), éventuellement après une correction d'équité des données.\n2. Pour chaque refusé, un générateur de **contrefactuel** (le profil le plus proche qui serait accepté) propose des changements.\n3. Trois générateurs sont comparés : What-If (cherche parmi des clients acceptés existants), NICE (copie des valeurs d'un client accepté proche, caractéristique par caractéristique) et MOC (algorithme évolutionnaire qui optimise plusieurs critères à la fois).\n4. Ils mesurent la proximité (distance de Gower, mesure de distance pour données mixtes), la parcimonie (nombre de variables modifiées) et la minimalité (marge au-dessus du seuil de décision).\n5. L'écart de charge est la moyenne du groupe défavorisé moins celle du groupe favorisé, plancher à 0.",
+  "demarche_experimentale": "Cinq jeux publics (German Credit, Taiwan Credit, FICO HELOC, Give Me Credit, Adult Income), trois modèles, trois générateurs, trois corrections d'équité. Jusqu'à 50 refusés par groupe, soit 3 357 évaluations. Tests de Friedman (comparaison non paramétrique entre méthodes).",
+  "resultats": [
+   {
+    "metrique": "Écart de proximité et de minimalité (plus bas = mieux), après correction par poids ou sur-échantillonnage uniforme",
+    "valeur": "Proximité 0,0121 et 0,0125 ; minimalité 0,234 et 0,270",
+    "comparaison": "Base non corrigée : 0,0076 et 0,200",
+    "conditions": "Moyennes sur les cinq jeux, trois modèles. Les poids corrigent pourtant l'équité des décisions dans certains cas (EOR de 1,331 à 1,000 sur HELOC, GLM).",
+    "citation": "reweighting and uniform resampling elevate the mean proximity gap to 0.0121 and 0.0125, respectively, and the minimality gap to 0.234 and 0.270, exceeding unmitigated baseline levels of 0.0076 and 0.200."
+   },
+   {
+    "metrique": "Écart de minimalité et de parcimonie avec ré-échantillonnage préférentiel (plus bas = mieux)",
+    "valeur": "Minimalité 0,0925 ; parcimonie 0,144",
+    "comparaison": "Minimalité de base : 0,200 ; parcimonie de base non précisée par la source",
+    "conditions": "Les tests de Friedman ne sont significatifs que pour la proximité (p = 0,0016), pas pour la minimalité (p = 0,580) ni la parcimonie (p = 0,706).",
+    "citation": "reducing the mean minimality gap to 0.0925 and lowering the sparsity gap to 0.144."
+   },
+   {
+    "metrique": "Générateur MOC contre What-If, écart de recours",
+    "valeur": "MOC proche de zéro ; What-If significativement pire (p < 0,05)",
+    "comparaison": "Différences entre générateurs significatives en minimalité (p = 0,0039) et proximité (p = 0,0136)",
+    "conditions": "Cinq jeux ; les différences entre classes de modèles ne sont pas significatives.",
+    "citation": "MOC consistently minimizes recourse burdens on unprivileged groups, achieving near-zero disparity across proximity and sparsity across all five benchmarks."
+   }
+  ],
+  "limites": [
+   "Seulement trois corrections classiques de prétraitement, de l'aveu des auteurs. Aucune méthode récente, aucune correction pendant l'entraînement ou après.",
+   "Échantillons faibles : German Credit n'a que 14 refusés non privilégiés. Mécanismes expliqués par des hypothèses non testées, de l'aveu des auteurs.",
+   "Conclusions plus fortes que les tests : minimalité non significative (p = 0,580) malgré la baisse annoncée. Jeux publics, sans données internes françaises ni XGBoost."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "0,0076 → 0,0121",
+    "libelle": "Écart moyen de distance de recours (proximité), de la base au rééquilibrage par poids : plus bas = mieux"
+   },
+   {
+    "valeur": "0,200 → 0,0925",
+    "libelle": "Écart de marge (minimalité) : base contre ré-échantillonnage préférentiel ; plus bas = mieux"
+   },
+   {
+    "valeur": "3 357",
+    "libelle": "Contrefactuels évalués au total (5 jeux, 3 modèles, 3 générateurs)"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Les corrections d'équité prédictive ne se traduisent pas directement en équité de recours en scoring crédit.",
+    "citation": "predictive fairness interventions do not directly translate to recourse fairness within credit scoring systems, as boundary adjustments can operate disparately on explanation distances."
+   },
+   {
+    "affirmation": "Les différences d'écart de recours entre classes de modèles ne sont pas statistiquement significatives.",
+    "citation": "The tests confirm that differences across model classes remain statistically non-significant across all evaluated recourse dimensions"
+   },
+   {
+    "affirmation": "Le générateur évolutionnaire multi-objectif MOC donne l'écart de recours le plus faible ; What-If aggrave la charge des non privilégiés.",
+    "citation": "Post-hoc pairwise comparisons confirm that What-If significantly exacerbates unprivileged effort burdens (p<0.05), whereas MOC preserves parity without imposing differential modification costs."
+   },
+   {
+    "affirmation": "Le ré-échantillonnage préférentiel améliore l'équité des décisions et réduit certains écarts de recours.",
+    "citation": "preferential boundary resampling achieves better alignment between outcome and recourse fairness."
+   },
+   {
+    "affirmation": "Le jeu German Credit n'a que 14 refusés non privilégiés dans le test.",
+    "citation": "German Credit, where the total test set contains 200 instances yielding 14 and 22 adverse instances for unprivileged and privileged groups, respectively"
+   },
+   {
+    "affirmation": "Les auteurs reconnaissent que l'étude se limite à des corrections conventionnelles.",
+    "citation": "This study focuses on conventional bias mitigation methods."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Contrefactuel",
+    "definition": "Profil minimalement modifié d'un client refusé qui serait accepté par le modèle ; sert d'explication actionnable (« augmentez X, réduisez Y »)."
+   },
+   {
+    "terme": "Recours algorithmique",
+    "definition": "Possibilité concrète, pour un client refusé, de changer sa situation pour obtenir une décision favorable."
+   },
+   {
+    "terme": "Statistical Parity Ratio (SPR)",
+    "definition": "Taux d'acceptation du groupe défavorisé divisé par celui du groupe favorisé. Acceptable entre 0,80 et 1,25 dans l'étude."
+   },
+   {
+    "terme": "Equal Opportunity Ratio (EOR)",
+    "definition": "Rapport des taux de vrais positifs (bons clients acceptés) entre groupe défavorisé et favorisé. Acceptable entre 0,80 et 1,25."
+   },
+   {
+    "terme": "Distance de Gower",
+    "definition": "Mesure de distance entre deux profils qui combine variables numériques et catégorielles."
+   },
+   {
+    "terme": "NSGA-II",
+    "definition": "Algorithme évolutionnaire qui cherche des solutions équilibrant plusieurs objectifs, sans les fusionner en un seul score."
+   },
+   {
+    "terme": "Test de Friedman",
+    "definition": "Test statistique non paramétrique comparant plusieurs méthodes sur les mêmes jeux de données."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Does Predictive Fairness Imply Recourse Fairness? An Empirical Study Across Models, Search and Mitigation Methods",
+    "url": "https://arxiv.org/abs/2611.39098",
+    "type": "primaire",
+    "date": "2026-12-01"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-01",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "La correction d'équité des décisions d'un scoring par boosting d'arbres égalise-t-elle l'effort de recours des clients refusés, selon le générateur de contrefactuels ?",
+  "hypothese": "Avec XGBoost, la correction par repondération réduit l'écart d'acceptation (equal_opportunity_ratio plus proche de 1) mais n'abaisse pas l'écart de proximité de recours entre sexes (écart > 0,005 en distance de Gower, intervalle bootstrap excluant 0), tandis qu'un générateur multi-objectif (MOC) le réduit d'au moins 50 % relativement à What-If.",
+  "reference": {
+   "nom": "XGBoost sans correction + contrefactuels What-If",
+   "description": "Classifieur XGBoost entraîné sur les données brutes ; pour chaque client refusé, le contrefactuel est le client accepté le plus proche (distance de Gower) parmi les données d'entraînement (What-If).",
+   "implementation": "xgboost.XGBClassifier (API scikit-learn, profondeur 3, 200 arbres) ; distance de Gower codée en numpy (plages normalisées, variables catégorielles par égalité) ; variables SEX, AGE, MARRIAGE, EDUCATION immuables.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "XGBoost repondéré + contrefactuels NICE et MOC",
+   "description": "Correction d'équité de prétraitement par repondération (Kamiran-Calders, poids par groupe × classe) puis contrefactuels générés par NICE (copie gloutonne de valeurs d'un voisin accepté) et MOC (optimisation évolutionnaire multi-objectif : validité, proximité, parcimonie).",
+   "implementation": "Poids passés à XGBClassifier via sample_weight ; NICE réimplémenté (voisin accepté le plus proche, substitution variable par variable jusqu'à franchir le seuil 0,5) ; MOC avec pymoo NSGA-II (population 40, 30 générations, objectifs : distance au seuil, distance de Gower, nombre de variables modifiées), solution valide la plus proche retenue.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "scikit-learn/credit-card-clients",
+   "config": "default",
+   "split_evaluation": "train",
+   "split_entrainement": "train",
+   "colonnes_utiles": "SEX (attribut protégé), LIMIT_BAL, EDUCATION, MARRIAGE, AGE, PAY_0, PAY_2 à PAY_6, BILL_AMT1 à BILL_AMT6, PAY_AMT1 à PAY_AMT6, default.payment.next.month (cible)",
+   "representativite": "Jeu de crédit à la consommation avec attribut sexe, 30 000 lignes donc assez de refusés par groupe (contrairement à German Credit) ; permet de tester l'affirmation centrale sur un boosting d'arbres. Le split unique `train` est découpé dans le notebook en 70 % d'entraînement et 30 % de test (stratifié par sexe et classe).",
+   "ecarts_donnees_reelles": "Crédit par carte à Taïwan (2005), non français ; les refusés sont des défauts prédits et non de vraies décisions d'octroi ; variables PAY_*/BILL_* très corrélées ; le sexe est un attribut sensible dont l'usage est encadré en Europe.",
+   "jeux_explores": [
+    {
+     "nom": "scikit-learn/credit-card-clients",
+     "url": "https://huggingface.co/datasets/scikit-learn/credit-card-clients",
+     "acces": "hub_libre",
+     "adequation": "30 000 lignes de défaut de paiement avec SEX et variables mixtes, licence cc0.",
+     "decision": "retenu",
+     "raison": "Chargeable, volumineux, attribut protégé explicite, licence permissive."
+    },
+    {
+     "nom": "SMVaddadi/propensity-data-uci-taiwan-credit",
+     "url": "https://huggingface.co/datasets/SMVaddadi/propensity-data-uci-taiwan-credit",
+     "acces": "hub_libre",
+     "adequation": "Même jeu Taiwan Credit en miroir parquet (cc-by-4.0).",
+     "decision": "ecarte",
+     "raison": "Doublon du jeu retenu, licence moins permissive."
+    },
+    {
+     "nom": "SMVaddadi/propensity-data-uci-german-credit",
+     "url": "https://huggingface.co/datasets/SMVaddadi/propensity-data-uci-german-credit",
+     "acces": "hub_libre",
+     "adequation": "1 000 demandes, variables mixtes, très proche du crédit à la consommation.",
+     "decision": "ecarte",
+     "raison": "Trop petit : 14 refusés non privilégiés en test, aucune puissance statistique."
+    },
+    {
+     "nom": "mstz/heloc",
+     "url": "https://huggingface.co/datasets/mstz/heloc",
+     "acces": "hub_libre",
+     "adequation": "Variables de bureau de crédit, 10 459 lignes.",
+     "decision": "ecarte",
+     "raison": "Pas d'attribut protégé direct (proxy d'ancienneté) et licence floue."
+    },
+    {
+     "nom": "algcache/GiveMeSomeCredit",
+     "url": "https://huggingface.co/datasets/algcache/GiveMeSomeCredit",
+     "acces": "hub_libre",
+     "adequation": "150 000 emprunteurs, protégé : âge.",
+     "decision": "ecarte",
+     "raison": "Archive zip sans colonnes lisibles (HTTP 500) et licence inconnue."
+    },
+    {
+     "nom": "xaheli/HMDA_LAR_2017-23",
+     "url": "https://huggingface.co/datasets/xaheli/HMDA_LAR_2017-23",
+     "acces": "hub_libre",
+     "adequation": "Vraies décisions de refus avec race et sexe dans la source.",
+     "decision": "ecarte",
+     "raison": "En-têtes absents, colonnes à recoder : hors budget."
+    },
+    {
+     "nom": "mcavs/recourse-fairness (dépôt GitHub de l'étude, R)",
+     "url": "https://github.com/mcavs/recourse-fairness",
+     "acces": "telechargement_libre",
+     "adequation": "Splits et résultats précalculés des cinq jeux de l'étude.",
+     "decision": "ecarte",
+     "raison": "Hors Hub, sans licence, code en R."
+    }
+   ]
+  },
+  "metriques": [
+   "recourse_proximity_gap",
+   "recourse_sparsity_gap",
+   "recourse_minimality_gap",
+   "equal_opportunity_ratio",
+   "auc",
+   "counterfactual_validity",
+   "runtime_seconds_per_instance"
+  ],
+  "metrique_principale": "recourse_proximity_gap",
+  "sens": "min",
+  "protocole": "Le jeu n'a qu'un split `train` : découpage dans le notebook en 70 % entraînement / 30 % test, stratifié par sexe et classe. Quatre configurations : {sans correction, repondération} × générateurs {What-If, NICE, MOC}. Pour chaque configuration, jusqu'à 200 refusés par sexe au test (80 pour MOC). Écart de recours = max(0, moyenne du groupe défavorisé − moyenne du groupe favorisé) sur proximité (Gower), parcimonie (variables modifiées) et minimalité (marge au-dessus du seuil) ; groupe défavorisé = celui qui a la charge moyenne la plus haute. Intervalles de confiance par bootstrap (1 000 rééchantillonnages) des écarts, comparaisons appariées entre générateurs (Wilcoxon) et test de Friedman. Trois tirages de découpage pour mesurer la variabilité. Contrôle : taux de validité des contrefactuels (seuls les valides sont comptés) et part de refusés sans contrefactuel.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "Mêmes modèles (XGBoost, pas de poids téléchargés) ; à l'échelle réduite : sous-échantillon de 6 000 lignes, 20 refusés par sexe (10 pour MOC), MOC avec population 20 et 10 générations, un seul tirage.",
+  "dependances": [
+   "pymoo"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "application_id",
+     "type": "string",
+     "description": "Identifiant pseudonymisé de la demande"
+    },
+    {
+     "colonne": "decision_date",
+     "type": "datetime",
+     "description": "Date de la décision, pour le découpage temporel"
+    },
+    {
+     "colonne": "default_label",
+     "type": "int",
+     "description": "1 si défaut observé sur l'horizon défini, 0 sinon"
+    },
+    {
+     "colonne": "protected_group",
+     "type": "string",
+     "description": "Attribut de groupe utilisé pour l'audit seulement (jamais comme variable du modèle), selon l'accord de la conformité"
+    },
+    {
+     "colonne": "features_numeric",
+     "type": "float (plusieurs colonnes)",
+     "description": "Variables numériques du modèle en production (revenus, endettement, ancienneté, incidents)"
+    },
+    {
+     "colonne": "features_categorical",
+     "type": "string (plusieurs colonnes)",
+     "description": "Variables catégorielles du modèle (situation, type de contrat, produit)"
+    },
+    {
+     "colonne": "mutable_flag",
+     "type": "bool (par variable)",
+     "description": "Indique si la variable peut raisonnablement être modifiée par le client"
+    }
+   ],
+   "volume_conseille": "Au moins 30 000 demandes avec au moins 300 refusés par groupe d'audit, sur 2 ans.",
+   "metriques_metier": "Écart de charge de recours entre groupes (proximité, parcimonie), taux de contrefactuels valides, équité des décisions (equal_opportunity_ratio) avant et après correction.",
+   "garde_fous": "Résultats d'audit uniquement exploratoires, jamais utilisés pour décider ni communiquer à un client ; attributs protégés conservés hors du modèle ; validation préalable de la conformité (RGPD) ; contrefactuels n'incluant que des variables actionnables.",
+   "prescriptions": [
+    "Au moins 300 clients refusés par groupe d'audit au test, sinon les intervalles de confiance sont trop larges.",
+    "Utiliser les variables du modèle réellement en production et le même seuil de décision.",
+    "Label de défaut observé sur un horizon fixe et documenté, sans fuite d'information postérieure à la décision.",
+    "Découpage temporel : entraînement sur la période ancienne, test sur la plus récente.",
+    "Marquer les variables immuables ou non actionnables (âge, nationalité, situation) avant de générer les contrefactuels.",
+    "Pseudonymiser les identifiants et exclure les données non nécessaires au modèle ; accord de la conformité sur l'attribut de groupe.",
+    "Conserver la version du modèle, le seuil et la graine pour la traçabilité de l'audit."
+   ],
+   "preparation": "Extraire les demandes de crédit aux particuliers décidées sur la période, joindre les variables du modèle de scoring et le comportement de remboursement observé, filtrer les dossiers incomplets, puis échantillonner de façon à garantir un effectif minimal de refusés par groupe. Joindre l'attribut de groupe dans une table séparée réservée à l'audit."
+  },
+  "duree_estimee_minutes": 15,
+  "analyse_materiel": "XGBoost sur environ 30 000 lignes et quelques centaines de contrefactuels (NICE, What-If en numpy, MOC par pymoo avec petite population) tiennent sur 2 cœurs en moins de 20 minutes ; aucun modèle de plus de 1 Md de paramètres.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {},
+  "jeu": {
+   "id": "scikit-learn/credit-card-clients",
+   "config": "default",
+   "splits": [
+    "train"
+   ],
+   "licence": "cc0-1.0",
+   "colonnes": {
+    "ID": "Value",
+    "LIMIT_BAL": "Value",
+    "SEX": "Value",
+    "EDUCATION": "Value",
+    "MARRIAGE": "Value",
+    "AGE": "Value",
+    "PAY_0": "Value",
+    "PAY_2": "Value",
+    "PAY_3": "Value",
+    "PAY_4": "Value",
+    "PAY_5": "Value",
+    "PAY_6": "Value",
+    "BILL_AMT1": "Value",
+    "BILL_AMT2": "Value",
+    "BILL_AMT3": "Value",
+    "BILL_AMT4": "Value",
+    "BILL_AMT5": "Value",
+    "BILL_AMT6": "Value",
+    "PAY_AMT1": "Value",
+    "PAY_AMT2": "Value",
+    "PAY_AMT3": "Value",
+    "PAY_AMT4": "Value",
+    "PAY_AMT5": "Value",
+    "PAY_AMT6": "Value",
+    "default.payment.next.month": "Value"
+   },
+   "exemple": {
+    "ID": 1,
+    "LIMIT_BAL": 20000.0,
+    "SEX": 2,
+    "EDUCATION": 2,
+    "MARRIAGE": 1,
+    "AGE": 24,
+    "PAY_0": 2,
+    "PAY_2": 2,
+    "PAY_3": -1,
+    "PAY_4": -1,
+    "PAY_5": -2,
+    "PAY_6": -2,
+    "BILL_AMT1": 3913,
+    "BILL_AMT2": 3102.0,
+    "BILL_AMT3": 689.0,
+    "BILL_AMT4": 0,
+    "BILL_AMT5": 0.0,
+    "BILL_AMT6": 0.0,
+    "PAY_AMT1": 0.0,
+    "PAY_AMT2": 689.0,
+    "PAY_AMT3": 0.0,
+    "PAY_AMT4": 0.0,
+    "PAY_AMT5": 0.0,
+    "PAY_AMT6": 0.0,
+    "default.payment.next.month": 1
+   },
+   "lignes": {
+    "train": 30000
+   }
+  },
+  "paquets": {
+   "pymoo": {
+    "paquet": "pymoo",
+    "derniere_version": "0.6.2",
+    "licence": "",
+    "auteur": "Julian Blank <blankjul@outlook.com>",
+    "source": ""
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
