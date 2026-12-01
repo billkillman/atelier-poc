@@ -2,6 +2,34 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-01",
+   "sujet_id": "granite-docling-v2-vlm-compacts",
+   "depot": "20261201_granite_docling_french_pages_conversion",
+   "titre": "Un petit VLM de conversion de page (Granite Docling V2, 500M et 2B) bat-il la chaîne Docling classique (layout + OCR + tableaux) sur des pages financières françaises ?",
+   "statut": "echec",
+   "iterations": 3,
+   "raison": "la phase publique a échoué",
+   "cause": "methode",
+   "duree_minutes": 31.7,
+   "consommation": {
+    "claude:poc_code:granite-docling-v2-vlm-compacts": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 1306.0,
+     "cout_equivalent_usd": 4.5789,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:granite-docling-v2-vlm-compacts": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 533.6,
+     "cout_equivalent_usd": 2.4515,
+     "recherches_web": 0
+    }
+   },
+   "tentatives": 1
+  },
+  {
    "jour": "2026-11-27",
    "sujet_id": "decision-models-multilingue-calibration-14-langues",
    "depot": "20261127_seuil_confiance_multilingue_calibration_massive",
