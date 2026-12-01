@@ -5,10 +5,10 @@
  "depot": "20261201_typed_decision_reranker_french_bm25",
  "titre": "Un reranker pointwise à décision typée (probabilité oui/non, Qwen3-Reranker-0.6B ouvert) rivalise-t-il avec un cross-encoder multilingue pour reranker en français le top BM25 ?",
  "debut": "2026-12-01T02:46:06Z",
- "maj": "2026-12-01T03:27:58Z",
+ "maj": "2026-12-01T03:28:35Z",
  "statut": "en_cours",
- "etape": "revue_prealable",
- "detail": "relecture de la méthode sur l'échelle réduite",
+ "etape": "complete",
+ "detail": "sur GPU GPU T4 (Google Colab)",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -30,15 +30,15 @@
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-01T03:27:58Z",
-   "fin": null
+   "fin": "2026-12-01T03:28:35Z"
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-01T03:28:35Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.726,
- "estimation_fin": "2026-12-01T03:56:58Z",
+ "progression": 0.736,
+ "estimation_fin": "2026-12-01T03:56:35Z",
  "resultat": null
 }
