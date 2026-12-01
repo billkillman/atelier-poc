@@ -1,0 +1,464 @@
+{
+ "version": 1,
+ "jour": "2026-12-01",
+ "sujet_id": "granite-docling-v2-vlm-compacts",
+ "depot": "20261201_granite_docling_french_pages_conversion",
+ "fiche": {
+  "sujet_id": "granite-docling-v2-vlm-compacts",
+  "titre": "Granite Docling V2 : deux petits VLM ouverts convertissent une page en document structuré, mais sans preuve en français",
+  "en_une_phrase": "IBM publie deux VLM compacts sous Apache 2.0, déjà intégrés à Docling, qui transforment une image de page en balisage structuré. Ils arrivent en tête sur 10 benchmarks selon les auteurs, mais rien n'est mesuré en français.",
+  "probleme": "Convertir une page (PDF ou scan) en données exploitables suppose de récupérer le texte dans l'ordre de lecture, les tableaux avec leurs cellules, les formules et la position de chaque élément. Les chaînes classiques enchaînent des modèles spécialisés : détection de mise en page, OCR, structure de tableaux. Elles sont précises sur les cas prévus, mais une erreur se propage d'étape en étape, et chaque nouveau type de page exige un modèle de plus. Les grands VLM généralistes (modèles qui lisent une image et produisent du texte) évitent cette cascade. Ils sont toutefois lents et sautent du contenu sur les pages denses. Enfin, les petits VLM spécialisés produisent surtout du Markdown, qui perd la mise en page.",
+  "comment_ca_marche": "Un seul modèle lit l'image de la page et en écrit la version structurée en une passe.\n\n1. **Découpe** : la page est découpée en tuiles de 512 × 512 pixels (jusqu'à 32, plus une vignette de la page entière). Les petits caractères sont ainsi lus à leur taille réelle.\n2. **Lecture visuelle** : un encodeur d'images (SigLIP2) transforme chaque tuile en vecteurs, puis les compresse en 64 ou 256 « jetons visuels ».\n3. **Routage (modèle 500M seulement)** : un minuscule classifieur juge si la page est dense (journal, petits caractères). Si c'est le cas, la page est réencodée avec 4 fois plus de jetons par tuile.\n4. **Écriture** : un petit modèle de langage (Granite 4.0) génère la page en **DocLang**, un balisage XML ouvert. Chaque élément y porte son type (titre, paragraphe, tableau, formule…), sa boîte sur la page et sa place dans l'ordre de lecture. Les tableaux sont codés cellule par cellule, les formules en LaTeX. Chaque balise et chaque coordonnée tient en un seul jeton, ce qui raccourcit la sortie.\n5. **Accélération** : des têtes auxiliaires proposent 3 jetons d'avance, que le modèle valide en une seule passe. C'est le « décodage spéculatif ».\n6. **Export** : Docling convertit le DocLang en Markdown, HTML ou JSON.\n\nUn **prompt de tâche** (par exemple `<doclang> [<table>]`) limite la sortie aux tableaux seuls, ou au texte avec ses boîtes, sans payer le décodage du reste. Le modèle ne suit pas d'instructions libres.\n\n**Ce qui est nouveau** : l'entraînement se termine par de l'apprentissage par renforcement (GRPO). Le modèle génère 16 versions d'une même page, chacune notée par 37 récompenses automatiques, et renforce les meilleures. La note est attribuée élément par élément, et non à la page entière. Cela pénalise précisément les boucles de répétition, les blocs inventés et les blocs oubliés.",
+  "demarche_experimentale": "Évaluation menée par les auteurs sur 10 benchmarks (20 502 pages). Huit sont publics : OmniDocBench 1.6, DocLayNet v1, MDPBench (17 langues), ParseBench v1 et v2, olmOCR-Bench, RealDocBench (finance, médical, crédit immobilier) et VAREX (formulaires). Deux sont internes et non publiés. Les auteurs ont réannoté la vérité terrain en DocLang selon une politique unique (OmniDocBench entièrement à la main). Les sorties des 9 systèmes concurrents, tous open source, sont converties en DocLang par le code de Docling, puis notées par un même scorer. Métrique principale : 1−NED, la similarité caractère par caractère sur tout le contenu de la page (plus haut = mieux), pondérée par le nombre de caractères. Les tableaux sont notés par TEDS, la mise en page par TORE F1. La vitesse est mesurée en pages/s sur un H100 avec vLLM, sur 2 078 pages de ParseBench.",
+  "resultats": [
+   {
+    "metrique": "Contenu de page, 1−NED (plus haut = mieux)",
+    "valeur": "95,8 (2B)",
+    "comparaison": "dots.mocr 93,5 ; MinerU2.5-Pro 93,0",
+    "conditions": "10 benchmarks, 20 502 pages, vérité terrain réannotée par les auteurs",
+    "citation": "Granite Docling V2 2B has the highest pooled score (95.8), 2.3 points ahead of dots.mocr (93.5) and 2.8 ahead of MinerU2.5-Pro (93.0)"
+   },
+   {
+    "metrique": "Précision et débit du 500M",
+    "valeur": "94,0 à 18,5 pages/s",
+    "comparaison": "5,7 fois plus rapide que dots.mocr ; Nemotron 3.5 Parse : 91,6 à 20,4 pages/s",
+    "conditions": "Un H100, vLLM, décodage spéculatif, pic sur 8 à 256 pages simultanées",
+    "citation": "Granite Docling V2 500M reaches 94.0 at 18.5 pages/s, 5.7 times the speed of dots.mocr (Figure 1)."
+   },
+   {
+    "metrique": "1−NED sur documents métier",
+    "valeur": "91,3 (RealDocBench) ; 97,7 (VAREX)",
+    "comparaison": "81,5 et 89,3 pour le meilleur autre système",
+    "conditions": "RealDocBench : 580 pages (finance, médical, crédit immobilier) ; VAREX : 1 777 formulaires",
+    "citation": "most clearly on RealDocBench (91.3 against 81.5 for the best other system), VAREX (97.7 against 89.3)"
+   },
+   {
+    "metrique": "Tableaux (TEDS) et formules",
+    "valeur": "TEDS 89,8 ; formules 94,6",
+    "comparaison": "En retrait : Chandra OCR 2 obtient 92,1 et 97,2",
+    "conditions": "Moyenne sur les 10 benchmarks, TEDS calculé sur les tableaux appariés",
+    "citation": "Against the strongest systems, Granite Docling V2 2B trails by 2.3 points on table structure (TEDS) and 2.6 points on formulas, while it leads on layout (Table 7)."
+   },
+   {
+    "metrique": "Mise en page, TORE F1",
+    "valeur": "90,9 (2B) ; 89,8 (500M)",
+    "comparaison": "MinerU2.5-Pro 87,6",
+    "conditions": "F1 au pixel, moyenne par page sur les 10 benchmarks",
+    "citation": "Granite Docling V2 2B reaches 90.9 TORE F1 and Granite Docling V2 500M 89.8, ahead of MinerU2.5-Pro (87.6)."
+   },
+   {
+    "metrique": "Gain du renforcement (GRPO) sur le fine-tuning supervisé",
+    "valeur": "+1,3 pt (2B) ; +6,5 pts (500M)",
+    "comparaison": "Pages illisibles : de 94 à 14 (2B), de 184 à 46 (500M)",
+    "conditions": "Score moyen sur les 10 benchmarks, entraînement sur 32 000 pages",
+    "citation": "RL adds 1.3 points to the pooled score of Granite Docling V2 2B and 6.5 points to that of Granite Docling V2 500M, and cuts the unparseable pages from 94 to 14 and from 184 to 46."
+   }
+  ],
+  "limites": [
+   "Les auteurs ont tout fait eux-mêmes : vérité terrain réannotée et scorer maison, qui sert aussi de récompense pendant l'entraînement par renforcement. Les scores ne sont pas comparables aux classements officiels, mais les prédictions sont publiées et vérifiables.",
+   "Français : 2,4 % des pages de pré-entraînement, et aucun score isolé sur le français ni sur des documents internes français. La fiche modèle et le rapport donnent des tailles et des scores légèrement différents.",
+   "Selon les auteurs, sur les pages denses, les petits caractères (mentions légales, notes de tableaux) perdent des caractères, voire des lignes entières. Le manuscrit reste plus difficile, et des tableaux juxtaposés sont parfois fusionnés.",
+   "C'est un convertisseur, pas un extracteur : il ne répond à aucune question. L'extraction de champs ciblés exige une étape en aval. Les versions « Flash », plus rapides, sont réservées aux éditions IBM watsonx."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "95,8",
+    "libelle": "Score de contenu du 2B (plus haut = mieux), contre 93,5 pour le meilleur concurrent"
+   },
+   {
+    "valeur": "18,5 pages/s",
+    "libelle": "Débit du modèle 500M sur un GPU H100, pour un score de 94,0"
+   },
+   {
+    "valeur": "2,4 %",
+    "libelle": "Part des pages en français dans les données de pré-entraînement"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Selon les auteurs, le modèle 2B obtient 95,8 de score de contenu sur les dix benchmarks, devant tous les autres systèmes évalués (meilleur concurrent : dots.mocr, 93,5).",
+    "citation": "Granite Docling V2 2B reaches 95.8 content 1−1-NED over the ten benchmarks, ahead of every other system we evaluated (best other: dots.mocr at 93.5)"
+   },
+   {
+    "affirmation": "Les deux modèles sont publiés sous licence Apache 2.0 et tournent avec Transformers, vLLM et Docling.",
+    "citation": "Both models are released under the Apache 2.0 license and can be run with Hugging Face Transformers, vLLM [28], and through Docling."
+   },
+   {
+    "affirmation": "DocLang est une spécification ouverte, portée par un groupe fondé notamment par IBM, NVIDIA et ABBYY, et lue nativement par Docling et ABBYY FineReader Engine.",
+    "citation": "DocLang is an open specification developed by a working group founded by IBM, NVIDIA, Red Hat, ABBYY and HumanSignal, hosted as a Joint Development Foundation project under LF AI & Data, and it is supported natively by Docling and ABBYY FineReader Engine."
+   },
+   {
+    "affirmation": "Les scores sont calculés sur une vérité terrain réannotée par les auteurs et ne sont pas comparables aux scores officiels des benchmarks.",
+    "citation": "Scores are computed against our revised ground truth and are not comparable with scores published on the original benchmarks or by the systems' authors."
+   },
+   {
+    "affirmation": "Le français ne représente qu'environ 2,4 % des pages avec texte du corpus de pré-entraînement.",
+    "citation": "| English | 33.8% | French | 2.4% |"
+   },
+   {
+    "affirmation": "Les auteurs reconnaissent des pertes de caractères, voire de lignes, sur les très petits caractères des pages denses, comme les mentions légales.",
+    "citation": "very small print on dense pages (listings, legal notices, footnotes in tables) loses characters and occasionally whole lines."
+   },
+   {
+    "affirmation": "L'apprentissage par renforcement ajoute 1,3 point au 2B et 6,5 points au 500M par rapport au fine-tuning supervisé.",
+    "citation": "RL adds 1.3 points to the pooled score of Granite Docling V2 2B and 6.5 points to that of Granite Docling V2 500M"
+   },
+   {
+    "affirmation": "Le modèle n'accepte que les prompts DocLang prévus : il ne suit pas d'instructions libres et ne répond pas à des questions.",
+    "citation": "The model only takes <doclang> and these task prompts; it does not follow free-form instructions or answer questions."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "VLM",
+    "definition": "Modèle vision-langage : il prend une image en entrée et produit du texte. Ici, il lit une page et en écrit la version structurée."
+   },
+   {
+    "terme": "DocLang",
+    "definition": "Balisage XML ouvert pour décrire un document. Chaque élément y porte son type, sa position sur la page et sa place dans l'ordre de lecture."
+   },
+   {
+    "terme": "1−NED",
+    "definition": "Similarité entre le texte produit et le texte attendu, mesurée caractère par caractère (1 moins la distance d'édition normalisée). Plus haut = mieux ; 100 = identique."
+   },
+   {
+    "terme": "TEDS",
+    "definition": "Score de similarité entre deux tableaux, qui compare à la fois la structure (lignes, cellules fusionnées) et le texte des cellules. Plus haut = mieux."
+   },
+   {
+    "terme": "TORE F1",
+    "definition": "Score de mise en page calculé au pixel : mesure à quel point les zones détectées recouvrent les zones attendues. Plus haut = mieux."
+   },
+   {
+    "terme": "GRPO",
+    "definition": "Méthode d'apprentissage par renforcement : le modèle génère plusieurs réponses à une même entrée, chacune est notée, et le modèle renforce celles qui dépassent la moyenne du groupe."
+   },
+   {
+    "terme": "Décodage spéculatif",
+    "definition": "Accélération de la génération : des têtes légères proposent plusieurs jetons d'avance, que le modèle principal valide en une seule passe. La sortie reste identique."
+   },
+   {
+    "terme": "OTSL",
+    "definition": "Codage compact des tableaux, cellule par cellule, avec cinq jetons (cellule, fusions, saut de ligne). Il est plus court que le HTML et produit toujours une grille valide."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Granite Docling V2: Technical Report (arXiv 2611.37727)",
+    "url": "https://arxiv.org/abs/2611.37727",
+    "type": "primaire",
+    "date": "2026-11-27"
+   },
+   {
+    "titre": "Granite Docling V2: Compact Vision-Language Models for End-to-End Document Conversion (blog IBM sur Hugging Face)",
+    "url": "https://huggingface.co/blog/ibm-granite/granite-docling-v2-compact-vision-language-models",
+    "type": "primaire",
+    "date": "2026-11-30"
+   },
+   {
+    "titre": "Fiche modèle ibm-granite/granite-docling-v2-2b",
+    "url": "https://huggingface.co/ibm-granite/granite-docling-v2-2b",
+    "type": "primaire",
+    "date": "2026-11-23"
+   },
+   {
+    "titre": "docling-project/docling v2.155.0 (notes de version)",
+    "url": "https://github.com/docling-project/docling/releases/tag/v2.155.0",
+    "type": "primaire",
+    "date": "2026-11-30"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-11-27",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un petit VLM de conversion de page (Granite Docling V2, 500M et 2B) bat-il la chaîne Docling classique (layout + OCR + tableaux) sur des pages financières françaises ?",
+  "hypothese": "Sur des pages financières françaises, Granite Docling V2 2B atteint une similarité de contenu (1−NED) supérieure d'au moins 5 points à la chaîne Docling classique, avec moins de 1 % de sorties invalides ou en boucle ; le 500M reste à moins de 3 points du 2B.",
+  "reference": {
+   "nom": "Docling classique (layout + OCR + TableFormer)",
+   "description": "Chaîne Docling par défaut sur image de page : détection de mise en page, OCR, structure de tableaux, export Markdown.",
+   "implementation": "Package docling (DocumentConverter) avec le pipeline PDF standard appliqué à l'image de chaque page, OCR activé, langue française ; export Markdown. Version fixée avec les mêmes dépendances que le VLM.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Granite Docling V2 (500M et 2B)",
+   "description": "Un seul VLM lit l'image de la page et écrit un balisage DocLang (texte, tableaux cellule par cellule, ordre de lecture), converti ensuite en Markdown par Docling.",
+   "implementation": "transformers>=5.23 (AutoModelForImageTextToText + AutoProcessor), prompt <doclang>, décodage glouton, max_new_tokens borné, skip_special_tokens=False, routeur de densité via predict_fine_route comme dans la fiche modèle ; conversion DocLang vers Markdown par DocLangDocDeserializer de docling-core. Inférence par lots en float16 sur T4.",
+   "modeles_hf": [
+    "ibm-granite/granite-docling-v2-2b",
+    "ibm-granite/granite-docling-v2-500m"
+   ],
+   "modeles_hf_sandbox": [
+    "ibm-granite/granite-docling-v2-500m"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "vidore/vidore_v3_finance_fr",
+   "config": "corpus",
+   "split_evaluation": "test",
+   "split_entrainement": "",
+   "colonnes_utiles": "image de la page, markdown de la page, identifiant de document, numéro de page (noms détectés à l'exécution)",
+   "representativite": "Seul jeu chargeable de pages de documents financiers français en image avec transcription Markdown ; mélange texte dense, tableaux et graphiques, ce qui sollicite la mise en page et l'ordre de lecture.",
+   "ecarts_donnees_reelles": "Seulement 5 documents sources (rapports d'entreprise, pas de pièces client : relevés, avis d'imposition, fiches de paie, RIB) ; le Markdown de référence est probablement produit par machine, donc bruité et sans vérité terrain cellule par cellule ; aucune comparaison à un OCR commercial ni extraction de champs.",
+   "jeux_explores": [
+    {
+     "nom": "vidore/vidore_v3_finance_fr",
+     "url": "https://huggingface.co/datasets/vidore/vidore_v3_finance_fr",
+     "acces": "hub_libre",
+     "adequation": "2 384 pages financières françaises en image avec Markdown, CC-BY-4.0.",
+     "decision": "retenu",
+     "raison": "Seul jeu chargeable en français financier avec référence page par page."
+    },
+    {
+     "nom": "pulsia/fr-bench-pdf2md",
+     "url": "https://huggingface.co/datasets/pulsia/fr-bench-pdf2md",
+     "acces": "hub_libre",
+     "adequation": "Pages françaises difficiles avec tests unitaires (texte, ordre, tableaux), mais format de fichiers PDF sans aperçu.",
+     "decision": "ecarte",
+     "raison": "Pas de lignes chargeables par load_dataset, tests au format non confirmé, pages Gallica soumises à réutilisation payante en commercial ; à ajouter en suite."
+    },
+    {
+     "nom": "Delores-Lin/MDPBench",
+     "url": "https://huggingface.co/datasets/Delores-Lin/MDPBench",
+     "acces": "hub_libre",
+     "adequation": "Pages multilingues dont français, variantes photographiées.",
+     "decision": "ecarte",
+     "raison": "Non chargeable en parquet, annotations non inspectées."
+    },
+    {
+     "nom": "nnul/xfund-multilingual",
+     "url": "https://huggingface.co/datasets/nnul/xfund-multilingual",
+     "acces": "hub_libre",
+     "adequation": "Formulaires français annotés au mot, environ 200 documents.",
+     "decision": "ecarte",
+     "raison": "Vérité terrain au mot et non à la page, licence non précisée, nécessite une étape d'extraction en aval."
+    },
+    {
+     "nom": "Teklia/RIMES-2011-line",
+     "url": "https://huggingface.co/datasets/Teklia/RIMES-2011-line",
+     "acces": "hub_libre",
+     "adequation": "Lignes manuscrites de courriers de réclamation.",
+     "decision": "ecarte",
+     "raison": "Lignes isolées : ne testent pas la conversion de page."
+    },
+    {
+     "nom": "lightonai/fc-amf-ocr",
+     "url": "https://huggingface.co/datasets/lightonai/fc-amf-ocr",
+     "acces": "hub_libre",
+     "adequation": "9,4 M de pages financières françaises et anglaises.",
+     "decision": "ecarte",
+     "raison": "Texte OCR docTR non vérité terrain, licence non précisée."
+    },
+    {
+     "nom": "ibm-research/VAREX",
+     "url": "https://huggingface.co/datasets/ibm-research/VAREX",
+     "acces": "hub_libre",
+     "adequation": "1 777 formulaires administratifs avec schéma JSON.",
+     "decision": "ecarte",
+     "raison": "Anglais seulement, formulaires américains."
+    },
+    {
+     "nom": "Multimodal Finance Eval (Scribe-Finance)",
+     "url": "https://arxiv.org/html/2602.10384v1",
+     "acces": "restreint",
+     "adequation": "Prospectus, DIC et PRIIPs français avec tableaux.",
+     "decision": "ecarte",
+     "raison": "Non publié, vérité terrain faite de questions."
+    }
+   ]
+  },
+  "metriques": [
+   "content_similarity",
+   "invalid_output_rate",
+   "repetition_loop_rate",
+   "seconds_per_page",
+   "table_text_recall"
+  ],
+  "metrique_principale": "content_similarity",
+  "sens": "max",
+  "protocole": "Échantillon aléatoire fixe de pages du split test, identique pour les trois systèmes ; chaque page est convertie en Markdown puis normalisée (espaces, balises d'image, séparateurs de tableau). content_similarity = 1 − distance d'édition normalisée (rapidfuzz) face au Markdown de référence ; table_text_recall = part des textes de cellules de la référence retrouvés. Sortie invalide = DocLang non désérialisable ou vide ; boucle = n-gramme répété plus de 20 fois. Écart apparié par page avec intervalle de confiance bootstrap. Réduit : 20 pages, 500M seul, génération courte. Complet : 100 pages, 2B et 500M.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Le 2B (2,2 à 2,5 Md) dépasse 1 Md : le sandbox exécute le 500M à la place des deux, avec 20 pages et max_new_tokens=256 ; la similarité est alors calculée sur le préfixe de même longueur de la référence et de la sortie (le dire dans le notebook). Coût GPU complet : 100 pages × ~2 000 tokens ÷ 700 tok/s ≈ 5 min pour le 2B, moins pour le 500M, plus ~5 min pour Docling classique et le chargement : dans les 45 min. Limite : résultats non comparables à ceux des auteurs (vérité terrain différente).",
+  "dependances": [
+   "docling==2.155.0",
+   "docling-core",
+   "transformers>=5.23.0",
+   "torchvision",
+   "rapidfuzz"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "page_id",
+     "type": "string",
+     "description": "Identifiant unique de la page"
+    },
+    {
+     "colonne": "page_image_path",
+     "type": "string",
+     "description": "Chemin de l'image de la page (200 dpi minimum)"
+    },
+    {
+     "colonne": "reference_markdown",
+     "type": "string",
+     "description": "Transcription de référence corrigée par un humain (ordre de lecture, tableaux)"
+    },
+    {
+     "colonne": "document_type",
+     "type": "string",
+     "description": "Type de document (relevé, avis d'imposition, justificatif, formulaire…)"
+    },
+    {
+     "colonne": "is_scan",
+     "type": "bool",
+     "description": "Scan ou photo plutôt que PDF natif"
+    },
+    {
+     "colonne": "reference_fields",
+     "type": "string",
+     "description": "JSON des champs cibles (montants, dates, IBAN) pour mesurer l'extraction en aval"
+    }
+   ],
+   "volume_conseille": "300 pages annotées, au moins 30 par type de document majeur, dont 30 % de scans.",
+   "metriques_metier": "Exactitude des champs cibles (montants, dates, IBAN) après la même étape d'extraction, taux de sorties invalides, coût et temps par page.",
+   "garde_fous": "Aucune page ne quitte l'environnement cible ; revue humaine sur toute page à sortie invalide ; pas de généralisation aux types de documents absents de l'échantillon.",
+   "prescriptions": [
+    "Au moins 300 pages annotées par un humain, avec double annotation sur 10 % pour mesurer l'accord.",
+    "Couvrir tous les types de documents et la part réelle de scans, photos mobiles et manuscrits.",
+    "Inclure des pages à petits caractères et tableaux multiples, cas faibles signalés.",
+    "Champs cibles annotés indépendamment de la sortie des outils pour éviter le biais.",
+    "Résolution de rendu identique pour tous les systèmes.",
+    "Anonymiser ou pseudonymiser avant sortie du périmètre de stockage ; exclure les documents tiers.",
+    "Tirage stratifié par type de document et par période."
+   ],
+   "preparation": "Extraire des pages de documents numérisés ou natifs depuis les dossiers de gestion documentaire, stratifier par type et canal d'entrée, retirer les doublons, puis faire annoter la transcription et les champs cibles par des opérateurs formés."
+  },
+  "duree_estimee_minutes": 600,
+  "analyse_materiel": "",
+  "type_exemples": "enregistrements_longs"
+ },
+ "faits": {
+  "modeles": {
+   "ibm-granite/granite-docling-v2-2b": {
+    "id": "ibm-granite/granite-docling-v2-2b",
+    "sha": "a1b4c952511c391036c850cf755bded552734f4d",
+    "tache": "image-text-to-text",
+    "bibliotheque": "transformers",
+    "parametres": 2683522544,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en",
+     "zh",
+     "ja",
+     "ko",
+     "ar",
+     "de",
+     "es",
+     "fr"
+    ]
+   },
+   "ibm-granite/granite-docling-v2-500m": {
+    "id": "ibm-granite/granite-docling-v2-500m",
+    "sha": "b2c4996c32b9f2279bd4fd04f74804324792e016",
+    "tache": "image-text-to-text",
+    "bibliotheque": "transformers",
+    "parametres": 576574722,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en",
+     "zh",
+     "ja",
+     "ko",
+     "ar",
+     "de",
+     "es",
+     "fr"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "vidore/vidore_v3_finance_fr",
+   "config": "corpus",
+   "splits": [
+    "test"
+   ],
+   "licence": "cc-by-4.0",
+   "colonnes": {
+    "corpus_id": "Value",
+    "image": "Image",
+    "doc_id": "Value",
+    "markdown": "Value",
+    "page_number_in_doc": "Value"
+   },
+   "exemple": {
+    "corpus_id": 0,
+    "doc_id": "loreal_2023",
+    "markdown": "RCS PARIS\nCodo groffo 7501\nDocuments complables\nREGISTRE DU COMMERCE ET DES SOCIETES\nLe greffier du tribunal de commerce de PARIS atteste l'exactitude des infor",
+    "page_number_in_doc": 0
+   },
+   "lignes": {
+    "test": 2384
+   }
+  },
+  "paquets": {
+   "docling==2.155.0": {
+    "paquet": "docling",
+    "derniere_version": "2.155.0",
+    "licence": "",
+    "auteur": "Christoph Auer <cau@zurich.ibm.com>, Michele Dolfi <dol@zuri",
+    "source": ""
+   },
+   "docling-core": {
+    "paquet": "docling-core",
+    "derniere_version": "2.108.0",
+    "licence": "",
+    "auteur": "Cesar Berrospi Ramis <ceb@zurich.ibm.com>, Panos Vagenas <pv",
+    "source": ""
+   },
+   "transformers>=5.23.0": {
+    "paquet": "transformers",
+    "derniere_version": "5.24.1",
+    "licence": "Apache 2.0 License",
+    "auteur": "The Hugging Face team (past and future) with the help of all",
+    "source": "https://github.com/huggingface/transformers"
+   },
+   "torchvision": {
+    "paquet": "torchvision",
+    "derniere_version": "0.29.2",
+    "licence": "BSD",
+    "auteur": "PyTorch Core Team",
+    "source": "https://github.com/pytorch/vision"
+   },
+   "rapidfuzz": {
+    "paquet": "rapidfuzz",
+    "derniere_version": "3.14.6",
+    "licence": "",
+    "auteur": "Max Bachmann <pypi@maxbachmann.de>",
+    "source": "https://github.com/rapidfuzz/RapidFuzz"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}

@@ -1,0 +1,364 @@
+{
+ "version": 1,
+ "jour": "2026-12-01",
+ "sujet_id": "jev-reproduction-rerankers",
+ "depot": "20261201_typed_decision_reranker_french_bm25",
+ "fiche": {
+  "sujet_id": "jev-reproduction-rerankers",
+  "titre": "Jev (API fermée) rerank aussi bien que GPT-4o-mini, 28 fois plus vite, mais il reste en anglais et hébergé hors UE",
+  "en_une_phrase": "Une reproduction indépendante montre qu'un modèle de décision non génératif (Jev) égale GPT-4o-mini en reranking, plus vite et moins cher. Il reste derrière les rerankers supervisés sur les jeux en domaine, sans test en français.",
+  "probleme": "Les LLM rerankent très bien en zéro-shot (sans entraînement dédié), mais générer du texte est lent et cher. Les auteurs testent si un modèle non génératif, qui renvoie directement des probabilités calibrées, peut les remplacer.",
+  "comment_ca_marche": "Jev, de TypeSafe AI, est une API fermée. Elle ne génère pas de texte : elle renvoie du JSON avec des probabilités sur des réponses typées. Les auteurs adaptent trois façons classiques de juger la pertinence.\n\n1. **Noul** : probabilité « oui » qu'un passage réponde à la question (pointwise binaire). On trie par cette probabilité.\n2. **Score** : note de 0 à 3 selon la grille TREC DL ; Jev renvoie l'espérance (note moyenne pondérée par les probabilités). On trie par cette valeur.\n3. **Choice** : parmi 100 passages, Jev désigne le plus pertinent ; la probabilité de chaque passage donne le classement.\n\nLes passages viennent d'un premier tri BM25 (recherche par mots-clés), top 100. Noul et Score traitent 20 passages par requête.",
+  "demarche_experimentale": "Reproduction sur 14 jeux anglais (TREC DL, 5 BEIR, 6 BRIGHT), tous rerankant les mêmes 100 candidats BM25. Métrique : nDCG@10 (qualité du top 10, plus haut = mieux). Baselines : MiniLM, monoT5-3B, Qwen3-Reranker-0.6B, RankZephyr-7B, Setwise FLAN-T5, GPT-4o-mini avec les mêmes prompts.",
+  "resultats": [
+   {
+    "metrique": "Efficacité (nDCG@10), Jev-Score vs GPT-4o-mini Score",
+    "valeur": "0,371 vs 0,364 (DL-Hard) ; 0,795 vs 0,740 (SciFact)",
+    "comparaison": "GPT-4o-mini reste net sur BRIGHT : Biology 0,390 vs 0,285 pour Jev-Score",
+    "conditions": "Reranking du top 100 BM25, jeux anglais ; écart non significatif sur 6 jeux sur 14",
+    "citation": "On TREC DL-Hard, Jev-Score achieves an nDCG@10 of 0.371, edging out GPT-4o-mini Score (0.364)."
+   },
+   {
+    "metrique": "Latence médiane et coût pour 1 000 requêtes, Jev-Score vs GPT-4o-mini Score",
+    "valeur": "0,74 s et 2,10 $ vs 16,87 s et 10,44 $",
+    "comparaison": "RankZephyr-7B local : 21,65 s ; MiniLM : 0,13 s",
+    "conditions": "API hébergées, tarifs catalogue ; GPU unique pour les modèles locaux ; comparaison bruitée selon les auteurs",
+    "citation": "Jev delivers up to a 28× speedup and up to an 80% cost reduction compared to GPT-4o-mini while matching or exceeding its ranking effectiveness."
+   },
+   {
+    "metrique": "Mode Choice (choix dans une liste de 100)",
+    "valeur": "Échec de contexte sur 8 jeux sur 14 en mode natif",
+    "comparaison": "Choice de Jev proche ou sous BM25 sur plusieurs jeux ; GPT-4o-mini Choice aussi",
+    "conditions": "Limite de 64k tokens ; le Tournament échoue encore sur 4 jeux BRIGHT",
+    "citation": "Consequently, native list-based Choice routinely overflows the context window, rendering it unviable for heterogeneous corpora."
+   }
+  ],
+  "limites": [
+   "Jev est une API fermée, architecture et données d'entraînement non divulguées : contamination des jeux publics non exclue (les auteurs le reconnaissent, aussi pour GPT-4o-mini).",
+   "Anglais uniquement, avec candidats BM25 seulement. Les rerankers supervisés (monoT5, RankZephyr) gagnent sur TREC DL, et GPT-4o-mini sur BRIGHT. GPT-4o-mini est une baseline ancienne et petite.",
+   "Les latences API et GPU sont peu comparables (réseau, parallélisme). Le texte annonce 7 à 50 s pour GPT-4o-mini, le tableau 16,9 à 19,9 s en médiane. Indépendance vis-à-vis de TypeSafe AI non précisée."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "28×",
+    "libelle": "Accélération maximale de Jev face à GPT-4o-mini, mêmes prompts (rapportée par les auteurs)"
+   },
+   {
+    "valeur": "−80 %",
+    "libelle": "Réduction de coût maximale de Jev face à GPT-4o-mini, par requête"
+   },
+   {
+    "valeur": "14",
+    "libelle": "Jeux de test anglais : TREC DL, BEIR, BRIGHT"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Jev est une API propriétaire, entraînée par apprentissage par renforcement, qui renvoie des probabilités calibrées sans générer de texte.",
+    "citation": "Jev is a proprietary, API-only “System One” decision model. Unlike standard generative LLMs that decode text sequentially, Jev is trained via Reinforcement Learning for Calibrated Decisions (RLCD)"
+   },
+   {
+    "affirmation": "Jev-Score est comparable à GPT-4o-mini, jusqu'à 28 fois plus rapide et 80 % moins cher selon les auteurs.",
+    "citation": "Jev’s pointwise graded mode (Score) achieves effectiveness comparable to GPT-4o-mini while delivering up to a 28× speedup and an 80% cost reduction."
+   },
+   {
+    "affirmation": "Jev facture 0,042 $ par million de tokens en entrée, sortie gratuite.",
+    "citation": "Jev charges $0.042 per 1M input tokens, with output tokens provided for free."
+   },
+   {
+    "affirmation": "Le mode Choice échoue sur listes longues, pour Jev comme pour GPT-4o-mini.",
+    "citation": "list-based selection (Choice) fails catastrophically on datasets with long-tail passage distributions for both Jev and generative models"
+   },
+   {
+    "affirmation": "GPT-4o-mini garde un net avantage sur les jeux BRIGHT de raisonnement.",
+    "citation": "GPT-4o-mini retains a strong advantage on reasoning-intensive BRIGHT datasets (e.g., Earth Science and Biology)"
+   },
+   {
+    "affirmation": "Les auteurs reconnaissent que la contamination des jeux de test ne peut être exclue.",
+    "citation": "We cannot definitively rule out test contamination on public datasets like MS MARCO, BEIR, or BRIGHT, though this threat applies equally to the GPT-4o-mini baseline."
+   },
+   {
+    "affirmation": "Les évaluations portent sur 14 jeux anglais, avec reranking du top 100 BM25.",
+    "citation": "We use Pyserini [13] to retrieve the top 100 candidates using BM25 on prebuilt indexes."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Reranking",
+    "definition": "Seconde étape de recherche : réordonne les passages déjà retrouvés pour mettre les plus pertinents en tête avant de les donner au LLM."
+   },
+   {
+    "terme": "nDCG@10",
+    "definition": "Mesure de qualité du top 10 d'un classement, qui valorise les bons résultats placés haut. Entre 0 et 1, plus haut = mieux."
+   },
+   {
+    "terme": "BM25",
+    "definition": "Méthode classique de recherche par mots-clés, rapide, utilisée ici pour fournir les 100 candidats initiaux."
+   },
+   {
+    "terme": "Modèle de décision non génératif",
+    "definition": "Modèle qui renvoie directement des probabilités sur des réponses prévues (oui/non, note, choix), sans écrire de texte."
+   },
+   {
+    "terme": "Lost-in-the-middle",
+    "definition": "Phénomène où un LLM exploite mal l'information située au milieu d'un long contexte."
+   },
+   {
+    "terme": "BRIGHT",
+    "definition": "Jeu de test de recherche d'information exigeant un raisonnement en plusieurs étapes, avec des passages longs."
+   },
+   {
+    "terme": "Cross-encoder",
+    "definition": "Reranker qui lit ensemble la question et un passage pour en estimer la pertinence ; entraîné de façon supervisée."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "A Comparative Reproducibility Study of Jev and Leading Reranking Models",
+    "url": "https://arxiv.org/abs/2611.37664",
+    "type": "primaire",
+    "date": "2026-11-27"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-11-27",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un reranker pointwise à décision typée (probabilité oui/non, Qwen3-Reranker-0.6B ouvert) rivalise-t-il avec un cross-encoder multilingue pour reranker en français le top BM25 ?",
+  "hypothese": "Sur les candidats BM25 de NanoFiQA2018 (français), Qwen3-Reranker-0.6B améliore le nDCG@10 d'au moins 0,05 point absolu sur l'ordre BM25 et reste à moins de 0,03 de bge-reranker-v2-m3, avec une latence par requête mesurée.",
+  "reference": {
+   "nom": "Cross-encoder bge-reranker-v2-m3",
+   "description": "Cross-encoder multilingue supervisé qui note chaque paire (requête, passage) ; l'ordre BM25 d'origine sert de plancher.",
+   "implementation": "sentence-transformers CrossEncoder sur les candidats BM25 fournis, longueur maximale 256 tokens (réduit) ou 512 (complet), lots de 16 ; plancher : ordre BM25 d'origine.",
+   "modeles_hf": [
+    "BAAI/bge-reranker-v2-m3"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Reranker pointwise à décision typée Qwen3-Reranker",
+   "description": "Le modèle ne génère pas de texte : en une passe avant, la probabilité du jeton « yes » contre « no » (réponse typée binaire) sert de score de tri.",
+   "implementation": "transformers AutoModelForCausalLM, gabarit de prompt officiel de Qwen3-Reranker (instruction, requête, document), logits des jetons yes/no au dernier pas, softmax puis probabilité yes ; remplissage à gauche, lots de 8, float32 sur CPU et float16 sur GPU ; instruction en français.",
+   "modeles_hf": [
+    "Qwen/Qwen3-Reranker-0.6B"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "hotchpotch/NanoBEIR-fr-with-bm25",
+   "config": "bm25",
+   "split_evaluation": "NanoFiQA2018",
+   "split_entrainement": "",
+   "colonnes_utiles": "bm25 (query-id, corpus-ids), queries (_id, text), corpus (_id, text), qrels (query-id, corpus-id) ; les configs corpus, qrels et queries sont chargées avec le même split NanoFiQA2018",
+   "representativite": "Reproduit en français le protocole de l'étude de référence (reranking du top BM25, nDCG@10) sur des questions de finance personnelle.",
+   "ecarts_donnees_reelles": "Traduction automatique d'un jeu anglais ; finance américaine éloignée des questions de clients français ; jugements binaires (pas d'échelle 0-3) ; licence non précisée ; contamination possible des modèles ; environ 50 requêtes seulement, donc intervalles de confiance larges.",
+   "jeux_explores": [
+    {
+     "nom": "hotchpotch/NanoBEIR-fr-with-bm25",
+     "url": "https://huggingface.co/datasets/hotchpotch/NanoBEIR-fr-with-bm25",
+     "acces": "hub_libre",
+     "adequation": "Candidats BM25 fournis, qrels, 13 sous-jeux traduits dont FiQA (finance).",
+     "decision": "retenu",
+     "raison": "Seul jeu chargeable reprenant le protocole top BM25 + nDCG@10 en français."
+    },
+    {
+     "nom": "mteb/SyntecReranking",
+     "url": "https://huggingface.co/datasets/mteb/SyntecReranking",
+     "acces": "hub_libre",
+     "adequation": "100 questions humaines sur texte juridique français, 10 candidats.",
+     "decision": "ecarte",
+     "raison": "Licence non commerciale, 10 candidats seulement, score proche du plafond."
+    },
+    {
+     "nom": "lyon-nlp/mteb-fr-reranking-alloprof-s2p",
+     "url": "https://huggingface.co/datasets/lyon-nlp/mteb-fr-reranking-alloprof-s2p",
+     "acces": "hub_libre",
+     "adequation": "2 316 requêtes bruitées, domaine scolaire.",
+     "decision": "ecarte",
+     "raison": "Domaine éloigné, licence ambiguë, structure positifs/négatifs différente."
+    },
+    {
+     "nom": "mteb/MIRACLRetrieval",
+     "url": "https://huggingface.co/datasets/mteb/MIRACLRetrieval",
+     "acces": "hub_libre",
+     "adequation": "343 requêtes françaises, corpus de 14,6 M de passages.",
+     "decision": "ecarte",
+     "raison": "Pas de candidats BM25 ; indexation trop lourde pour le budget."
+    },
+    {
+     "nom": "mteb/XPQARetrieval",
+     "url": "https://huggingface.co/datasets/mteb/XPQARetrieval",
+     "acces": "hub_libre",
+     "adequation": "Questions produit courtes et bruitées en français.",
+     "decision": "ecarte",
+     "raison": "Domaine e-commerce, pas de candidats pré-calculés."
+    },
+    {
+     "nom": "sujet-ai/Sujet-Financial-RAG-FR-Dataset",
+     "url": "https://huggingface.co/datasets/sujet-ai/Sujet-Financial-RAG-FR-Dataset",
+     "acces": "hub_libre",
+     "adequation": "30 089 paires question/contexte financier français.",
+     "decision": "ecarte",
+     "raison": "Pas de qrels ni de négatifs, faux négatifs probables, un seul émetteur."
+    },
+    {
+     "nom": "unicamp-dl/mmarco",
+     "url": "https://huggingface.co/datasets/unicamp-dl/mmarco",
+     "acces": "hub_libre",
+     "adequation": "MS MARCO traduit, baseline française historique.",
+     "decision": "ecarte",
+     "raison": "Script de chargement non chargeable en parquet, licence restrictive, contamination."
+    }
+   ]
+  },
+  "metriques": [
+   "ndcg_at_10",
+   "recall_at_10",
+   "mean_latency_ms_per_query",
+   "yes_probability_gap"
+  ],
+  "metrique_principale": "ndcg_at_10",
+  "sens": "max",
+  "protocole": "Pour chaque requête de NanoFiQA2018 (unité d'évaluation : la liste de candidats d'une requête), rerank des k premiers candidats BM25 (k=15 complet, 10 réduit) ; les candidats hors liste conservent leur rang. nDCG@10 par requête avec les qrels binaires, moyenne, intervalle de confiance bootstrap et écart apparié contre le cross-encoder et contre BM25. yes_probability_gap = différence moyenne de probabilité yes entre passages pertinents et non pertinents. Latence mesurée en lots identiques sur la même machine. Passages tronqués à 256 tokens en réduit. Réduit : 25 requêtes. Complet : toutes les requêtes du split (~50), donc intervalles larges et conclusion prudente.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "query_id",
+     "type": "string",
+     "description": "Identifiant de la question"
+    },
+    {
+     "colonne": "query",
+     "type": "string",
+     "description": "Question d'un client ou conseiller, anonymisée"
+    },
+    {
+     "colonne": "passage_id",
+     "type": "string",
+     "description": "Identifiant du passage candidat"
+    },
+    {
+     "colonne": "passage_text",
+     "type": "string",
+     "description": "Texte du passage (procédure, FAQ, document officiel)"
+    },
+    {
+     "colonne": "bm25_rank",
+     "type": "int",
+     "description": "Rang du passage dans la liste BM25 (top 50)"
+    },
+    {
+     "colonne": "relevance",
+     "type": "int",
+     "description": "Pertinence jugée par un expert, échelle 0 à 3"
+    }
+   ],
+   "volume_conseille": "200 à 500 questions avec 30 à 50 candidats jugés chacune.",
+   "metriques_metier": "nDCG@10 et recall@5 sur les questions réelles, latence p95 par requête, coût matériel par 1 000 requêtes.",
+   "garde_fous": "Les modèles tournent en local, aucune donnée vers une API tierce ; passages confidentiels exclus de tout export ; ne pas conclure sur des types de questions absents du jeu.",
+   "prescriptions": [
+    "Au moins 200 questions réelles distinctes, tirées sur plusieurs mois et canaux (chatbot, e-mails, conseillers).",
+    "Jugements humains 0-3 avec double annotation sur 20 % des paires et accord inter-annotateurs publié.",
+    "Jugements aussi sur des passages hors BM25 (pooling) pour limiter le biais vers le lexical.",
+    "Base documentaire figée à la date des questions, sans passages postérieurs.",
+    "Découpage des passages identique à celui de la production.",
+    "Anonymiser les questions (noms, IBAN, numéros) avant tout traitement.",
+    "Exclure les questions dont la réponse relève de données client individuelles."
+   ],
+   "preparation": "Extraire des questions de conversations de chatbot, d'e-mails et de requêtes conseillers, dédupliquer et anonymiser ; indexer la base documentaire, récupérer le top 50 BM25, ajouter des candidats denses, puis faire juger les paires par des experts métier."
+  },
+  "duree_estimee_minutes": 25,
+  "analyse_materiel": "Deux modèles d'environ 0,6 Md de paramètres, environ 750 paires à 256 tokens chacun : l'inférence CPU de deux modèles, téléchargements compris, avoisine 20 à 25 minutes, ce qui est limite pour le budget CPU de 20 min.",
+  "type_exemples": "enregistrements_longs"
+ },
+ "faits": {
+  "modeles": {
+   "BAAI/bge-reranker-v2-m3": {
+    "id": "BAAI/bge-reranker-v2-m3",
+    "sha": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "tache": "text-classification",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 567755777,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen3-Reranker-0.6B": {
+    "id": "Qwen/Qwen3-Reranker-0.6B",
+    "sha": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+    "tache": "text-ranking",
+    "bibliotheque": "transformers",
+    "parametres": 595776512,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "hotchpotch/NanoBEIR-fr-with-bm25",
+   "config": "bm25",
+   "splits": [
+    "NanoArguAna",
+    "NanoClimateFEVER",
+    "NanoDBPedia",
+    "NanoFEVER",
+    "NanoFiQA2018",
+    "NanoHotpotQA",
+    "NanoMSMARCO",
+    "NanoNFCorpus",
+    "NanoNQ",
+    "NanoQuoraRetrieval",
+    "NanoSCIDOCS",
+    "NanoSciFact",
+    "NanoTouche2020"
+   ],
+   "licence": null,
+   "colonnes": {
+    "query-id": "Value",
+    "corpus-ids": "List"
+   },
+   "exemple": {
+    "query-id": "test-culture-ascidfakhba-pro04a"
+   },
+   "lignes": {
+    "NanoArguAna": 50,
+    "NanoClimateFEVER": 50,
+    "NanoDBPedia": 50,
+    "NanoFEVER": 50,
+    "NanoFiQA2018": 50,
+    "NanoHotpotQA": 50,
+    "NanoMSMARCO": 50,
+    "NanoNFCorpus": 50,
+    "NanoNQ": 50,
+    "NanoQuoraRetrieval": 50,
+    "NanoSCIDOCS": 50,
+    "NanoSciFact": 50,
+    "NanoTouche2020": 49
+   }
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
