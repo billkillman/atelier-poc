@@ -5,10 +5,10 @@
  "depot": "20261201_typed_decision_reranker_french_bm25",
  "titre": "Un reranker pointwise à décision typée (probabilité oui/non, Qwen3-Reranker-0.6B ouvert) rivalise-t-il avec un cross-encoder multilingue pour reranker en français le top BM25 ?",
  "debut": "2026-12-01T02:46:06Z",
- "maj": "2026-12-01T02:55:48Z",
+ "maj": "2026-12-01T03:07:36Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "detail": "itération 1 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.313,
+ "progression": 0.46,
  "estimation_fin": "2026-12-01T03:50:48Z",
  "resultat": null
 }
