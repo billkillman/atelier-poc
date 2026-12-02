@@ -2,6 +2,103 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-02",
+   "sujet_id": "recours-equite-scoring-credit",
+   "depot": "20261202_recourse_fairness_credit_counterfactuals",
+   "titre": "La correction d'équité des décisions d'un scoring par boosting d'arbres égalise-t-elle l'effort de recours des clients refusés, selon le générateur de contrefactuels ?",
+   "statut": "valide",
+   "niveau_sandbox": "complet",
+   "echelle": "complete",
+   "materiel": "CPU, 4 cœurs",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "cpu",
+    "raison_materiel": "XGBoost sur environ 30 000 lignes et quelques centaines de contrefactuels (NICE, What-If en numpy, MOC par pymoo avec petite population) tiennent sur 2 cœurs en moins de 20 minutes ; aucun modèle de plus de 1 Md de paramètres.",
+    "raison": ""
+   },
+   "iterations": 1,
+   "metrique_principale": "recourse_proximity_gap",
+   "sens": "min",
+   "approches": [
+    {
+     "nom": "Référence : XGBoost brut + What-If",
+     "role": "reference",
+     "valeur": 0.00222848378007413,
+     "ic95": [
+      0.0012107180258753014,
+      0.003199524489397596
+     ]
+    },
+    {
+     "nom": "XGBoost repondéré + What-If",
+     "role": "nouvelle",
+     "valeur": 0.0,
+     "ic95": [
+      0.0,
+      0.0009332508873105307
+     ]
+    },
+    {
+     "nom": "XGBoost repondéré + NICE",
+     "role": "nouvelle",
+     "valeur": 0.0,
+     "ic95": [
+      0.0,
+      0.0004135225901925853
+     ]
+    },
+    {
+     "nom": "XGBoost repondéré + MOC",
+     "role": "nouvelle",
+     "valeur": 0.0,
+     "ic95": [
+      0.0,
+      0.00018322370648891483
+     ]
+    }
+   ],
+   "n_exemples": 9000,
+   "jeu": "scikit-learn/credit-card-clients",
+   "synthese": "recourse_proximity_gap : XGBoost repondéré + MOC 0 contre 0,00223 pour Référence : XGBoost brut + What-If (9000 exemples, CPU, 4 cœurs).",
+   "conclusion": "À l'échelle complète (30 000 lignes, trois tirages), l'hypothèse n'est pas confirmée avec XGBoost. La repondération ne change ni l'equal opportunity ratio (0,985 avant et après) ni l'AUC (0,775). L'écart de proximité entre sexes est de 0,0022 sans correction (IC 0,0012–0,0032, sous le seuil de 0,005) et de 0,0 avec correction, quel que soit le générateur. C'est l'inverse de la source, où la correction faisait monter l'écart (0,0076 à 0,0121). H3 est non concluante, car l'écart de What-If est déjà nul. MOC et NICE demandent un effort moyen plus faible que What-If (0,0021 et 0,0062 contre 0,0116), mais cela ne prouve pas plus d'équité. À l'échelle réduite, le sens était opposé (0,0016 pour le brut, 0,0033 pour le repondéré), ce qui montre le bruit d'un petit échantillon. La correction étant quasi inopérante et des variables non actionnables étant modifiées, ces résultats ne permettent ni de confirmer ni d'infirmer l'affirmation de l'étude.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non",
+   "en_bref": "La thèse d'un recours inéquitable après correction n'est pas reproduite avec XGBoost, mais le test est faible : le modèle de départ était déjà quasi équitable et la correction n'a presque rien changé. L'avantage de MOC n'est pas démontré.",
+   "libelle_metrique": "Écart de proximité (Gower)",
+   "reserves": [
+    "Le modèle de départ est déjà presque équitable pour les décisions (rapport de 0,985). La correction ne le modifie pas, donc l'expérience ne dit presque rien sur l'effet d'une vraie correction d'équité sur le recours.",
+    "On ne peut pas dire que MOC égalise mieux le recours que What-If : l'écart de What-If est déjà nul. Les écarts de MOC sont faibles surtout parce que ses efforts sont faibles dans les deux groupes.",
+    "Les intervalles de confiance sont sans doute plus larges que ceux affichés. Le sens de l'écart entre brut et repondéré a changé entre l'échelle réduite et l'échelle complète, ce qui invite à la prudence.",
+    "Les « efforts » mesurés ne correspondent pas à des conseils qu'un client pourrait suivre. Les écarts entre groupes décrivent des distances statistiques, pas un coût réel de recours."
+   ],
+   "duree_minutes": 24.9,
+   "consommation": {
+    "claude:poc_code:recours-equite-scoring-credit": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 859.3,
+     "cout_equivalent_usd": 2.315,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:recours-equite-scoring-credit": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 257.8,
+     "cout_equivalent_usd": 1.1628,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:recours-equite-scoring-credit": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 108.4,
+     "cout_equivalent_usd": 0.5708,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261202_recourse_fairness_credit_counterfactuals",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-01",
    "sujet_id": "jev-reproduction-rerankers",
    "depot": "20261201_typed_decision_reranker_french_bm25",
