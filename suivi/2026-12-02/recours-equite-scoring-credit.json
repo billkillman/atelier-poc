@@ -5,10 +5,10 @@
  "depot": "20261202_recourse_fairness_credit_counterfactuals",
  "titre": "La correction d'équité des décisions d'un scoring par boosting d'arbres égalise-t-elle l'effort de recours des clients refusés, selon le générateur de contrefactuels ?",
  "debut": "2026-12-01T23:37:01Z",
- "maj": "2026-12-02T00:01:49Z",
- "statut": "en_cours",
+ "maj": "2026-12-02T00:01:56Z",
+ "statut": "valide",
  "etape": "publication",
- "detail": "dépôt public créé seulement si l'expérience est validée",
+ "detail": "",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -51,12 +51,65 @@
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-02T00:01:49Z",
-   "fin": null
+   "fin": "2026-12-02T00:01:56Z"
   }
  ],
- "progression": 0.972,
- "estimation_fin": "2026-12-02T00:03:49Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261202_recourse_fairness_credit_counterfactuals",
+  "depot": "20261202_recourse_fairness_credit_counterfactuals",
+  "en_bref": "La thèse d'un recours inéquitable après correction n'est pas reproduite avec XGBoost, mais le test est faible : le modèle de départ était déjà quasi équitable et la correction n'a presque rien changé. L'avantage de MOC n'est pas démontré.",
+  "synthese": "recourse_proximity_gap : XGBoost repondéré + MOC 0 contre 0,00223 pour Référence : XGBoost brut + What-If (9000 exemples, CPU, 4 cœurs).",
+  "metrique_principale": "recourse_proximity_gap",
+  "libelle_metrique": "Écart de proximité (Gower)",
+  "sens": "min",
+  "approches": [
+   {
+    "nom": "Référence : XGBoost brut + What-If",
+    "role": "reference",
+    "valeur": 0.00222848378007413,
+    "ic95": [
+     0.0012107180258753014,
+     0.003199524489397596
+    ]
+   },
+   {
+    "nom": "XGBoost repondéré + What-If",
+    "role": "nouvelle",
+    "valeur": 0.0,
+    "ic95": [
+     0.0,
+     0.0009332508873105307
+    ]
+   },
+   {
+    "nom": "XGBoost repondéré + NICE",
+    "role": "nouvelle",
+    "valeur": 0.0,
+    "ic95": [
+     0.0,
+     0.0004135225901925853
+    ]
+   },
+   {
+    "nom": "XGBoost repondéré + MOC",
+    "role": "nouvelle",
+    "valeur": 0.0,
+    "ic95": [
+     0.0,
+     0.00018322370648891483
+    ]
+   }
+  ],
+  "n_exemples": 9000,
+  "jeu": "scikit-learn/credit-card-clients",
+  "materiel": "CPU, 4 cœurs",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
