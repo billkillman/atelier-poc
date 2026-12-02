@@ -5,10 +5,10 @@
  "depot": "20261202_recourse_fairness_credit_counterfactuals",
  "titre": "La correction d'équité des décisions d'un scoring par boosting d'arbres égalise-t-elle l'effort de recours des clients refusés, selon le générateur de contrefactuels ?",
  "debut": "2026-12-01T23:37:01Z",
- "maj": "2026-12-01T23:57:17Z",
+ "maj": "2026-12-02T00:00:47Z",
  "statut": "en_cours",
- "etape": "complete",
- "detail": "sur CPU du sandbox",
+ "etape": "revue",
+ "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -37,15 +37,15 @@
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-01T23:57:17Z",
-   "fin": null
+   "fin": "2026-12-02T00:00:47Z"
   },
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-02T00:00:47Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.743,
- "estimation_fin": "2026-12-02T00:15:17Z",
+ "progression": 0.957,
+ "estimation_fin": "2026-12-02T00:03:47Z",
  "resultat": null
 }
