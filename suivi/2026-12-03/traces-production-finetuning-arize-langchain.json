@@ -5,10 +5,10 @@
  "depot": "20261203_lora_small_llm_intent_french",
  "titre": "Un petit LLM de 1,7 Md affiné par LoRA sur des exemples d'une étape étroite (intentions de clients en français) dépasse-t-il un encodeur CamemBERT fine-tuné, selon le nombre d'exemples ?",
  "debut": "2026-12-03T04:42:42Z",
- "maj": "2026-12-03T05:10:26Z",
+ "maj": "2026-12-03T05:14:34Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 sur 3",
+ "detail": "itération 1 : phase publique sur le jeu public (échelle réduite, CPU)",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.172,
+ "progression": 0.201,
  "estimation_fin": "2026-12-03T07:10:26Z",
  "resultat": null
 }
