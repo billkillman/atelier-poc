@@ -5,10 +5,10 @@
  "depot": "20261203_pointwise_reranker_threshold_decision_french",
  "titre": "Un reranker pointwise à décision typée (Instinct-Reranker) accepte-t-il et rejette-t-il correctement à un seuil fixe de 0,5 sur des questions françaises sans réponse, mieux que des rerankers de référence ?",
  "debut": "2026-12-03T02:12:33Z",
- "maj": "2026-12-03T03:31:08Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-03T03:32:07Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,63 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-03T03:31:08Z",
-   "fin": null
+   "fin": "2026-12-03T03:32:00Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-03T03:32:00Z",
+   "fin": "2026-12-03T03:32:07Z"
   }
  ],
- "progression": 0.979,
- "estimation_fin": "2026-12-03T03:34:08Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261203_pointwise_reranker_threshold_decision_french",
+  "depot": "20261203_pointwise_reranker_threshold_decision_french",
+  "en_bref": "Aucun avantage net d'Instinct-Reranker n'apparaît au seuil 0,5 : les trois modèles rejettent mal les listes sans réponse et les écarts sont dans le bruit. Troncature inégale et prompt non vérifié limitent l'interprétation.",
+  "synthese": "decision_accuracy_at_0_5 : Instinct-Reranker-0.8B 0,683 contre 0,625 pour Qwen3-Reranker-0.6B (104 exemples, échelle réduite, CPU du sandbox).",
+  "metrique_principale": "decision_accuracy_at_0_5",
+  "libelle_metrique": "Précision de décision (seuil 0,5)",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "bge-reranker-v2-m3",
+    "role": "reference",
+    "valeur": 0.6923076923076923,
+    "ic95": [
+     0.6057692307692307,
+     0.7788461538461539
+    ]
+   },
+   {
+    "nom": "Qwen3-Reranker-0.6B",
+    "role": "reference",
+    "valeur": 0.625,
+    "ic95": [
+     0.5384615384615384,
+     0.7115384615384616
+    ]
+   },
+   {
+    "nom": "Instinct-Reranker-0.8B",
+    "role": "nouvelle",
+    "valeur": 0.6826923076923077,
+    "ic95": [
+     0.5961538461538461,
+     0.7692307692307693
+    ]
+   }
+  ],
+  "n_exemples": 104,
+  "jeu": "manu/fquad2_test",
+  "materiel": "CPU du sandbox",
+  "echelle": "reduite",
+  "confiance": "faible",
+  "tentatives": 1
+ }
 }
