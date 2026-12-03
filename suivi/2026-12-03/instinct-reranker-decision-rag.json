@@ -5,10 +5,10 @@
  "depot": "20261203_pointwise_reranker_threshold_decision_french",
  "titre": "Un reranker pointwise à décision typée (Instinct-Reranker) accepte-t-il et rejette-t-il correctement à un seuil fixe de 0,5 sur des questions françaises sans réponse, mieux que des rerankers de référence ?",
  "debut": "2026-12-03T02:12:33Z",
- "maj": "2026-12-03T03:17:33Z",
+ "maj": "2026-12-03T03:24:37Z",
  "statut": "en_cours",
- "etape": "essai",
- "detail": "itération 2 : phase privée sur données factices, contre le faux service",
+ "etape": "revue_prealable",
+ "detail": "relecture de la méthode sur l'échelle réduite",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -23,15 +23,15 @@
   {
    "code": "essai",
    "libelle": "Exécution à échelle réduite",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-03T02:23:07Z",
-   "fin": null
+   "fin": "2026-12-03T03:24:37Z"
   },
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-03T03:24:37Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.528,
- "estimation_fin": "2026-12-03T04:24:09Z",
+ "progression": 0.546,
+ "estimation_fin": "2026-12-03T04:28:37Z",
  "resultat": null
 }
