@@ -5,10 +5,10 @@
  "depot": "20261203_pointwise_reranker_threshold_decision_french",
  "titre": "Un reranker pointwise à décision typée (Instinct-Reranker) accepte-t-il et rejette-t-il correctement à un seuil fixe de 0,5 sur des questions françaises sans réponse, mieux que des rerankers de référence ?",
  "debut": "2026-12-03T02:12:33Z",
- "maj": "2026-12-03T02:27:05Z",
+ "maj": "2026-12-03T02:43:18Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "detail": "itération 1 : phase privée sur données factices, contre le faux service",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.252,
+ "progression": 0.393,
  "estimation_fin": "2026-12-03T03:53:07Z",
  "resultat": null
 }
