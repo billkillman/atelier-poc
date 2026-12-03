@@ -3,6 +3,83 @@
  "pocs": [
   {
    "jour": "2026-12-03",
+   "sujet_id": "traces-production-finetuning-arize-langchain",
+   "depot": "20261203_lora_small_llm_intent_french",
+   "titre": "Un petit LLM de 1,7 Md affiné par LoRA sur des exemples d'une étape étroite (intentions de clients en français) dépasse-t-il un encodeur CamemBERT fine-tuné, selon le nombre d'exemples ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "reduite",
+   "materiel": "CPU du sandbox",
+   "echelle_complete": {
+    "statut": "echec",
+    "materiel_requis": "gpu",
+    "raison_materiel": "entraînement PyTorch ou TensorFlow (approche référence : CamemBERT-base fine-tuné)",
+    "raison": "délai dépassé (1800 s pour une cellule) (cellule 45, section new_approach)"
+   },
+   "iterations": 2,
+   "metrique_principale": "macro_f1",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "CamemBERT-base (4/classe)",
+     "role": "reference",
+     "valeur": 0.41182902913231406,
+     "ic95": [
+      0.33751273236567353,
+      0.46862225668195817
+     ]
+    },
+    {
+     "nom": "Qwen3-0.6B + LoRA (4/classe)",
+     "role": "nouvelle",
+     "valeur": 0.1516191600607185,
+     "ic95": [
+      0.10050609615827008,
+      0.18696991234304663
+     ]
+    }
+   ],
+   "n_exemples": 160,
+   "jeu": "DeepPavlov/banking77_fr",
+   "synthese": "macro_f1 : Qwen3-0.6B + LoRA (4/classe) 0,152 contre 0,412 pour CamemBERT-base (4/classe) (160 exemples, échelle réduite, CPU du sandbox).",
+   "conclusion": "À l'échelle réduite (Qwen3-0.6B, 4 exemples par classe, 160 exemples de test pour 77 classes, CPU), CamemBERT-base obtient une macro-F1 d'environ 0,41 contre environ 0,15 pour le LLM affiné par LoRA, dont 61 % des sorties ne correspondent à aucun libellé. Cet écart reflète surtout un LLM sous-entraîné (1 époque, contre 10 pour CamemBERT) et un test minuscule. Il ne permet de trancher ni sur l'égalité à 50 exemples par classe ni sur l'avantage à 10 exemples. L'échelle complète n'a pas tourné (délai dépassé) : les hypothèses restent non testées. Aucun défaut de calcul ou de fuite n'est visible, le protocole est correct dans son principe, et les chiffres de la source (anglais, tâches différentes) ne sont pas comparables.",
+   "confiance": "faible",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Les chiffres ne permettent pas de trancher : le LLM affiné, sous-entraîné et évalué sur un test minuscule, ne se compare pas utilement à CamemBERT. Le protocole est sain, mais l'hypothèse reste à tester à l'échelle complète.",
+   "libelle_metrique": "macro-F1",
+   "reserves": [
+    "L'écart en faveur de CamemBERT à 4 exemples par classe vient surtout d'un LLM encore peu entraîné, dont la majorité des sorties n'est pas un libellé valide. Il ne dit rien du comportement du LLM avec des budgets plus grands.",
+    "Les chiffres sont trop bruités pour départager les deux approches ou valider l'hypothèse. Ils montrent seulement que le pipeline tourne de bout en bout."
+   ],
+   "duree_minutes": 88.5,
+   "consommation": {
+    "claude:poc_code:traces-production-finetuning-arize-langchain": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 1663.3,
+     "cout_equivalent_usd": 4.3407,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:traces-production-finetuning-arize-langchain": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 501.3,
+     "cout_equivalent_usd": 2.2072,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:traces-production-finetuning-arize-langchain": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 92.1,
+     "cout_equivalent_usd": 0.5174,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261203_lora_small_llm_intent_french",
+   "tentatives": 1
+  },
+  {
+   "jour": "2026-12-03",
    "sujet_id": "tabpfn-4-lattice-tfm-tabulaire",
    "depot": "20261203_tabular_foundation_model_vs_xgboost_credit",
    "titre": "Un modèle tabulaire de fondation sans entraînement (TabICL, équivalent ouvert de TabPFN-4) bat-il XGBoost sur des tables de crédit, y compris avec découpage temporel ?",
