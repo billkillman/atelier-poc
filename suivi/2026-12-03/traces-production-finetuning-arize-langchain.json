@@ -5,10 +5,10 @@
  "depot": "20261203_lora_small_llm_intent_french",
  "titre": "Un petit LLM de 1,7 Md affiné par LoRA sur des exemples d'une étape étroite (intentions de clients en français) dépasse-t-il un encodeur CamemBERT fine-tuné, selon le nombre d'exemples ?",
  "debut": "2026-12-03T04:42:42Z",
- "maj": "2026-12-03T05:33:14Z",
+ "maj": "2026-12-03T06:10:27Z",
  "statut": "en_cours",
- "etape": "complete",
- "detail": "sur GPU GPU T4 (Google Colab)",
+ "etape": "revue",
+ "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -37,15 +37,15 @@
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-03T05:33:14Z",
-   "fin": null
+   "fin": "2026-12-03T06:10:27Z"
   },
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-03T06:10:27Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.456,
- "estimation_fin": "2026-12-03T07:06:14Z",
+ "progression": 0.983,
+ "estimation_fin": "2026-12-03T06:13:27Z",
  "resultat": null
 }
