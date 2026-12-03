@@ -5,10 +5,10 @@
  "depot": "20261203_tabular_foundation_model_vs_xgboost_credit",
  "titre": "Un modèle tabulaire de fondation sans entraînement (TabICL, équivalent ouvert de TabPFN-4) bat-il XGBoost sur des tables de crédit, y compris avec découpage temporel ?",
  "debut": "2026-12-03T03:35:36Z",
- "maj": "2026-12-03T03:56:18Z",
+ "maj": "2026-12-03T04:00:21Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 2 sur 3 : correction du notebook faite",
+ "detail": "itération 2 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.243,
+ "progression": 0.272,
  "estimation_fin": "2026-12-03T05:43:03Z",
  "resultat": null
 }
