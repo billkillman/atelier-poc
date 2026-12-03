@@ -2,6 +2,94 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-03",
+   "sujet_id": "instinct-reranker-decision-rag",
+   "depot": "20261203_pointwise_reranker_threshold_decision_french",
+   "titre": "Un reranker pointwise à décision typée (Instinct-Reranker) accepte-t-il et rejette-t-il correctement à un seuil fixe de 0,5 sur des questions françaises sans réponse, mieux que des rerankers de référence ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "reduite",
+   "materiel": "CPU du sandbox",
+   "echelle_complete": {
+    "statut": "echec",
+    "materiel_requis": "gpu",
+    "raison_materiel": "srpone/zoowork-instinct-reranker-2b (2.3 Md de paramètres) trop gros pour le CPU du sandbox",
+    "raison": "exception (cellule 49, section reference)"
+   },
+   "iterations": 2,
+   "metrique_principale": "decision_accuracy_at_0_5",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "bge-reranker-v2-m3",
+     "role": "reference",
+     "valeur": 0.6923076923076923,
+     "ic95": [
+      0.6057692307692307,
+      0.7788461538461539
+     ]
+    },
+    {
+     "nom": "Qwen3-Reranker-0.6B",
+     "role": "reference",
+     "valeur": 0.625,
+     "ic95": [
+      0.5384615384615384,
+      0.7115384615384616
+     ]
+    },
+    {
+     "nom": "Instinct-Reranker-0.8B",
+     "role": "nouvelle",
+     "valeur": 0.6826923076923077,
+     "ic95": [
+      0.5961538461538461,
+      0.7692307692307693
+     ]
+    }
+   ],
+   "n_exemples": 104,
+   "jeu": "manu/fquad2_test",
+   "synthese": "decision_accuracy_at_0_5 : Instinct-Reranker-0.8B 0,683 contre 0,625 pour Qwen3-Reranker-0.6B (104 exemples, échelle réduite, CPU du sandbox).",
+   "conclusion": "À l'échelle réduite (CPU, 104 questions françaises, 2 candidats par liste, passages tronqués à 256 jetons), Instinct-Reranker-0.8B décide à peu près comme bge-reranker-v2-m3 et Qwen3-Reranker-0.6B : précision de décision 0,68 contre 0,69 et 0,63, avec des intervalles qui se recouvrent. Il rejette seulement 52 % des listes sans réponse, loin des 90 % visés, et l'hypothèse n'est pas confirmée. Les écarts d'ECE (0,125 contre 0,134 et 0,161) restent dans le bruit, et le nDCG@10 saturé n'est pas informatif. Ces chiffres ne permettent pas de trancher et ne confirment ni n'infirment les résultats de la source (anglais, protocole différent) : seule l'échelle complète, avec listes plus longues, troncature maîtrisée et prompt conforme à la fiche, pourrait le faire.",
+   "confiance": "faible",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Aucun avantage net d'Instinct-Reranker n'apparaît au seuil 0,5 : les trois modèles rejettent mal les listes sans réponse et les écarts sont dans le bruit. Troncature inégale et prompt non vérifié limitent l'interprétation.",
+   "libelle_metrique": "Précision de décision (seuil 0,5)",
+   "reserves": [
+    "Une part importante des passages est tronquée, et davantage pour les modèles génératifs que pour le cross-encodeur. Les écarts de taux d'acceptation et de rejet entre modèles peuvent venir de ce que chacun a vu, pas de sa capacité à décider.",
+    "Le modèle n'est peut-être pas interrogé exactement comme ses auteurs l'ont prévu. Ses résultats au seuil 0,5 peuvent donc sous-estimer ce qu'il donne avec son format d'origine.",
+    "Le nDCG@10 est saturé et ne départage pas les modèles. L'ECE est calculée sur une proportion de passages pertinents choisie à l'avance et ne se transpose pas telle quelle à un vrai moteur de recherche.",
+    "Rien ne permet de dire qu'Instinct décide mieux ou moins bien que les références : les écarts observés sont dans le bruit d'échantillonnage. Seule la faiblesse du rejet au seuil 0,5, commune aux trois modèles, ressort."
+   ],
+   "duree_minutes": 79.5,
+   "consommation": {
+    "claude:poc_code:instinct-reranker-decision-rag": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 634.4,
+     "cout_equivalent_usd": 1.7094,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:instinct-reranker-decision-rag": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 511.5,
+     "cout_equivalent_usd": 2.2099,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:instinct-reranker-decision-rag": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 109.5,
+     "cout_equivalent_usd": 0.5389,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261203_pointwise_reranker_threshold_decision_french",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-02",
    "sujet_id": "recours-equite-scoring-credit",
    "depot": "20261202_recourse_fairness_credit_counterfactuals",
