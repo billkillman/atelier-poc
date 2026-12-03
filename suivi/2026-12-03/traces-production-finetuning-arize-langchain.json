@@ -5,10 +5,10 @@
  "depot": "20261203_lora_small_llm_intent_french",
  "titre": "Un petit LLM de 1,7 Md affiné par LoRA sur des exemples d'une étape étroite (intentions de clients en français) dépasse-t-il un encodeur CamemBERT fine-tuné, selon le nombre d'exemples ?",
  "debut": "2026-12-03T04:42:42Z",
- "maj": "2026-12-03T06:10:27Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-03T06:11:16Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,54 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-03T06:10:27Z",
-   "fin": null
+   "fin": "2026-12-03T06:11:09Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-03T06:11:09Z",
+   "fin": "2026-12-03T06:11:16Z"
   }
  ],
- "progression": 0.983,
- "estimation_fin": "2026-12-03T06:13:27Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261203_lora_small_llm_intent_french",
+  "depot": "20261203_lora_small_llm_intent_french",
+  "en_bref": "Les chiffres ne permettent pas de trancher : le LLM affiné, sous-entraîné et évalué sur un test minuscule, ne se compare pas utilement à CamemBERT. Le protocole est sain, mais l'hypothèse reste à tester à l'échelle complète.",
+  "synthese": "macro_f1 : Qwen3-0.6B + LoRA (4/classe) 0,152 contre 0,412 pour CamemBERT-base (4/classe) (160 exemples, échelle réduite, CPU du sandbox).",
+  "metrique_principale": "macro_f1",
+  "libelle_metrique": "macro-F1",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "CamemBERT-base (4/classe)",
+    "role": "reference",
+    "valeur": 0.41182902913231406,
+    "ic95": [
+     0.33751273236567353,
+     0.46862225668195817
+    ]
+   },
+   {
+    "nom": "Qwen3-0.6B + LoRA (4/classe)",
+    "role": "nouvelle",
+    "valeur": 0.1516191600607185,
+    "ic95": [
+     0.10050609615827008,
+     0.18696991234304663
+    ]
+   }
+  ],
+  "n_exemples": 160,
+  "jeu": "DeepPavlov/banking77_fr",
+  "materiel": "CPU du sandbox",
+  "echelle": "reduite",
+  "confiance": "faible",
+  "tentatives": 1
+ }
 }
