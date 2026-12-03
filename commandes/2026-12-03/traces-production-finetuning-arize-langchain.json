@@ -1,0 +1,397 @@
+{
+ "version": 1,
+ "jour": "2026-12-03",
+ "sujet_id": "traces-production-finetuning-arize-langchain",
+ "depot": "20261203_lora_small_llm_intent_french",
+ "fiche": {
+  "sujet_id": "traces-production-finetuning-arize-langchain",
+  "titre": "Affiner un modèle ouvert sur ses traces de production approche un modèle frontière à coût divisé par 6 à 15 (chiffres d'éditeurs)",
+  "en_une_phrase": "Arize et LangChain ont affiné des modèles ouverts sur les traces de leurs agents. Ils approchent un modèle frontière pour un coût divisé par 6 à 15, mais sur des tâches étroites, avec des benchmarks maison, sans français.",
+  "probleme": "Beaucoup d'agents en production envoient chaque étape à un modèle frontière, même les petites tâches répétitives : écrire un filtre de requête, classer, extraire. C'est cher et lent. Chez LangChain, Sonnet 5.5 coûte 192 $ pour 1 000 questions, contre 20 $ pour le petit modèle utilisé jusque-là. Les petits modèles ouverts coûtent peu, mais restent en retrait sans adaptation. Les affiner suppose des données d'entraînement et un moyen fiable de mesurer la qualité, deux obstacles que la plupart des équipes jugeaient trop lourds.",
+  "comment_ca_marche": "Les deux équipes suivent la même chaîne, à partir de leurs **traces**, c'est-à-dire l'enregistrement de chaque appel au modèle en production : requête, contexte, outils appelés, réponse, coût.\n\n1. **Fabriquer des tâches.** Chaque trace devient une entrée accompagnée d'une réponse attendue. Arize garde la requête de l'utilisateur et le filtre final, et supprime volontairement les allers-retours de validation intermédiaires. Chez LangChain, un agent interne regroupe les traces par type d'usage et rédige un corrigé pour chaque tâche.\n2. **Construire un juge.** La notation est confiée à un **LLM juge**, un modèle qui note les réponses. Arize compare ses notes à 100 cas annotés à l'aveugle par un humain (88 à 90 % d'accord). LangChain vérifie que son benchmark classe bien les modèles forts au-dessus des faibles et qu'il note de façon stable.\n3. **Isoler un jeu de test.** Le découpage se fait par session, pour qu'une même conversation ne se retrouve pas à la fois dans l'entraînement et dans le test.\n4. **Entraîner.** Arize fait un *fine-tuning supervisé* (SFT : le modèle imite les réponses attendues) avec **LoRA**, qui n'entraîne qu'une petite surcouche de paramètres. Il porte sur Qwen3.5-9B, avec environ 1 800 exemples. LangChain compare trois méthodes sur GLM 5.3 Flash :\n - SFT sur les trajectoires d'un modèle plus grand, l'« enseignant » ;\n - **GRPO**, un apprentissage par renforcement : le modèle répond plusieurs fois, le juge note chaque tentative, et les meilleures sont renforcées ;\n - **DPO sur la réponse seule** : on montre au modèle une paire « meilleure / moins bonne » réponse finale, sans entraîner les étapes de recherche.\n5. **Comparer et déployer.** Les modèles sont comparés au modèle frontière avec le même juge et sur les mêmes cas. LangChain a ensuite réparti son trafic réel en trois parts égales (test A/B).\n\nCe qui est nouveau : l'outil d'observabilité sert déjà presque tout le pipeline de post-entraînement. Et pour un agent, entraîner la seule réponse finale a mieux marché que copier des trajectoires complètes.",
+  "demarche_experimentale": "**LangChain** part des traces de son assistant de documentation, Chat LangChain. Le test porte sur 128 vraies questions d'utilisateurs, dont 78 choisies parce que le modèle de base y échouait. Chaque réponse est notée 1 (correcte et complète), 0 (insuffisante) ou −0,5 (fausse mais affirmée), en moyenne sur 8 tentatives. L'agent tourne dans un environnement simulé et figé, pour que les écarts viennent du modèle. Comparaisons : GLM 5.3 Flash de base, GPT-6.1 Sol, les Claude 5.5 et Gemini 3.5 Flash Lite. Un test A/B en production suit.\n\n**Arize** utilise 30 jours de requêtes « écrire un filtre » adressées à son agent Alyx. Le test porte sur 598 requêtes (15 % des sessions), notées par l'évaluateur de production, plus 100 requêtes annotées à la main. Comparaisons : le système en production (modèle frontière avec boucle d'outils), Claude Sonnet 5 en réponse directe et Claude Haiku.",
+  "resultats": [
+   {
+    "metrique": "Score moyen (plus haut = mieux)",
+    "valeur": "0,735",
+    "comparaison": "0,679 pour le modèle de base ; 0,748 pour GPT-6.1 Sol",
+    "conditions": "LangChain, GLM 5.3 Flash affiné par DPO, 128 questions, 8 tentatives",
+    "citation": "The fine-tune scores 0.735, up from 0.679 for the base model and close to GPT-6.1 Sol's 0.748. It is 83% cheaper than GPT-6.1 Sol."
+   },
+   {
+    "metrique": "Gain de score selon la méthode",
+    "valeur": "DPO +0,056 ; SFT enseignant +0,052 ; GRPO +0,037",
+    "comparaison": "Modèle de base ; avec le SFT enseignant, la latence médiane passe de 17 à 75 s",
+    "conditions": "LangChain, environnement de test hors ligne",
+    "citation": "It gave the largest gain, 0.056 over the base model, and it's the version we deployed."
+   },
+   {
+    "metrique": "Coût pour 1 000 questions en production",
+    "valeur": "12 $",
+    "comparaison": "20 $ pour Gemini 3.5 Flash Lite, le modèle remplacé ; réponses environ deux fois plus lentes",
+    "conditions": "LangChain, trafic réparti en trois parts égales",
+    "citation": "It answers about twice as slowly as Gemini but costs less to run, at $12 per 1,000 questions against $20."
+   },
+   {
+    "metrique": "Réponses ancrées dans la documentation (plus haut = mieux)",
+    "valeur": "0,80",
+    "comparaison": "0,73 pour GLM de base ; 0,69 pour Gemini (figure 5)",
+    "conditions": "LangChain, évaluations en ligne dans LangSmith, LLM juge",
+    "citation": "The fine-tune led on groundedness every day of the test."
+   },
+   {
+    "metrique": "Filtres corrects (plus haut = mieux)",
+    "valeur": "83,9 % ; 0,002 $ par requête",
+    "comparaison": "Sonnet 5 en réponse directe : 85,7 %, 0,030 $ ; système en production : 63,9 %",
+    "conditions": "Arize, Qwen3.5-9B affiné par SFT, 598 requêtes tenues à part",
+    "citation": "On this task, trained on about 1,800 examples of this task, it was within two points of Sonnet 5 at roughly a fifteenth of the cost and half the latency."
+   },
+   {
+    "metrique": "Filtres corrects, annotation humaine",
+    "valeur": "76 % (SFT) ; 79 % (SFT + GRPO) ; 84 % (Qwen3.6-35B)",
+    "comparaison": "Sonnet 5 : 77 % ; Claude Haiku : 45 %",
+    "conditions": "Arize, 100 requêtes annotées à la main",
+    "citation": "GRPO on the inconsistent examples nudged the human-labeled number up three points and the judged number down half a point. The SFT pass did almost all the work."
+   }
+  ],
+  "limites": [
+   "Chiffres publiés par des éditeurs qui vendent l'outillage : la CLI d'Arize, l'accompagnement de LangChain. Benchmarks maison, juges LLM, aucun intervalle de confiance, aucune reproduction par des tiers.",
+   "Jeu de test LangChain orienté, de l'aveu des auteurs : 78 des 128 questions ont été choisies parce que le modèle de base y échouait. Ce choix peut gonfler le gain apparent.",
+   "« Petit » est relatif : selon sa fiche, GLM 5.3 Flash compte 320 Md de paramètres, dont 18 Md actifs à chaque calcul. Il répond deux fois plus lentement que Gemini, et Opus 5.5 reste nettement devant sur le graphique.",
+   "Tâches étroites (filtres de requête, documentation technique) en anglais, rien en français. La CLI d'Arize entraîne chez des fournisseurs américains (Baseten, Fireworks), donc pas en local telle quelle."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "−83 %",
+    "libelle": "coût du GLM 5.3 Flash affiné face à GPT-6.1 Sol, pour un score proche (LangChain)"
+   },
+   {
+    "valeur": "1/15",
+    "libelle": "coût par requête de Qwen3.5-9B affiné face à Claude Sonnet 5 (Arize)"
+   },
+   {
+    "valeur": "< 100 $",
+    "libelle": "coût total d'entraînement chez Arize, essais ratés compris"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Le GLM 5.3 Flash affiné obtient 0,735 contre 0,679 pour le modèle de base et 0,748 pour GPT-6.1 Sol, pour un coût inférieur de 83 %.",
+    "citation": "The fine-tune scores 0.735, up from 0.679 for the base model and close to GPT-6.1 Sol's 0.748. It is 83% cheaper than GPT-6.1 Sol."
+   },
+   {
+    "affirmation": "78 des 128 questions du benchmark LangChain ont été choisies parce que le modèle de base y échouait.",
+    "citation": "We picked 78 of the 128 tasks because the base model struggled with them, which leaves room to see whether training moves the score."
+   },
+   {
+    "affirmation": "Le DPO sur la seule réponse finale a donné le plus fort gain, et c'est la version déployée en production.",
+    "citation": "It gave the largest gain, 0.056 over the base model, and it's the version we deployed."
+   },
+   {
+    "affirmation": "En production, le modèle affiné coûte 12 $ pour 1 000 questions contre 20 $ pour Gemini, mais répond environ deux fois plus lentement.",
+    "citation": "It answers about twice as slowly as Gemini but costs less to run, at $12 per 1,000 questions against $20."
+   },
+   {
+    "affirmation": "Chez Arize, Qwen3.5-9B affiné est à moins de deux points de Sonnet 5, pour environ un quinzième du coût et la moitié de la latence.",
+    "citation": "On this task, trained on about 1,800 examples of this task, it was within two points of Sonnet 5 at roughly a fifteenth of the cost and half the latency."
+   },
+   {
+    "affirmation": "Chez Arize, le passage GRPO a peu apporté : le SFT a fait presque tout le travail.",
+    "citation": "RL bought less than we expected. GRPO on the inconsistent examples nudged the human-labeled number up three points and the judged number down half a point. The SFT pass did almost all the work."
+   },
+   {
+    "affirmation": "La boucle d'outils expliquait une grande part du problème : Sonnet 5 en réponse directe battait Sonnet 5 en boucle de plusieurs étapes de plus de vingt points.",
+    "citation": "Sonnet 5 answering in a single shot beat Sonnet 5 running the multi-step loop by more than twenty points, and was four times faster."
+   },
+   {
+    "affirmation": "Le coût total d'entraînement chez Arize, essais ratés compris, est d'un peu moins de 100 $.",
+    "citation": "Total training spend across every run, including the ones that didn't work: a bit under $100."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Trace",
+    "definition": "Enregistrement complet d'un appel à un modèle ou d'un tour d'agent en production : entrée, contexte, outils appelés, réponse, durée et coût."
+   },
+   {
+    "terme": "SFT",
+    "definition": "Fine-tuning supervisé : on entraîne le modèle à reproduire des réponses attendues, fournies sous forme d'exemples."
+   },
+   {
+    "terme": "LoRA",
+    "definition": "Low-Rank Adaptation : technique de fine-tuning qui n'entraîne qu'une petite surcouche de paramètres ajoutée au modèle. C'est moins cher et plus rapide qu'un réentraînement complet."
+   },
+   {
+    "terme": "GRPO",
+    "definition": "Group Relative Policy Optimization : apprentissage par renforcement où le modèle produit plusieurs réponses, un juge les note, et les mieux notées sont renforcées."
+   },
+   {
+    "terme": "DPO",
+    "definition": "Direct Preference Optimization : entraînement sur des paires de réponses « meilleure / moins bonne », qui pousse le modèle vers la réponse préférée, sans modèle de récompense séparé."
+   },
+   {
+    "terme": "Distillation",
+    "definition": "Transfert du comportement d'un grand modèle, l'enseignant, vers un modèle plus petit, l'élève, qui apprend à imiter ses sorties."
+   },
+   {
+    "terme": "LLM juge",
+    "definition": "Modèle de langage utilisé pour noter automatiquement les réponses d'un autre modèle, à partir d'un corrigé ou de critères."
+   },
+   {
+    "terme": "Groundedness",
+    "definition": "Ancrage : mesure de la part d'une réponse effectivement justifiée par les documents récupérés par l'agent. Plus haut = moins d'invention."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Fine-tuning an open model on our docs agent's traces (LangChain)",
+    "url": "https://www.langchain.com/blog/fine-tuning-an-open-model-on-our-docs-agents-traces",
+    "type": "primaire",
+    "date": "2026-12-02"
+   },
+   {
+    "titre": "Traces are the new oil. Here's how we refined ours into a model that matches Sonnet at 1/30th the cost (Arize)",
+    "url": "https://arize.com/blog/post-training-on-your-own-traces/",
+    "type": "primaire",
+    "date": "2026-12-02"
+   },
+   {
+    "titre": "Fiche du modèle Qwen/Qwen3.5-9B (Hugging Face)",
+    "url": "https://huggingface.co/Qwen/Qwen3.5-9B",
+    "type": "primaire",
+    "date": ""
+   },
+   {
+    "titre": "Fiche du modèle zai-org/GLM-5.3-Flash (Hugging Face)",
+    "url": "https://huggingface.co/zai-org/GLM-5.3-Flash",
+    "type": "primaire",
+    "date": ""
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-02",
+   "source": "langchain.com"
+  }
+ },
+ "plan": {
+  "titre": "Un petit LLM de 1,7 Md affiné par LoRA sur des exemples d'une étape étroite (intentions de clients en français) dépasse-t-il un encodeur CamemBERT fine-tuné, selon le nombre d'exemples ?",
+  "hypothese": "Avec 50 exemples par classe ou plus, Qwen3-1.7B affiné par LoRA atteint une macro-F1 supérieure ou égale à celle de CamemBERT-base fine-tuné sur DeepPavlov/banking77_fr (écart ≥ -2 points), tout en restant plus lent par exemple ; avec 10 exemples par classe, le LLM affiné dépasse CamemBERT d'au moins 5 points.",
+  "reference": {
+   "nom": "CamemBERT-base fine-tuné",
+   "description": "Classifieur d'encodeur français avec tête linéaire, fine-tuné sur les mêmes exemples étiquetés.",
+   "implementation": "transformers AutoModelForSequenceClassification (almanach/camembert-base), 77 classes, lr 5e-5, 5 époques pour les petits budgets et 3 pour le jeu complet, longueur max 64, batch 32, fp16 sur GPU.",
+   "modeles_hf": [
+    "almanach/camembert-base"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Qwen3-1.7B affiné par LoRA (génération du libellé)",
+   "description": "Un LLM décodeur de 1,7 Md est affiné par LoRA pour produire le libellé de l'intention à partir de la requête, comme dans les chaînes de post-entraînement sur traces ; sortie ramenée à une classe par appariement exact.",
+   "implementation": "transformers + peft : LoRA r=16 sur toutes les projections linéaires, prompt « Requête : … \\nIntention : » suivi du libellé de mteb/banking77 (label_text), perte sur le libellé seul, lr 2e-4, 2 époques sur le jeu complet ; génération gloutonne limitée à 12 tokens ; libellé non reconnu compté comme erreur. Variante de contrôle : Qwen3-1.7B non affiné avec les 77 libellés dans le prompt (zero-shot). Phase privée : LLMaaS en few-shot comme borne.",
+   "modeles_hf": [
+    "Qwen/Qwen3-1.7B"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen3-0.6B"
+   ],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "llmaas"
+  },
+  "jeu_public": {
+   "hub_id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "utterance, label (noms de classes via mteb/banking77 label_text)",
+   "representativite": "Requêtes de clients de services financiers en français, 77 intentions fines et proches : bon proxy d'une étape LLM étroite et volumineuse, avec étiquette exacte sans juge LLM.",
+   "ecarts_donnees_reelles": "Texte traduit automatiquement, phrases courtes sans bruit d'e-mail, pas de hiérarchie, pas de session, 77 classes au lieu de ~300 ; licence du Hub non précisée (original CC BY 4.0), à valider.",
+   "jeux_explores": [
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "10 003 + 3 080 requêtes françaises, 77 intentions proches.",
+     "decision": "retenu",
+     "raison": "Seul jeu chargeable français, financier, volumineux, à étiquette exacte."
+    },
+    {
+     "nom": "mteb/banking77",
+     "url": "https://huggingface.co/datasets/mteb/banking77",
+     "acces": "hub_libre",
+     "adequation": "Fournit les libellés (label_text) des 77 classes, licence MIT.",
+     "decision": "retenu",
+     "raison": "Utilisé uniquement pour les noms de classes."
+    },
+    {
+     "nom": "mteb/amazon_massive_intent",
+     "url": "https://huggingface.co/datasets/mteb/amazon_massive_intent",
+     "acces": "hub_libre",
+     "adequation": "Hiérarchie scénario → intention, hors domaine financier.",
+     "decision": "ecarte",
+     "raison": "Hors domaine ; réservé à un test de cohérence hiérarchique ultérieur."
+    },
+    {
+     "nom": "DeepPavlov/qrecc_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/qrecc_fr",
+     "acces": "hub_libre",
+     "adequation": "Réécriture de requêtes, sujets encyclopédiques traduits.",
+     "decision": "ecarte",
+     "raison": "Autre tâche ; référence sans lien avec la classification, licence floue."
+    },
+    {
+     "nom": "mteb/MTOPIntentClassification",
+     "url": "https://huggingface.co/datasets/mteb/MTOPIntentClassification",
+     "acces": "hub_libre",
+     "adequation": "113 intentions déséquilibrées, hors domaine.",
+     "decision": "ecarte",
+     "raison": "Licence inconnue et hors domaine."
+    },
+    {
+     "nom": "juliensimon/agent-traces-customer-support-triage",
+     "url": "https://huggingface.co/datasets/juliensimon/agent-traces-customer-support-triage",
+     "acces": "hub_libre",
+     "adequation": "50 traces synthétiques en anglais.",
+     "decision": "ecarte",
+     "raison": "Trop petit, anglais, sans référence humaine."
+    }
+   ]
+  },
+  "metriques": [
+   "macro_f1",
+   "accuracy",
+   "expected_calibration_error",
+   "inference_latency_ms_per_example",
+   "tokens_per_example"
+  ],
+  "metrique_principale": "macro_f1",
+  "sens": "max",
+  "protocole": "Test fixe (échelle complète : 1 500 exemples du split test tirés au hasard, stratifiés ; réduite : 200). Budgets d'étiquettes par classe : 10, 50 et tout le train ; tirage stratifié du sous-ensemble d'entraînement imbriqué. Même exemples pour CamemBERT et le LLM LoRA ; zero-shot du LLM non affiné comme plancher. Chaque modèle évalué sur les mêmes exemples, intervalle de confiance bootstrap (1 000 rééchantillonnages) sur macro-F1 et test apparié (McNemar). Latence mesurée en lot de 1 et en lot de 32. Courbe macro-F1 selon le budget. Coût d'un appel d'API de frontière non mesuré en phase publique (comparaison en phase privée via LLMaaS).",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Substitut Qwen3-0.6B (le 1,7 Md dépasse la limite de 1 Md du sandbox) ; 200 exemples de test, budgets 10 et 20 par classe, 1 époque, longueur max 48 ; CamemBERT inchangé. Calcul GPU complet : entraînement LoRA ≈ (770+3 850+10 003)=14 600 exemples × ~45 tokens × 2 époques ≈ 1,3 M tokens à ~1 500 tokens/s ≈ 15 min ; génération 1 500 exemples × 3 budgets × (50 tokens de prompt + 12 générés) ≈ 5 min en lots ; CamemBERT ≈ 6 min ; total ≈ 30 min sous la limite de 45 ; limites : test sous-échantillonné à 1 500 exemples.",
+  "dependances": [
+   "peft"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Message ou e-mail anonymisé du client"
+    },
+    {
+     "colonne": "reason",
+     "type": "string",
+     "description": "Motif (niveau 1 de la taxonomie)"
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "string",
+     "description": "Sous-motif (niveau 2)"
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception pour le découpage temporel"
+    }
+   ],
+   "volume_conseille": "Au moins 10 000 textes étiquetés, ≥ 30 par sous-motif pour les classes retenues, 1 500 en test ; 100 en lot de calibration d'annotation.",
+   "metriques_metier": "Macro-F1 par motif et sous-motif, taux de routage correct, coût par 1 000 appels, latence p95, part de textes rejetés par seuil de confiance.",
+   "garde_fous": "Pas de données personnelles en clair, aucun envoi hors environnement cible, test tenu à part et jamais utilisé pour choisir les réglages, classes rares rapportées séparément.",
+   "prescriptions": [
+    "Découpage temporel : test sur la période la plus récente, aucun fil de conversation partagé entre apprentissage et test.",
+    "Au moins 30 exemples par sous-motif retenu, classes plus rares regroupées et signalées.",
+    "Étiquettes validées par deux annotateurs sur 300 textes, accord (kappa) ≥ 0,7.",
+    "Anonymisation des noms, IBAN, numéros de carte et de téléphone avant extraction.",
+    "Exclure les textes quasi-doublons et les réponses automatiques.",
+    "Conserver la distribution réelle des classes dans le test."
+   ],
+   "preparation": "Extraire les messages entrants d'une période de 6 à 12 mois avec leur motif et sous-motif validés, joindre la date et un identifiant de fil, dédoublonner, anonymiser, puis échantillonner de façon stratifiée par sous-motif en gardant un test temporel."
+  },
+  "duree_estimee_minutes": 90,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "almanach/camembert-base": {
+    "id": "almanach/camembert-base",
+    "sha": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+    "tache": "fill-mask",
+    "bibliotheque": "transformers",
+    "parametres": 111246085,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "Qwen/Qwen3-1.7B": {
+    "id": "Qwen/Qwen3-1.7B",
+    "sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 2031739904,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "splits": [
+    "train",
+    "test"
+   ],
+   "licence": null,
+   "colonnes": {
+    "label": "Value",
+    "utterance": "Value"
+   },
+   "exemple": {
+    "label": 0,
+    "utterance": "S'il vous plaît, aidez-moi avec ma carte.  Il ne s'activera pas."
+   },
+   "lignes": {
+    "train": 10003,
+    "test": 3080
+   }
+  },
+  "paquets": {
+   "peft": {
+    "paquet": "peft",
+    "derniere_version": "0.22.0",
+    "licence": "Apache",
+    "auteur": "The HuggingFace team",
+    "source": "https://github.com/huggingface/peft"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}

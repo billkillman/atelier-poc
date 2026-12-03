@@ -1,0 +1,360 @@
+{
+ "version": 1,
+ "jour": "2026-12-03",
+ "sujet_id": "instinct-reranker-decision-rag",
+ "depot": "20261203_pointwise_reranker_threshold_decision_french",
+ "fiche": {
+  "sujet_id": "instinct-reranker-decision-rag",
+  "titre": "Instinct-Reranker : un reranker de 0,8 à 4 Md qui ordonne et décide avec un seul seuil",
+  "en_une_phrase": "Un reranker pointwise (0,8/2/4 Md) rend P(oui) par candidat, classe comme ses pairs ouverts et accepte/rejette à un seuil de 0,5. Preprint, anglais surtout, licence non précisée.",
+  "probleme": "Un reranker (modèle qui réordonne les passages retrouvés) est jugé sur l'ordre seulement. Or un agent ou un RAG utilise aussi le score pour décider : quels passages garder, et si aucun ne convient. Un seuil unique fonctionne mal avec les rerankers classiques.",
+  "comment_ca_marche": "Le modèle est un LLM Qwen3.5 (0,8, 2 ou 4 Md de paramètres) adapté par LoRA (fine-tuning léger de petites matrices).\n\n1. Entrée : une instruction de tâche (répondre, réfuter, satisfaire une contrainte), la requête et **un seul** candidat.\n2. En une passe, sans rédiger d'explication, il rend P(oui) : la probabilité qu'il réponde « oui, pertinent ».\n3. Chaque candidat est noté indépendamment : en ajouter un ne change pas les décisions des autres.\n4. On trie par P(oui), ou on accepte ceux ≥ 0,5 (si aucun, la réponse est « rien de pertinent »).\n\nÀ l'entraînement, un terme de perte (BCE, entropie croisée sur cibles souples) fixe le niveau des scores. Des termes de classement s'y ajoutent pour l'ordre.",
+  "demarche_experimentale": "Comparaison à des rerankers ouverts relancés par les auteurs (Qwen3-Reranker, jina, mxbai) sur neuf familles de benchmarks de classement, puis six cibles de décision à seuil 0,5 fixé avant test, plus Jev-Rerank-Bench, tiers.",
+  "resultats": [
+   {
+    "metrique": "nDCG@10 (classement, plus haut = mieux), BEIR",
+    "valeur": "66,81",
+    "comparaison": "Qwen3-Reranker-4B : 66,68 ; 8B : 67,97",
+    "conditions": "4B, moyenne sur 13 jeux BEIR, mêmes candidats",
+    "citation": "| 4B | Ours | 66.81 | 68.65 | 27.57 | 79.23 | 74.82 | 62.96 | 65.18 | 71.18 | 86.44 |"
+   },
+   {
+    "metrique": "Précision NevIR (paires de négation, plus haut = mieux)",
+    "valeur": "68,3",
+    "comparaison": "Qwen3-Reranker-4B : 50,4 ; Decider-4B : 81,1",
+    "conditions": "Jev-Rerank-Bench, 4B, benchmark tiers, 8 jeux anglais",
+    "citation": "| 4B | Ours | 68.6 | 74.8 | 68.3 | 0.76 | 0.11 |"
+   },
+   {
+    "metrique": "Part de listes sans réponse où un candidat est accepté",
+    "valeur": "moins de la moitié",
+    "comparaison": "Qwen : environ deux tiers",
+    "conditions": "WikiQA et SelQA cumulés, seuil 0,5 de chaque modèle",
+    "citation": "On lists without an answer, Qwen accepts a candidate about two thirds of the time, ours fewer than half (pooled over WikiQA and SelQA)"
+   }
+  ],
+  "limites": [
+   "Les gains de classement se concentrent sur les benchmarks où les auteurs ont curé des données d'entraînement correspondantes (en domaine pour eux, pas pour les baselines) ; sur BEIR, l'écart est négligeable.",
+   "Les décisions sont moins bonnes que Decider-4B sur ses cibles (Touché) et sur la négation ; le seuil unique reste mal calibré quand la plupart des candidats sont pertinents (auteurs).",
+   "Rien sur le français ni sur les coûts d'inférence dans le corps lu ; pas d'évaluation de bout en bout d'un agent ou d'un RAG (auteurs). Preprint non relu, auteurs d'une seule société."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "68,6",
+    "libelle": "nDCG@10 du 4B sur Jev-Rerank-Bench (plus haut = mieux) ; Qwen3-Reranker-4B : 65,9"
+   },
+   {
+    "valeur": "0,11",
+    "libelle": "erreur de calibration (ECE, plus bas = mieux) du 4B, contre 0,18 pour Qwen3-Reranker-4B"
+   },
+   {
+    "valeur": "moins de la moitié",
+    "libelle": "part des listes sans réponse où il accepte un candidat, contre environ deux tiers pour Qwen"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Le modèle juge chaque candidat seul et rend P(oui) en une passe, sans justification générée.",
+    "citation": "One forward pass returns P_θ(yes∣u,q,d) (Equation 1), with no rationale. Candidates are scored independently in parallel, then sorted or accepted at the shipped threshold τ=0.5."
+   },
+   {
+    "affirmation": "Il est construit sur des modèles Qwen3.5 de 0,8, 2 et 4 Md avec LoRA.",
+    "citation": "We adapt Qwen3.5 base models (0.8B, 2B, 4B) with LoRA (Hu et al., 2022)."
+   },
+   {
+    "affirmation": "Sur Jev-Rerank-Bench, le 4B est à 68,3 en NevIR contre 81,1 pour Decider-4B.",
+    "citation": "| 4B | Ours | 68.6 | 74.8 | 68.3 | 0.76 | 0.11 |"
+   },
+   {
+    "affirmation": "Le pointwise protège les décisions existantes mais ne détecte pas les documents injectés.",
+    "citation": "Pointwise isolation preserves existing decisions but does not flag malicious insertions."
+   },
+   {
+    "affirmation": "Une étape RL optionnelle améliore surtout le niveau de score, qu'une recalibration obtient aussi.",
+    "citation": "The gain lies in the operating point rather than in discrimination: a two-parameter score adjustment reaches the same cost at 0.5 without changing rankings"
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Reranker",
+    "definition": "Modèle qui réordonne les passages remontés par une première recherche, pour mettre les plus pertinents en tête."
+   },
+   {
+    "terme": "Pointwise",
+    "definition": "Le modèle juge chaque candidat seul, sans voir les autres. Son score ne dépend donc pas du reste de la liste."
+   },
+   {
+    "terme": "nDCG@10",
+    "definition": "Mesure de qualité du classement sur les 10 premiers résultats, de 0 à 100 ici : plus haut = mieux."
+   },
+   {
+    "terme": "ECE",
+    "definition": "Erreur de calibration : écart entre probabilité annoncée et fréquence réelle de pertinence. Plus bas = mieux."
+   },
+   {
+    "terme": "LoRA",
+    "definition": "Fine-tuning léger : on entraîne de petites matrices ajoutées au modèle, sans modifier ses poids d'origine."
+   },
+   {
+    "terme": "Set F1",
+    "definition": "Score qui compare l'ensemble de documents acceptés à l'ensemble réellement pertinent ; vide correct s'il n'y a rien de pertinent."
+   },
+   {
+    "terme": "Answer triggering",
+    "definition": "Décider s'il existe une réponse dans les candidats avant de répondre, en s'abstenant sinon."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Instinct-Reranker: From Ranking to Decisions in Retrieval",
+    "url": "https://arxiv.org/abs/2612.00868",
+    "type": "primaire",
+    "date": "2026-12-01"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-01",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un reranker pointwise à décision typée (Instinct-Reranker) accepte-t-il et rejette-t-il correctement à un seuil fixe de 0,5 sur des questions françaises sans réponse, mieux que des rerankers de référence ?",
+  "hypothese": "Au seuil 0,5, Instinct-Reranker rejette au moins 90 % des listes sans passage répondant (contre moins de 70 % pour Qwen3-Reranker-0.6B et bge-reranker-v2-m3 seuillé à 0,5 après sigmoïde) tout en acceptant au moins 80 % des listes avec réponse, avec un nDCG@10 équivalent à ± 0,02.",
+  "reference": {
+   "nom": "Cross-encoder bge-reranker-v2-m3 et Qwen3-Reranker-0.6B",
+   "description": "Rerankers ouverts de référence ; score sigmoïde seuillé à 0,5 (puis seuil recalibré sur le split valid).",
+   "implementation": "bge-reranker-v2-m3 via sentence_transformers.CrossEncoder (sigmoïde) ; Qwen3-Reranker-0.6B via transformers avec le format yes/no de sa fiche (P(oui) par softmax sur les tokens yes/no). Seuil 0,5 fixe, puis variante au seuil optimal du split valid.",
+   "modeles_hf": [
+    "BAAI/bge-reranker-v2-m3",
+    "Qwen/Qwen3-Reranker-0.6B"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Instinct-Reranker 0,8 et 2 Md",
+   "description": "Reranker pointwise rendant P(oui) par candidat, accepté si ≥ 0,5, entraîné par LoRA sur Qwen3.5.",
+   "implementation": "transformers ; lire la fiche de chaque modèle srpone/zoowork-instinct-reranker-* pour le prompt exact (instruction, requête, candidat), le chargement (adaptateur LoRA ou poids fusionnés) et les jetons oui/non ; fp16 sur GPU ; max 512 tokens ; scoring en lots triés par longueur. Le 4B n'est pas exécuté (budget GPU).",
+   "modeles_hf": [
+    "srpone/zoowork-instinct-reranker-0.8b",
+    "srpone/zoowork-instinct-reranker-2b"
+   ],
+   "modeles_hf_sandbox": [
+    "srpone/zoowork-instinct-reranker-0.8b"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "manu/fquad2_test",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "",
+   "colonnes_utiles": "question, context, is_impossible, title (split valid pour recaler le seuil)",
+   "representativite": "Questions françaises avec drapeau explicite d'absence de réponse, dont les pièges du même sujet, ce qui teste la décision de rejet.",
+   "ecarts_donnees_reelles": "Wikipédia extractif, un seul paragraphe par question, négatifs tirés d'autres lignes, pas de top-k de moteur réel, pas de domaine financier ; licence FQuAD d'origine à valider.",
+   "jeux_explores": [
+    {
+     "nom": "manu/fquad2_test",
+     "url": "https://huggingface.co/datasets/manu/fquad2_test",
+     "acces": "hub_libre",
+     "adequation": "800 lignes test (400 avec réponse), is_impossible.",
+     "decision": "retenu",
+     "raison": "Seul jeu chargeable français avec absence de réponse."
+    },
+    {
+     "nom": "lyon-nlp/mteb-fr-reranking-syntec-s2p",
+     "url": "https://huggingface.co/datasets/lyon-nlp/mteb-fr-reranking-syntec-s2p",
+     "acces": "hub_libre",
+     "adequation": "100 questions réglementaires avec négatifs listés.",
+     "decision": "ecarte",
+     "raison": "Trop petit, pas de questions sans réponse, licence floue."
+    },
+    {
+     "nom": "CATIE-AQ/NanoBEIR-fr",
+     "url": "https://huggingface.co/datasets/CATIE-AQ/NanoBEIR-fr",
+     "acces": "hub_libre",
+     "adequation": "Candidats BM25, traduction automatique.",
+     "decision": "ecarte",
+     "raison": "Déjà utilisé par l'expérience précédente, sans question sans réponse."
+    },
+    {
+     "nom": "unicamp-dl/mmarco",
+     "url": "https://huggingface.co/datasets/unicamp-dl/mmarco",
+     "acces": "hub_libre",
+     "adequation": "MS MARCO traduit, grand volume.",
+     "decision": "ecarte",
+     "raison": "Chargement par script, non parquet ; contamination probable."
+    },
+    {
+     "nom": "gmartinonQM/eval-rag",
+     "url": "https://github.com/gmartinonQM/eval-rag",
+     "acces": "telechargement_libre",
+     "adequation": "121 questions de due diligence dont 25 sans réponse.",
+     "decision": "ecarte",
+     "raison": "Hors Hub, format non vérifié ; piste pour la suite."
+    },
+    {
+     "nom": "Jev-Rerank-Bench",
+     "url": "https://docs.litellm.ai/blog/jevrank",
+     "acces": "restreint",
+     "adequation": "Banc tiers anglais cité par la source.",
+     "decision": "ecarte",
+     "raison": "Aucun jeu public introuvable."
+    }
+   ]
+  },
+  "metriques": [
+   "rejection_accuracy_at_0_5",
+   "acceptance_rate_answerable_at_0_5",
+   "decision_accuracy_at_0_5",
+   "ndcg_at_10",
+   "expected_calibration_error",
+   "latency_ms_per_pair"
+  ],
+  "metrique_principale": "decision_accuracy_at_0_5",
+  "sens": "max",
+  "protocole": "Pour chaque question du test (400 tirées au hasard, stratifiées sur is_impossible, 100 en réduit) : liste de 4 candidats = le paragraphe d'origine + 3 paragraphes tirés d'autres titres. Liste avec réponse : le paragraphe d'origine est pertinent si is_impossible est faux ; liste sans réponse : aucun candidat pertinent. Décision de liste : accepter si le meilleur score ≥ 0,5. Mesures : précision de rejet, taux d'acceptation des listes avec réponse, précision globale de la décision, nDCG@10 sur les listes avec réponse, ECE sur les paires, latence. Seuil 0,5 fixe pour tous, puis seuil recalé sur le split valid (200 lignes) pour la référence. Bootstrap sur les questions pour les intervalles.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Instinct 0,8 Md seul (le 2 Md dépasse 1 Md), 100 questions, 4 candidats, 256 tokens ; références inchangées. Calcul GPU : 400 listes × 4 candidats × ~350 tokens ≈ 560 k tokens par modèle ; 2 Md à ~700 tokens/s ≈ 13 min, 0,8 Md ≈ 5 min, références ≈ 4 min ; total ≈ 25 min sous les 45 ; limite : 400 questions sur 800 et 4 candidats au lieu d'un top-k plus long.",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "query",
+     "type": "string",
+     "description": "Question de client ou de conseiller"
+    },
+    {
+     "colonne": "candidate_text",
+     "type": "string",
+     "description": "Passage retourné par le moteur de recherche"
+    },
+    {
+     "colonne": "is_relevant",
+     "type": "bool",
+     "description": "Jugement humain de pertinence"
+    },
+    {
+     "colonne": "query_id",
+     "type": "string",
+     "description": "Identifiant de question regroupant ses candidats"
+    },
+    {
+     "colonne": "has_answer",
+     "type": "bool",
+     "description": "La base contient une réponse à la question"
+    }
+   ],
+   "volume_conseille": "200 à 300 questions avec 10 à 20 candidats annotés chacun, dont au moins 25 % sans réponse dans la base.",
+   "metriques_metier": "nDCG@10, taux de refus correct, taux de réponses sur contexte hors sujet évitées, latence p95 par requête, coût GPU.",
+   "garde_fous": "Pas de réponse générée sans passage accepté ; seuil validé sur un lot distinct ; données anonymisées ; licence des modèles à valider avant usage.",
+   "prescriptions": [
+    "Au moins 200 questions dont 50 sans réponse réelle.",
+    "Top-k produit par le moteur de recherche réel (≥ 10 candidats).",
+    "Jugements de pertinence par deux annotateurs, accord ≥ 0,7.",
+    "Séparer un lot de 50 questions pour recaler le seuil.",
+    "Inclure des questions bruitées de clients, pas seulement rédigées.",
+    "Anonymiser les documents et questions."
+   ],
+   "preparation": "Rassembler des questions réelles de clients ou conseillers, interroger la base documentaire pour obtenir le top-k, faire annoter la pertinence de chaque passage et marquer les questions sans réponse ; garder un lot distinct pour le seuil."
+  },
+  "duree_estimee_minutes": 60,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "BAAI/bge-reranker-v2-m3": {
+    "id": "BAAI/bge-reranker-v2-m3",
+    "sha": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "tache": "text-classification",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 567755777,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen3-Reranker-0.6B": {
+    "id": "Qwen/Qwen3-Reranker-0.6B",
+    "sha": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+    "tache": "text-ranking",
+    "bibliotheque": "transformers",
+    "parametres": 595776512,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "srpone/zoowork-instinct-reranker-0.8b": {
+    "id": "srpone/zoowork-instinct-reranker-0.8b",
+    "sha": "ca19763f16090ee680b66c0964e18c1bbed3659a",
+    "tache": "text-ranking",
+    "bibliotheque": "transformers",
+    "parametres": 873438784,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   },
+   "srpone/zoowork-instinct-reranker-2b": {
+    "id": "srpone/zoowork-instinct-reranker-2b",
+    "sha": "37e8252adbae8b5c3cf41d8195a031f5d2da0398",
+    "tache": "text-ranking",
+    "bibliotheque": "transformers",
+    "parametres": 2274069824,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "manu/fquad2_test",
+   "config": "default",
+   "splits": [
+    "test",
+    "test_hasAns",
+    "valid",
+    "valid_hasAns"
+   ],
+   "licence": "apache-2.0",
+   "colonnes": {
+    "title": "Value",
+    "context": "Value",
+    "question": "Value",
+    "answers": null,
+    "is_impossible": "Value"
+   },
+   "exemple": {
+    "title": "sadi-carnot-(physicien)_12_23",
+    "context": "Le grand-père maternel Dupont, parrain de Sadi, avait laissé à sa mort en 1807 près d’un million de francs-or dont Lazare Carnot avait touché le tiers. La part ",
+    "question": "Pourquoi Sadi ne peut-ilpas avoir une vie remplie de fougue et de dynamisme ?",
+    "is_impossible": false
+   },
+   "lignes": {
+    "test": 800,
+    "test_hasAns": 400,
+    "valid": 200,
+    "valid_hasAns": 100
+   }
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}

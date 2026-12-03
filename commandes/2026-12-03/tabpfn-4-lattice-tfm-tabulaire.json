@@ -1,0 +1,327 @@
+{
+ "version": 1,
+ "jour": "2026-12-03",
+ "sujet_id": "tabpfn-4-lattice-tfm-tabulaire",
+ "depot": "20261203_tabular_foundation_model_vs_xgboost_credit",
+ "fiche": {
+  "sujet_id": "tabpfn-4-lattice-tfm-tabulaire",
+  "titre": "TabPFN-4 prédit sur 10 millions de lignes sans entraînement, mais en API seule et sans mesure indépendante",
+  "en_une_phrase": "Prior Labs lance TabPFN-4, un modèle tabulaire sans entraînement qui accepte 10 M de lignes de contexte et devance XGBoost sur grandes tables, mais en API seule, chiffres auto-déclarés.",
+  "probleme": "Les modèles tabulaires de fondation prédisent en lisant des lignes d'entraînement fournies en contexte. Leur coût croît au carré avec le nombre de lignes, ce qui les limitait aux petites tables, domaine où les arbres de gradient boosting (XGBoost) dominent encore.",
+  "comment_ca_marche": "Le principe, appelé *in-context learning* (apprentissage dans le contexte) :\n1. On fournit au modèle les lignes d'entraînement étiquetées et les lignes à prédire, ensemble.\n2. Une seule passe avant du réseau produit les prédictions, sans mise à jour des poids : aucun entraînement par table, aucun réglage d'hyperparamètres.\n3. Le modèle a été pré-entraîné en amont sur de nombreuses tables ; la source ne détaille pas ce pré-entraînement.\n\nNouveauté annoncée : une architecture « sous-quadratique » (le coût croît moins vite que le carré du nombre de lignes). Les détails ne sont pas publiés dans la source. S'ajoutent trois entrées : poids par ligne, identifiants de groupe (lignes partageant un contexte) et fiabilité des étiquettes.",
+  "demarche_experimentale": "Rapport préliminaire de Prior Labs, relayé par MarkTechPost : scores Elo (classement relatif par duels, plus haut = mieux) sur BeyondArena, TabArena, ScoringBench, RamanBench ; 4 estimateurs, 1 graine. Test de vitesse sur données synthétiques.",
+  "resultats": [
+   {
+    "metrique": "Elo BeyondArena, tables 100k+ lignes",
+    "valeur": "1 560",
+    "comparaison": "RealMLP 1 268 ; TabPFN-3.5 1 164 ; Kumo-Tabular 1 159 ; XGBoost 1 168",
+    "conditions": "Auto-déclaré par Prior Labs, 4 estimateurs, 1 graine",
+    "citation": "BeyondArena, 100k+ rows: 1,560 vs RealMLP 1,268, TabPFN-3.5 1,164 and Kumo-Tabular 1,159. The blog chart lists XGBoost at 1,168."
+   },
+   {
+    "metrique": "Elo TabArena",
+    "valeur": "1 984",
+    "comparaison": "LimiX-2 : 1 994 (les meilleurs sont dans les barres d'erreur)",
+    "conditions": "Auto-déclaré, même protocole pour tous les modèles",
+    "citation": "TabArena: 1,984 vs LimiX-2 at 1,994. The report says the top models sit within each other’s error bars."
+   },
+   {
+    "metrique": "Temps pour 10 M de lignes (plus bas = mieux)",
+    "valeur": "38 min",
+    "comparaison": "TabPFN-3.5 ~65 h et Kumo-Tabular L ~127 h, extrapolés",
+    "conditions": "Données synthétiques, 500 colonnes, 1 000 lignes de test, 1 RTX PRO 6000",
+    "citation": "TabPFN-4 at 10M rows: 38 minutes, measured."
+   }
+  ],
+  "limites": [
+   "Chiffres auto-déclarés par l'éditeur, une seule graine ; temps des concurrents à 10 M de lignes extrapolés, donc le gain de ~100x n'est pas vérifié.",
+   "Aucun test sur données internes ni en français ; les identifiants de groupe ont été fournis en entrée sur BeyondArena, ce qui avantage TabPFN-4.",
+   "Taille du modèle, licence future et prix non publics ; explicabilité et conformité (AI Act, DORA) non abordées par la source."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "1 560 vs 1 268",
+    "libelle": "Score Elo (plus haut = mieux) de TabPFN-4 vs RealMLP, tables BeyondArena de 100 000+ lignes, auto-déclaré"
+   },
+   {
+    "valeur": "38 min",
+    "libelle": "Temps mesuré pour 10 M de lignes de contexte, 1 000 lignes de test, 500 colonnes, 1 GPU"
+   },
+   {
+    "valeur": "1 984 vs 1 994",
+    "libelle": "Elo sur TabArena : TabPFN-4 reste derrière LimiX-2, dans la marge d'erreur"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "TabPFN-4 accepte jusqu'à 10 M de lignes de contexte en une passe, contre 1 M pour TabPFN-3.5.",
+    "citation": "TabPFN-4 can use 10 million rows as context in a single forward pass. That is 10x the 1M-row ceiling of TabPFN-3.5."
+   },
+   {
+    "affirmation": "Accès par API uniquement ; poids ouverts prévus en 2027.",
+    "citation": "API only; open weights planned 2027"
+   },
+   {
+    "affirmation": "Les scores sont auto-déclarés, avec une seule graine.",
+    "citation": "Ranks first on 9 of 10 benchmark rows in Prior Labs’ preview report (self-reported, single seed)."
+   },
+   {
+    "affirmation": "Sur TabArena, TabPFN-4 est légèrement derrière LimiX-2.",
+    "citation": "TabArena: 1,984 vs LimiX-2 at 1,994. The report says the top models sit within each other’s error bars."
+   },
+   {
+    "affirmation": "Le déploiement on-premise exige de contacter Prior Labs et les prix payants ne sont pas publics.",
+    "citation": "On-premise deployment requires contacting Prior Labs. Paid tier prices are not public."
+   },
+   {
+    "affirmation": "Le temps à 10 M de lignes pour TabPFN-3.5 est extrapolé, non mesuré.",
+    "citation": "TabPFN-3.5: 48 minutes at 1M rows, measured. About 65 hours at 10M rows, extrapolated quadratically."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Modèle tabulaire de fondation",
+    "definition": "Modèle pré-entraîné sur de nombreuses tables, qui prédit sur une nouvelle table sans entraînement, à partir de lignes étiquetées fournies en entrée."
+   },
+   {
+    "terme": "In-context learning",
+    "definition": "Adaptation à une tâche par simple lecture d'exemples fournis en entrée, sans modifier les poids du modèle."
+   },
+   {
+    "terme": "Elo",
+    "definition": "Score de classement issu de duels entre modèles sur des jeux de données ; plus haut = meilleur. Valable seulement au sein d'un même protocole."
+   },
+   {
+    "terme": "Sous-quadratique",
+    "definition": "Coût de calcul qui croît moins vite que le carré du nombre de lignes : doubler les lignes coûte moins que quadrupler."
+   },
+   {
+    "terme": "Passe avant",
+    "definition": "Un seul passage des données dans le réseau, sans entraînement ni rétropropagation."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Prior Labs Releases TabPFN-4: A Tabular Foundation Model That Uses 10M Rows as Context in One Forward Pass",
+    "url": "https://www.marktechpost.com/2026/12/02/prior-labs-tabpfn-4-tabular-foundation-model-10-million-rows/",
+    "type": "secondaire",
+    "date": "2026-12-02"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-02",
+   "source": "marktechpost.com"
+  }
+ },
+ "plan": {
+  "titre": "Un modèle tabulaire de fondation sans entraînement (TabICL, équivalent ouvert de TabPFN-4) bat-il XGBoost sur des tables de crédit, y compris avec découpage temporel ?",
+  "hypothese": "Sur des tables de crédit de 50 000 lignes d'apprentissage ou plus, TabICL obtient un ROC-AUC supérieur d'au moins 0,01 à XGBoost réglé en découpage IID, et un écart de ≥ -0,01 en découpage temporel, avec une calibration (ECE) comparable ; l'équivalent ouvert n'est pas TabPFN-4 lui-même (API fermée), donc le résultat n'établit rien sur ce dernier.",
+  "reference": {
+   "nom": "XGBoost réglé",
+   "description": "Arbres de gradient boosting avec recherche d'hyperparamètres légère sur un pli de validation.",
+   "implementation": "xgboost.XGBClassifier (API scikit-learn), hist, early stopping sur validation, recherche aléatoire de 12 configurations (profondeur, learning rate, subsample, colsample, min_child_weight), catégorielles encodées en ordinal, scale_pos_weight non utilisé.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "TabICL (modèle tabulaire de fondation, apprentissage dans le contexte)",
+   "description": "Modèle pré-entraîné qui prédit en lisant les lignes d'apprentissage en contexte, sans mise à jour de poids.",
+   "implementation": "paquet PyPI tabicl (dépôt soda-inria/tabicl), TabICLClassifier avec le checkpoint par défaut téléchargé depuis le dépôt jingang/TabICL-clf ; n_estimators=4, device cuda si disponible ; lecture de la fiche pour la version du checkpoint.",
+   "modeles_hf": [
+    "jingang/TabICL-clf"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "TabArena/BeyondArena",
+   "config": "give_me_some_credit",
+   "split_evaluation": "train",
+   "split_entrainement": "train",
+   "colonnes_utiles": "FinancialDistressNextTwoYears (cible Yes/No) et 10 variables ; config lending_club : Default, issue_d et variables ; chaque config n'a qu'un split train, les sous-ensembles d'apprentissage, de validation et de test sont découpés dans le notebook",
+   "representativite": "Scoring de crédit de particuliers avec défaut rare, un cas IID (give_me_some_credit) et un cas temporel (lending_club, 1,06 M lignes), proches des tables de scoring en services financiers.",
+   "ecarts_donnees_reelles": "Données américaines anciennes, anglais, variables différentes ; licence « droits des auteurs d'origine » à contrôler table par table ; les plis officiels de BeyondArena ne sont pas reproduits (découpage maison dans l'unique split train).",
+   "jeux_explores": [
+    {
+     "nom": "TabArena/BeyondArena",
+     "url": "https://huggingface.co/datasets/TabArena/BeyondArena",
+     "acces": "hub_libre",
+     "adequation": "142 tables dont crédit et fraude, découpages IID et temporels.",
+     "decision": "retenu",
+     "raison": "Banc même de la fiche, tables financières volumineuses."
+    },
+    {
+     "nom": "scikit-learn/credit-card-clients",
+     "url": "https://huggingface.co/datasets/scikit-learn/credit-card-clients",
+     "acces": "hub_libre",
+     "adequation": "30 000 lignes, CC0.",
+     "decision": "ecarte",
+     "raison": "Trop petit pour le régime étudié ; attributs sensibles."
+    },
+    {
+     "nom": "cestwc/bank-marketing",
+     "url": "https://huggingface.co/datasets/cestwc/bank-marketing",
+     "acces": "hub_libre",
+     "adequation": "Appétence produit, 45 211 lignes.",
+     "decision": "ecarte",
+     "raison": "Variable duration fuyante, petite table."
+    },
+    {
+     "nom": "flwrlabs/fed-fraud-paysim-banks",
+     "url": "https://huggingface.co/datasets/flwrlabs/fed-fraud-paysim-banks",
+     "acces": "hub_libre",
+     "adequation": "6,4 M lignes synthétiques.",
+     "decision": "ecarte",
+     "raison": "Fraude synthétique par règles, résultats saturés."
+    },
+    {
+     "nom": "jlh/home-credit",
+     "url": "https://huggingface.co/datasets/jlh/home-credit",
+     "acces": "hub_libre",
+     "adequation": "Copie Home Credit.",
+     "decision": "ecarte",
+     "raison": "Contenu non vérifié ; BeyondArena couvre la même source."
+    },
+    {
+     "nom": "Prior-Labs TabPFN-4 (API)",
+     "url": "https://www.marktechpost.com/2026/12/02/prior-labs-tabpfn-4-tabular-foundation-model-10-million-rows/",
+     "acces": "payant",
+     "adequation": "Modèle de la fiche, API seule.",
+     "decision": "ecarte",
+     "raison": "Pas de poids ni d'accès sans compte ; remplacé par TabICL."
+    }
+   ]
+  },
+  "metriques": [
+   "roc_auc",
+   "average_precision",
+   "expected_calibration_error",
+   "brier_score",
+   "fit_predict_seconds"
+  ],
+  "metrique_principale": "roc_auc",
+  "sens": "max",
+  "protocole": "Deux tables, toutes deux lues dans l'unique split train de leur config. give_me_some_credit : découpage IID stratifié du split train en apprentissage 60 000 lignes (échelle complète ; 2 000 en réduit) et test 30 000 (500 en réduit). lending_club : tri par issue_d, apprentissage sur les 100 000 premières lignes (3 000 en réduit), validation XGBoost sur les 20 000 suivantes, test sur les 30 000 lignes les plus récentes (500 en réduit), sans fuite temporelle ; variables absentes à l'émission du prêt exclues. TabICL reçoit les mêmes lignes d'apprentissage en contexte (sous-échantillon à 50 000 si la mémoire l'impose). Mesures : ROC-AUC, average precision, ECE (15 intervalles), Brier, temps ; bootstrap des lignes de test (500 tirages) pour l'intervalle de l'écart d'AUC ; scores bruts, sans calibration isotonique.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "",
+  "dependances": [
+   "tabicl"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "target",
+     "type": "int",
+     "description": "Événement à prédire (défaut, fraude confirmée ou souscription)"
+    },
+    {
+     "colonne": "observation_date",
+     "type": "datetime",
+     "description": "Date d'observation pour le découpage temporel"
+    },
+    {
+     "colonne": "customer_id",
+     "type": "string",
+     "description": "Identifiant pseudonymisé pour éviter les fuites entre apprentissage et test"
+    },
+    {
+     "colonne": "features",
+     "type": "numeric/categorical",
+     "description": "Variables explicatives telles que disponibles à la date d'observation"
+    }
+   ],
+   "volume_conseille": "Au moins 100 000 lignes avec ≥ 1 000 événements positifs, dont 20 % les plus récents en test.",
+   "metriques_metier": "ROC-AUC, gain à taux d'alerte fixé, ECE, stabilité de l'AUC dans le temps, temps d'inférence, explicabilité (SHAP) par rapport à XGBoost.",
+   "garde_fous": "Données pseudonymisées et traitées uniquement en local (aucune API externe), variables sensibles exclues, attention à la conformité de la décision (scoring de crédit à haut risque) et à l'explicabilité exigée.",
+   "prescriptions": [
+    "Découpage temporel strict, test sur la période la plus récente.",
+    "Aucun client commun entre apprentissage et test.",
+    "Au moins 1 000 événements positifs dans l'apprentissage et 200 en test.",
+    "Variables calculées uniquement avec l'information disponible à la date de décision.",
+    "Exclure les attributs protégés des variables, les garder à part pour l'analyse d'équité.",
+    "Pseudonymiser les identifiants."
+   ],
+   "preparation": "Extraire la table de modélisation existante avec sa date d'observation, pseudonymiser les identifiants, figer les variables à la date de décision, séparer par période, et conserver le même jeu de variables pour les deux modèles."
+  },
+  "duree_estimee_minutes": 60,
+  "analyse_materiel": "TabICL charge jusqu'à 60 000 lignes en contexte avec plusieurs estimateurs, ce qui dépasse largement 20 minutes sur 2 cœurs CPU ; un GPU T4 est nécessaire pour tenir sous 45 minutes.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "jingang/TabICL-clf": {
+    "id": "jingang/TabICL-clf",
+    "sha": "eaf789a9b25ee8486d6f48997ba076f850bbc30b",
+    "tache": "tabular-classification",
+    "bibliotheque": "tabicl",
+    "parametres": null,
+    "licence": "bsd-3-clause",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "TabArena/BeyondArena",
+   "config": "give_me_some_credit",
+   "splits": [
+    "train"
+   ],
+   "licence": "other",
+   "colonnes": {
+    "FinancialDistressNextTwoYears": "Value",
+    "RevolvingUtilizationOfUnsecuredLines": "Value",
+    "age": "Value",
+    "NumberOfTime30-59DaysPastDueNotWorse": "Value",
+    "DebtRatio": "Value",
+    "MonthlyIncome": "Value",
+    "NumberOfOpenCreditLinesAndLoans": "Value",
+    "NumberOfTimes90DaysLate": "Value",
+    "NumberRealEstateLoansOrLines": "Value",
+    "NumberOfTime60-89DaysPastDueNotWorse": "Value",
+    "NumberOfDependents": "Value"
+   },
+   "exemple": {
+    "FinancialDistressNextTwoYears": "No",
+    "RevolvingUtilizationOfUnsecuredLines": 0.029689737,
+    "age": 57,
+    "NumberOfTime30-59DaysPastDueNotWorse": 0,
+    "DebtRatio": 0.283244418,
+    "MonthlyIncome": 10121.0,
+    "NumberOfOpenCreditLinesAndLoans": 7,
+    "NumberOfTimes90DaysLate": 0,
+    "NumberRealEstateLoansOrLines": 1,
+    "NumberOfTime60-89DaysPastDueNotWorse": 0,
+    "NumberOfDependents": 0.0
+   },
+   "lignes": {
+    "train": 150000
+   }
+  },
+  "paquets": {
+   "tabicl": {
+    "paquet": "tabicl",
+    "derniere_version": "2.2.0",
+    "licence": "BSD 3-Clause License\n        \n        Copyright (c) 2025, So",
+    "auteur": "Jingang Qu, David Holzmüller, Marine Le Morvan, Gaël Varoqua",
+    "source": ""
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
