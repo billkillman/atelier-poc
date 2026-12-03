@@ -5,10 +5,10 @@
  "depot": "20261203_pointwise_reranker_threshold_decision_french",
  "titre": "Un reranker pointwise à décision typée (Instinct-Reranker) accepte-t-il et rejette-t-il correctement à un seuil fixe de 0,5 sur des questions françaises sans réponse, mieux que des rerankers de référence ?",
  "debut": "2026-12-03T02:12:33Z",
- "maj": "2026-12-03T03:25:35Z",
+ "maj": "2026-12-03T03:31:08Z",
  "statut": "en_cours",
- "etape": "complete",
- "detail": "sur GPU GPU T4 (Google Colab)",
+ "etape": "revue",
+ "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -37,15 +37,15 @@
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-03T03:25:35Z",
-   "fin": null
+   "fin": "2026-12-03T03:31:08Z"
   },
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-03T03:31:08Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.553,
- "estimation_fin": "2026-12-03T04:28:35Z",
+ "progression": 0.979,
+ "estimation_fin": "2026-12-03T03:34:08Z",
  "resultat": null
 }
