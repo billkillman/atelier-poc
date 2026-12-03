@@ -5,10 +5,10 @@
  "depot": "20261203_tabular_foundation_model_vs_xgboost_credit",
  "titre": "Un modèle tabulaire de fondation sans entraînement (TabICL, équivalent ouvert de TabPFN-4) bat-il XGBoost sur des tables de crédit, y compris avec découpage temporel ?",
  "debut": "2026-12-03T03:35:36Z",
- "maj": "2026-12-03T04:38:24Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-03T04:39:24Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,54 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-03T04:38:24Z",
-   "fin": null
+   "fin": "2026-12-03T04:39:17Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-03T04:39:17Z",
+   "fin": "2026-12-03T04:39:24Z"
   }
  ],
- "progression": 0.982,
- "estimation_fin": "2026-12-03T04:41:24Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261203_tabular_foundation_model_vs_xgboost_credit",
+  "depot": "20261203_tabular_foundation_model_vs_xgboost_credit",
+  "en_bref": "TabICL égale XGBoost réglé sans le dépasser, et reste dans la marge en découpage temporel. Il est moins bien calibré et bien plus lent à servir. Rien n'est établi sur TabPFN-4.",
+  "synthese": "roc_auc : TabICL (apprentissage dans le contexte) 0,698 contre 0,701 pour XGBoost réglé (30000 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "roc_auc",
+  "libelle_metrique": "ROC-AUC (table temporelle)",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "XGBoost réglé",
+    "role": "reference",
+    "valeur": 0.7010575392238215,
+    "ic95": [
+     0.6944068811757023,
+     0.7074361861704475
+    ]
+   },
+   {
+    "nom": "TabICL (apprentissage dans le contexte)",
+    "role": "nouvelle",
+    "valeur": 0.6978095415608521,
+    "ic95": [
+     0.6910845758732169,
+     0.7042423962619715
+    ]
+   }
+  ],
+  "n_exemples": 30000,
+  "jeu": "TabArena/BeyondArena",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
