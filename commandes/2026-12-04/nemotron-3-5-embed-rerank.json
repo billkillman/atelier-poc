@@ -1,0 +1,443 @@
+{
+ "version": 1,
+ "jour": "2026-12-04",
+ "sujet_id": "nemotron-3-5-embed-rerank",
+ "depot": "20261204_french_finance_embed_rerank_retrieval",
+ "fiche": {
+  "sujet_id": "nemotron-3-5-embed-rerank",
+  "titre": "NVIDIA publie un reranker et des embeddings ouverts, texte et pages scannées, en tête des classements qu'il a lui-même mesurés",
+  "en_une_phrase": "NVIDIA publie des embeddings et rerankers ouverts (1B et 8B), utilisables commercialement, qui retrouvent textes et pages scannées. Ils arrivent premiers des classements publics, selon leurs auteurs. Le français est peu évalué.",
+  "probleme": "Dans un RAG, tout dépend de la recherche : si le bon passage n'est pas retrouvé, le LLM répond à côté. Deux briques s'enchaînent. Un **modèle d'embeddings** transforme questions et documents en vecteurs, pour trouver vite des candidats proches. Un **reranker**, plus lent mais plus précis, relit ensuite chaque candidat face à la question. Or les documents d'entreprise mêlent texte, tableaux et graphiques. L'approche classique passe par l'OCR et le découpage en morceaux : c'est coûteux, cela introduit des erreurs et perd l'information visuelle. Les auteurs se comparent surtout à la famille ouverte Qwen3-VL (Alibaba).",
+  "comment_ca_marche": "NVIDIA part des petits modèles vision-langage **Ministral 3** de Mistral AI (licence Apache 2.0) et en fait des moteurs de recherche :\n\n1. **Lire dans les deux sens.** Un LLM lit de gauche à droite. Ici, chaque mot « voit » toute la phrase : c'est l'*attention bidirectionnelle*. Le modèle devient un encodeur, comme BERT.\n2. **Apprendre la proximité (Embed 8B, texte).** Le modèle est entraîné à rapprocher le vecteur d'une question de celui du bon passage. Il l'éloigne des *négatifs difficiles*, des passages ressemblants mais non pertinents : c'est l'apprentissage contrastif. Le corpus compte 51 M d'exemples texte multilingues, dont une partie générée par des LLM.\n3. **Compresser (Embed 1B).** Un modèle de 3 Md de paramètres est élagué deux fois, de 3B à 2B puis à 1B : on lui retire des neurones et des couches. On garde la version qui préserve le mieux l'ordre des similarités du modèle de départ. Après chaque coupe, le petit modèle apprend à imiter les vecteurs du 8B : c'est la *distillation*.\n4. **Ajouter la vue (Embed 3.5).** On greffe un encodeur d'images de 410 M de paramètres, et lui seul est entraîné ; la partie texte reste gelée. Une page scannée arrive donc dans le même espace de vecteurs que les textes. Un index déjà calculé avec Nemotron 3 Embed reste valide.\n5. **Relire (Rerank).** Le reranker est un *cross-encoder* : il lit la question et un candidat ensemble (texte, image ou les deux) et rend un score. Ce score sert à classer, ce n'est pas une probabilité. Il réordonne les 50 premiers candidats. Le 1B apprend à imiter les scores du 8B.\n6. **Fusionner.** Plusieurs variantes entraînées sont moyennées poids par poids en un seul modèle, sans surcoût à l'usage.\n\n**Ce qui est nouveau** : passer du texte au multimodal sans réindexer les textes, et un élagage guidé par la qualité de recherche plutôt que par la génération de texte.",
+  "demarche_experimentale": "Rapport technique de NVIDIA, non relu par des pairs. La métrique est le **nDCG@10**, la qualité du classement des 10 premiers résultats (0 à 100, plus haut = mieux). Recherche texte : RTEB (30 tâches orientées entreprise, dont 13 privées, deux en français), MMTEB et LongEmbed. Pages de documents : ViDoRe v3.1, soit 10 jeux, 26 000 pages en anglais et en français, dont un domaine finance en français. Le reranking est testé sur les 50 premiers candidats de quatre moteurs de recherche, dont le propre Embed 8B. Comparaisons : Qwen3-Embedding, Qwen3-VL, voyage-4-large, bge-reranker-v2-m3, avec des scores de classement relevés le 30/11/2026. Volet agentique : l'agent Nemotron 3 Ultra cherche lui-même ses documents, son coût en tokens étant estimé à 5 $ / 30 $ par million. Volet compression : FP32, INT8 et binaire comparés.",
+  "resultats": [
+   {
+    "metrique": "RTEB, nDCG@10 moyen sur les 13 tâches privées",
+    "valeur": "8B : 86,13 ; 1B : 81,50",
+    "comparaison": "voyage-4-large 84,85 ; Qwen3-Embedding-8B 78,38",
+    "conditions": "Recherche texte. Sur les 17 tâches publiques, Octen-8B fait mieux (75,36 contre 74,57)",
+    "citation": "Table 2 shows that Nemotron Embed 8B achieves average nDCG@10 scores of 74.57 and 86.13, respectively, with the highest private-task average among the listed models. The compact 1B model achieves 68.60 on public tasks and 81.50 on private tasks"
+   },
+   {
+    "metrique": "ViDoRe v3.1, nDCG@10 moyen (8 jeux publics)",
+    "valeur": "8B : 61,47 ; 1B : 58,82",
+    "comparaison": "Qwen3-VL-Embedding-8B : 57,03",
+    "conditions": "Pages en image et texte, modèles à un vecteur par page",
+    "citation": "Nemotron 3.5 Embed 1B reaches higher accuracy than much larger models like Qwen3-VL-Embedding-8B."
+   },
+   {
+    "metrique": "Français : ViDoRe Finance (fr) et RTEB French1Retrieval, nDCG@10",
+    "valeur": "8B : 47,60 et 90,03 ; 1B : 44,60 et 88,75",
+    "comparaison": "Qwen3-VL-Embedding-8B : 41,57 (Finance fr) ; Qwen3-Embedding-8B : 86,75 (French1)",
+    "conditions": "Un seul domaine ViDoRe en français, le plus faible des huit ; tâche RTEB privée",
+    "citation": "| Nemotron-3.5-Embed-8B | 61.47 | 77.64 | 68.43 | 63.95 | 47.60 |"
+   },
+   {
+    "metrique": "ViDoRe v3.1 Reranking, nDCG@10 moyen",
+    "valeur": "Rerank 8B : 60,49 ; 1B : 58,35",
+    "comparaison": "Sans reranking 45,43 ; Qwen3-VL-Reranker-8B 59,17 ; bge-reranker-v2-m3 46,60",
+    "conditions": "Reclassement des 50 premiers candidats, moyenne sur 4 moteurs de recherche de premier étage",
+    "citation": "The evaluated rerankers task is to rerank the top-50 candidates of each of those models and the nDCG@10 is averaged across the four retrievers."
+   },
+   {
+    "metrique": "Recherche agentique : nDCG@10 et coût estimé en tokens",
+    "valeur": "Environ +2,1 points ; −14 % (Embed 8B) et −13 % (Embed 1B)",
+    "comparaison": "Même agent sans reranker",
+    "conditions": "Agent Nemotron 3 Ultra ; ViDoRe v3.1, BRIGHT, BrowseComp-Plus ; tarifs fixes ; calcul d'embedding et de reranking exclu",
+    "citation": "Adding Nemotron-3.5-Rerank-8B improves average nDCG@10 by approximately 2.1 points on a 0–100 scale for both the 8B and 1B embedding models, while reducing estimated agent token cost per query by approximately 14% and 13%, respectively."
+   },
+   {
+    "metrique": "Compression des vecteurs (ViDoRe v3.1)",
+    "valeur": "INT8 : stockage ÷4, écart < 0,02 pt ; binaire : ÷32, écart du 1B de 2,58 à 0,31 pt après reranking",
+    "comparaison": "Vecteurs FP32 pleine dimension",
+    "conditions": "Reranking par Rerank 8B sur les 50 premiers",
+    "citation": "At full dimensionality, INT8 reduces vector storage by 4× relative to the same model's FP32 outputs, with retrieval score changes below 0.02 points. Binary reduces storage by 32×; the 1B retrieval gap narrows from 2.58 points to 0.31 after reranking"
+   }
+  ],
+  "limites": [
+   "**Évaluation faite par l'éditeur**, sans aucun test indépendant. Le banc de reranking utilise comme premier étage, entre autres, le propre Embed 8B de NVIDIA ; l'agent testé est Nemotron 3 Ultra, de NVIDIA lui aussi.",
+   "**Risque de contamination** : BRIGHT et Digital Corpora servent de base aux données d'entraînement générées. Or ce sont aussi des évaluations (BRIGHT pour l'agentique, DC10k pour les pages).",
+   "**Français peu couvert** : un seul domaine ViDoRe (finance, le plus faible des huit : 47,6) et deux tâches RTEB privées. Rien sur des e-mails, des conversations ou des documents internes français.",
+   "**Coût de service non chiffré** : le résumé annonce une évaluation de l'efficacité, mais aucune latence ni aucun débit n'est publié. Le gain agentique exclut le calcul du reranker. La licence OpenMDW-1.1, récente, est à faire valider."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "60,5",
+    "libelle": "nDCG@10 du reranker 8B sur ViDoRe v3.1, contre 45,4 sans reranking"
+   },
+   {
+    "valeur": "−14 %",
+    "libelle": "Coût estimé en tokens d'un agent de recherche avec le reranker 8B"
+   },
+   {
+    "valeur": "4×",
+    "libelle": "Stockage des vecteurs réduit en INT8, perte inférieure à 0,02 point"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "La partie texte est gelée pendant l'ajout de la vision, si bien qu'un index texte calculé avec Nemotron 3 Embed reste réutilisable avec Nemotron 3.5 Embed de même taille.",
+    "citation": "Consequently, Nemotron 3 Embed and Nemotron 3.5 Embed models of the same size can share a retrieval index, allowing previously computed text document embeddings to be reused."
+   },
+   {
+    "affirmation": "Les modèles sont dérivés de la famille Ministral 3 de Mistral AI, avec un encodeur de vision de 410 M de paramètres.",
+    "citation": "Our models are derived from the Ministral 3 family of dense vision language models [37], which combine a decoder-only language transformer with a 410M-parameter, Pixtral-based vision encoder [38] and a multimodal projector."
+   },
+   {
+    "affirmation": "Le modèle 1B est obtenu par deux rondes d'élagage et de distillation à partir du 3B, avec le 8B comme professeur.",
+    "citation": "Nemotron-3-Embed-1B is derived from Ministral-3-3B-Instruct-2512 through two rounds of pruning and distillation."
+   },
+   {
+    "affirmation": "Les poids sont publiés sous une licence permettant l'usage commercial.",
+    "citation": "We release the model weights under licenses permitting commercial use, together with recipes for domain adaptation."
+   },
+   {
+    "affirmation": "ViDoRe v3.1 contient 26 000 pages en anglais et en français.",
+    "citation": "It contains 26,000 pages in English and French and 3,099 queries translated into 6 languages."
+   },
+   {
+    "affirmation": "Le coût agentique est estimé avec des tarifs fixes et exclut le calcul d'indexation, d'embedding et de reranking.",
+    "citation": "These rates provide a common cost model rather than a measurement of Nemotron 3 Ultra serving cost. Indexing, embedding inference, and reranking compute are excluded."
+   },
+   {
+    "affirmation": "BRIGHT et Digital Corpora figurent parmi les sources de données synthétiques d'entraînement.",
+    "citation": "Seed collections include FinePdfs [65], CentralActs [66], MultiHiertt [67], Digital Corpora [16], BRIGHT [68] and multilingual visual document collections [69]."
+   },
+   {
+    "affirmation": "Le score du reranker n'est pas une probabilité normalisée : il sert seulement à classer.",
+    "citation": "The output is not a normalized probability, but rather a monotonically increasing score that can be used for ranking."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Embedding",
+    "definition": "Vecteur de nombres qui résume le sens d'un texte ou d'une page. Deux contenus proches en sens ont des vecteurs proches, ce qui permet une recherche rapide."
+   },
+   {
+    "terme": "Reranker",
+    "definition": "Second modèle de la recherche : il relit chaque candidat avec la question et le note, pour réordonner les résultats. Plus précis que l'embedding, mais plus lent."
+   },
+   {
+    "terme": "Cross-encoder",
+    "definition": "Modèle qui lit la question et le document ensemble, dans une même entrée, pour juger leur pertinence. C'est l'architecture du reranker."
+   },
+   {
+    "terme": "nDCG@10",
+    "definition": "Mesure de la qualité d'un classement : les documents pertinents sont-ils dans les 10 premiers, et assez haut ? De 0 à 100, plus haut = mieux."
+   },
+   {
+    "terme": "Distillation",
+    "definition": "Un petit modèle (élève) apprend à reproduire les sorties d'un grand modèle (professeur). Il en garde l'essentiel de la qualité pour un coût bien moindre."
+   },
+   {
+    "terme": "Élagage (pruning)",
+    "definition": "Suppression de neurones, de couches ou de têtes d'attention dans un modèle, pour le rendre plus petit et plus rapide."
+   },
+   {
+    "terme": "Négatifs difficiles",
+    "definition": "Documents qui ressemblent à la bonne réponse sans l'être. Les utiliser à l'entraînement apprend au modèle à faire des distinctions fines."
+   },
+   {
+    "terme": "Quantification INT8 / binaire",
+    "definition": "Stocker chaque coordonnée d'un vecteur sur 8 bits, ou sur 1 seul bit, au lieu de 32. Le stockage est divisé par 4 ou par 32."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Nemotron 3.5 Embed and Rerank: Open State-of-the-Art Models for Multimodal and Multilingual Retrieval (arXiv)",
+    "url": "https://arxiv.org/abs/2612.02850",
+    "type": "primaire",
+    "date": "2026-12-01"
+   },
+   {
+    "titre": "Nemotron 3.5 Embed 1B — fiche modèle NVIDIA",
+    "url": "https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3_5-embed-1b",
+    "type": "primaire",
+    "date": "2026-10-20"
+   },
+   {
+    "titre": "nvidia/Nemotron-3.5-Rerank-1B-BF16 — fiche Hugging Face",
+    "url": "https://huggingface.co/nvidia/Nemotron-3.5-Rerank-1B-BF16",
+    "type": "primaire",
+    "date": "2026-11-30"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-01",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un reranker et des embeddings ouverts de 1 Md de paramètres améliorent-ils la recherche de passages financiers français par rapport à un embedding français seul ?",
+  "hypothese": "Sur des pages de rapports financiers français (texte markdown), Nemotron Embed 1B suivi de Nemotron Rerank 1B (20 candidats) gagne au moins 5 points de nDCG@10 face à Solon-embeddings-large seul ; l'embedding seul, sans reranker, ne bat pas Solon de plus de 3 points.",
+  "reference": {
+   "nom": "Solon embeddings seul",
+   "description": "Recherche dense par similarité cosinus avec l'embedding français Solon-embeddings-large, sans reranking.",
+   "implementation": "sentence-transformers, OrdalieTech/Solon-embeddings-large-0.1 en float16, pages tronquées à 320 tokens, préfixes de requête selon la fiche du modèle, vecteurs normalisés, produit scalaire exact (pas d'index approché), top-20.",
+   "modeles_hf": [
+    "OrdalieTech/Solon-embeddings-large-0.1"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Nemotron Embed 1B + Rerank 1B",
+   "description": "Recherche dense avec Nemotron 3.5 Embed 1B, puis reclassement des 20 premiers candidats par le cross-encoder Nemotron 3.5 Rerank 1B. Le reranker est aussi appliqué aux candidats de Solon pour isoler son apport propre.",
+   "implementation": "sentence-transformers (SentenceTransformer pour l'embedding, CrossEncoder pour le reranker) selon les fiches des deux modèles, float16 sur T4 (bfloat16 non accéléré), mode texte uniquement sur le champ markdown, pages tronquées à 320 tokens, lots triés par longueur. Si la fiche exige une version récente de transformers ou trust_remote_code, l'appliquer telle quelle. Quatre systèmes : Solon, Solon+Rerank, Nemotron Embed, Nemotron Embed+Rerank.",
+   "modeles_hf": [
+    "nvidia/Nemotron-3.5-Embed-1B-BF16",
+    "nvidia/Nemotron-3.5-Rerank-1B-BF16"
+   ],
+   "modeles_hf_sandbox": [
+    "BAAI/bge-m3",
+    "BAAI/bge-reranker-v2-m3"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "vidore/vidore_v3_finance_fr",
+   "config": "corpus",
+   "split_evaluation": "test",
+   "split_entrainement": "",
+   "colonnes_utiles": "corpus: corpus_id, markdown, doc_id ; queries: query_id, query ; qrels: query_id, corpus_id, score (configs queries et qrels, split test)",
+   "representativite": "Seul jeu chargeable réunissant français, finance, 2 384 pages, 1 920 questions et 8 808 jugements de pertinence au niveau page ; permet de recouper partiellement les chiffres publiés (nDCG@10 de 44,6 et 47,6 pour 1B et 8B) et d'estimer un écart apparié avec intervalle de confiance.",
+   "ecarts_donnees_reelles": "Rapports annuels de grandes entreprises, pas de produits de détail, e-mails ni conversations ; questions générées par LLM puis validées ; markdown issu d'une transcription automatique ; mode image non testé ; jeu co-construit par l'éditeur des modèles, donc risque de contamination ; seulement 5 documents sources.",
+   "jeux_explores": [
+    {
+     "nom": "vidore/vidore_v3_finance_fr",
+     "url": "https://huggingface.co/datasets/vidore/vidore_v3_finance_fr",
+     "acces": "hub_libre",
+     "adequation": "2 384 pages FR (image + markdown), 1 920 questions, 8 808 qrels, CC-BY-4.0.",
+     "decision": "retenu",
+     "raison": "Seul jeu FR financier avec qrels et texte exploitable à l'échelle voulue."
+    },
+    {
+     "nom": "vidore/vidore_v3_finance_fr_mteb_format",
+     "url": "https://huggingface.co/datasets/vidore/vidore_v3_finance_fr_mteb_format",
+     "acces": "hub_libre",
+     "adequation": "Même contenu au format MTEB.",
+     "decision": "ecarte",
+     "raison": "Doublon du jeu retenu, colonnes non vérifiées."
+    },
+    {
+     "nom": "vidore/vidore_v3_energy",
+     "url": "https://huggingface.co/datasets/vidore/vidore_v3_energy",
+     "acces": "hub_libre",
+     "adequation": "Second corpus FR institutionnel avec qrels.",
+     "decision": "ecarte",
+     "raison": "Hors finance ; budget GPU limité à un seul corpus."
+    },
+    {
+     "nom": "lyon-nlp/mteb-fr-retrieval-syntec-s2p",
+     "url": "https://huggingface.co/datasets/lyon-nlp/mteb-fr-retrieval-syntec-s2p",
+     "acces": "hub_libre",
+     "adequation": "100 questions sur 90 articles de convention collective.",
+     "decision": "ecarte",
+     "raison": "Trop petit pour un écart de 5 points, licence absente."
+    },
+    {
+     "nom": "mteb/MIRACLRetrieval",
+     "url": "https://huggingface.co/datasets/mteb/MIRACLRetrieval",
+     "acces": "hub_libre",
+     "adequation": "Wikipédia FR avec qrels.",
+     "decision": "ecarte",
+     "raison": "Domaine éloigné et forte contamination probable."
+    },
+    {
+     "nom": "mteb/AlloprofRetrieval",
+     "url": "https://huggingface.co/datasets/lyon-nlp/mteb-fr-reranking-alloprof-s2p",
+     "acces": "hub_libre",
+     "adequation": "Questions réelles d'élèves, FR.",
+     "decision": "ecarte",
+     "raison": "Licence non commerciale, domaine éducatif."
+    },
+    {
+     "nom": "Scribe Finance (arXiv 2602.10384)",
+     "url": "https://arxiv.org/abs/2602.10384",
+     "acces": "restreint",
+     "adequation": "1 204 questions sur documents financiers FR (DICI, prospectus), pas de qrels.",
+     "decision": "ecarte",
+     "raison": "Jeu non publié, pas conçu pour la recherche."
+    }
+   ]
+  },
+  "metriques": [
+   "ndcg_at_10",
+   "recall_at_10",
+   "recall_at_20",
+   "mrr_at_10",
+   "rerank_latency_ms_p95"
+  ],
+  "metrique_principale": "ndcg_at_10",
+  "sens": "max",
+  "protocole": "Même échantillon de requêtes et même corpus pour tous les systèmes. Échelle complète : corpus entier (2 384 pages), 120 requêtes tirées au hasard (graine du moteur), reranking des 20 premiers candidats de chaque premier étage. nDCG@10 gradué avec les scores de qrels ; intervalle de confiance par bootstrap apparié sur les requêtes (1 000 rééchantillonnages) pour les écarts Nemotron+Rerank vs Solon, Rerank seul vs Solon, Embed seul vs Solon. Latence du reranking mesurée par requête (p95), lots de taille fixe. Échelle réduite : 100 requêtes, corpus limité aux pages pertinentes plus 400 distracteurs, modèles de substitution.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Les modèles Nemotron (1,14 Md et 1,55 Md de paramètres) dépassent la limite de 1 Md en CPU : le sandbox utilise BAAI/bge-m3 et BAAI/bge-reranker-v2-m3 (substituts de même rôle, pas de même famille, pour valider le code uniquement). Calcul GPU T4 : reranking 120 requêtes × 20 candidats × ~350 tokens ≈ 0,85 M tokens par premier étage, soit 1,7 M tokens pour deux étages, à ~1 500 tokens/s (modèle 1,5 Md en float16) ≈ 19 min ; embeddings de 2 384 pages × 320 tokens ≈ 0,76 M tokens (Nemotron 1B ≈ 6 min, Solon ≈ 2 min) ; chargements inclus, total ≈ 30 min sous 45. Limites : 120 requêtes seulement et pas de variante image ni du modèle 8B.",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "query_id",
+     "type": "string",
+     "description": "Identifiant de la question"
+    },
+    {
+     "colonne": "query",
+     "type": "string",
+     "description": "Question en langage naturel d'un utilisateur métier"
+    },
+    {
+     "colonne": "passage_id",
+     "type": "string",
+     "description": "Identifiant du passage ou de la page"
+    },
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Texte du passage (déjà découpé comme dans l'index cible)"
+    },
+    {
+     "colonne": "relevance",
+     "type": "int",
+     "description": "Jugement : 0 non pertinent, 1 partiel, 2 répond à la question"
+    },
+    {
+     "colonne": "source_doc",
+     "type": "string",
+     "description": "Document d'origine, pour un découpage par document"
+    }
+   ],
+   "volume_conseille": "300 questions réelles minimum avec au moins un passage pertinent chacune, sur un corpus de 3 000 à 20 000 passages.",
+   "metriques_metier": "nDCG@10, recall@20 (le LLM voit-il le bon passage), latence p95 du reranking, coût GPU par requête, taux de réponses sans passage pertinent dans le top 5.",
+   "garde_fous": "Aucune donnée client dans les passages ni les questions ; modèles exécutés en local sans accès Internet ; licence OpenMDW-1.1 à faire valider avant toute mise en production ; gain à ne pas extrapoler hors du corpus testé.",
+   "prescriptions": [
+    "Au moins 300 questions rédigées par de vrais utilisateurs (pas générées par LLM), pour détecter un écart de 5 points de nDCG@10.",
+    "Chaque question jugée par deux annotateurs sur les 20 premiers candidats poolés de tous les systèmes, accord inter-annotateurs (kappa) rapporté.",
+    "Corpus indexé tel qu'en production (même découpage, mêmes métadonnées), au moins 3 000 passages avec des quasi-doublons réalistes.",
+    "Questions réparties par thème et par type (factuelle, procédurale, chiffrée), période récente représentative.",
+    "Découpage par document source pour éviter qu'un même document alimente le réglage et l'évaluation.",
+    "Anonymisation des questions (noms, numéros de compte) avant stockage ; exclure les documents confidentiels hors périmètre du RAG.",
+    "Mesurer la latence sur le matériel cible avec une charge réaliste."
+   ],
+   "preparation": "Extraire un échantillon de questions posées à l'assistant documentaire ou aux conseillers, les rattacher au corpus indexé, puis faire annoter les passages candidats poolés issus des différents systèmes. Filtrer les doublons de questions et stratifier par thème."
+  },
+  "duree_estimee_minutes": 240,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "OrdalieTech/Solon-embeddings-large-0.1": {
+    "id": "OrdalieTech/Solon-embeddings-large-0.1",
+    "sha": "9f6465f6ea2f6d10c6294bc15d84edf87d47cdef",
+    "tache": "feature-extraction",
+    "bibliotheque": "transformers",
+    "parametres": 559890432,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "nvidia/Nemotron-3.5-Embed-1B-BF16": {
+    "id": "nvidia/Nemotron-3.5-Embed-1B-BF16",
+    "sha": "ca306f290762413d93288ace2cb4dcdf2ab7635d",
+    "tache": "visual-document-retrieval",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 1554710528,
+    "licence": "other",
+    "code_distant": false,
+    "langues": [
+     "en",
+     "ar",
+     "as",
+     "bn",
+     "bg",
+     "zh",
+     "da",
+     "nl"
+    ]
+   },
+   "nvidia/Nemotron-3.5-Rerank-1B-BF16": {
+    "id": "nvidia/Nemotron-3.5-Rerank-1B-BF16",
+    "sha": "3beced21c39e9b7749480654af0a73fa9b343d4d",
+    "tache": "text-ranking",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 1554712576,
+    "licence": "other",
+    "code_distant": true,
+    "langues": [
+     "en",
+     "ar",
+     "as",
+     "bn",
+     "bg",
+     "zh",
+     "da",
+     "nl"
+    ]
+   },
+   "BAAI/bge-m3": {
+    "id": "BAAI/bge-m3",
+    "sha": "5617a9f61b028005a4858fdac845db406aefb181",
+    "tache": "sentence-similarity",
+    "bibliotheque": "sentence-transformers",
+    "parametres": null,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": []
+   },
+   "BAAI/bge-reranker-v2-m3": {
+    "id": "BAAI/bge-reranker-v2-m3",
+    "sha": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "tache": "text-classification",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 567755777,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "vidore/vidore_v3_finance_fr",
+   "config": "corpus",
+   "splits": [
+    "test"
+   ],
+   "licence": "cc-by-4.0",
+   "colonnes": {
+    "corpus_id": "Value",
+    "image": "Image",
+    "doc_id": "Value",
+    "markdown": "Value",
+    "page_number_in_doc": "Value"
+   },
+   "exemple": {
+    "corpus_id": 0,
+    "doc_id": "loreal_2023",
+    "markdown": "RCS PARIS\nCodo groffo 7501\nDocuments complables\nREGISTRE DU COMMERCE ET DES SOCIETES\nLe greffier du tribunal de commerce de PARIS atteste l'exactitude des infor",
+    "page_number_in_doc": 0
+   },
+   "lignes": {
+    "test": 2384
+   }
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
