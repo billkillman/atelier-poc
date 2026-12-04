@@ -5,10 +5,10 @@
  "depot": "20261204_french_finance_embed_rerank_retrieval",
  "titre": "Un reranker et des embeddings ouverts de 1 Md de paramètres améliorent-ils la recherche de passages financiers français par rapport à un embedding français seul ?",
  "debut": "2026-12-04T02:06:51Z",
- "maj": "2026-12-04T03:10:38Z",
- "statut": "en_cours",
+ "maj": "2026-12-04T03:10:46Z",
+ "statut": "valide",
  "etape": "publication",
- "detail": "dépôt public créé seulement si l'expérience est validée",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -51,12 +51,65 @@
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-04T03:10:38Z",
-   "fin": null
+   "fin": "2026-12-04T03:10:46Z"
   }
  ],
- "progression": 0.99,
- "estimation_fin": "2026-12-04T03:12:38Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261204_french_finance_embed_rerank_retrieval",
+  "depot": "20261204_french_finance_embed_rerank_retrieval",
+  "en_bref": "Sur ce corpus, l'embedding et le reranker Nemotron font nettement mieux que Solon seul, mais le gain vient surtout du reranking. Il n'est établi que sur cinq documents et sans autre reranker en comparaison.",
+  "synthese": "ndcg_at_10 : Nemotron Embed 1B + Nemotron Rerank 1B 37,5 contre 24,6 pour Solon-large seul (120 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "ndcg_at_10",
+  "libelle_metrique": "nDCG@10",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "Solon-large seul",
+    "role": "reference",
+    "valeur": 24.572970761008243,
+    "ic95": [
+     19.76384980152236,
+     30.09849583680112
+    ]
+   },
+   {
+    "nom": "Solon-large + Nemotron Rerank 1B",
+    "role": "nouvelle",
+    "valeur": 33.59508085156435,
+    "ic95": [
+     27.869847472194625,
+     39.64940901691664
+    ]
+   },
+   {
+    "nom": "Nemotron Embed 1B seul",
+    "role": "nouvelle",
+    "valeur": 33.112682288690394,
+    "ic95": [
+     27.48030974797701,
+     38.94152346320707
+    ]
+   },
+   {
+    "nom": "Nemotron Embed 1B + Nemotron Rerank 1B",
+    "role": "nouvelle",
+    "valeur": 37.523809404954754,
+    "ic95": [
+     31.740891941752388,
+     43.72936720671698
+    ]
+   }
+  ],
+  "n_exemples": 120,
+  "jeu": "vidore/vidore_v3_finance_fr",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
