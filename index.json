@@ -2,6 +2,101 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-04",
+   "sujet_id": "nemotron-3-5-embed-rerank",
+   "depot": "20261204_french_finance_embed_rerank_retrieval",
+   "titre": "Un reranker et des embeddings ouverts de 1 Md de paramètres améliorent-ils la recherche de passages financiers français par rapport à un embedding français seul ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "complete",
+   "materiel": "GPU T4 (Google Colab)",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "gpu",
+    "raison_materiel": "nvidia/Nemotron-3.5-Embed-1B-BF16 (1.6 Md de paramètres) trop gros pour le CPU du sandbox",
+    "raison": ""
+   },
+   "iterations": 2,
+   "metrique_principale": "ndcg_at_10",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "Solon-large seul",
+     "role": "reference",
+     "valeur": 24.572970761008243,
+     "ic95": [
+      19.76384980152236,
+      30.09849583680112
+     ]
+    },
+    {
+     "nom": "Solon-large + Nemotron Rerank 1B",
+     "role": "nouvelle",
+     "valeur": 33.59508085156435,
+     "ic95": [
+      27.869847472194625,
+      39.64940901691664
+     ]
+    },
+    {
+     "nom": "Nemotron Embed 1B seul",
+     "role": "nouvelle",
+     "valeur": 33.112682288690394,
+     "ic95": [
+      27.48030974797701,
+      38.94152346320707
+     ]
+    },
+    {
+     "nom": "Nemotron Embed 1B + Nemotron Rerank 1B",
+     "role": "nouvelle",
+     "valeur": 37.523809404954754,
+     "ic95": [
+      31.740891941752388,
+      43.72936720671698
+     ]
+    }
+   ],
+   "n_exemples": 120,
+   "jeu": "vidore/vidore_v3_finance_fr",
+   "synthese": "ndcg_at_10 : Nemotron Embed 1B + Nemotron Rerank 1B 37,5 contre 24,6 pour Solon-large seul (120 exemples, GPU T4 (Google Colab)).",
+   "conclusion": "À l'échelle complète (corpus entier de 2 384 pages, 120 questions, GPU T4), le système Nemotron Embed 1B + Rerank 1B atteint 37,5 de nDCG@10 contre 24,6 pour Solon seul, soit +13,0 points [IC 95 % : +8,8 ; +17,1] : l'hypothèse principale est confirmée. L'embedding Nemotron seul gagne déjà +8,5 points, ce qui infirme l'hypothèse secondaire (limite de 3). Le reranker appliqué à Solon apporte +9,0 points. L'échelle réduite (modèles de substitution, pages de 32 tokens, 5 candidats) donne des écarts quasi nuls et n'apporte aucune information sur Nemotron. Ces résultats portent sur 5 documents et des questions générées, sans reranker tiers en comparaison, et les niveaux absolus sont plus bas que ceux publiés : la décision doit s'appuyer sur des données internes avec de vraies questions. La phase private, évaluée sur des données factices, montre un code prêt (colonnes, aperçu limité à la structure).",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Sur ce corpus, l'embedding et le reranker Nemotron font nettement mieux que Solon seul, mais le gain vient surtout du reranking. Il n'est établi que sur cinq documents et sans autre reranker en comparaison.",
+   "libelle_metrique": "nDCG@10",
+   "reserves": [
+    "Le gain vient surtout du second étage de reranking. Rien ne montre qu'il soit propre aux modèles Nemotron plutôt qu'à un reranker ouvert plus léger.",
+    "L'intervalle de confiance annoncé suppose des questions indépendantes. Le gain n'est établi que pour ces cinq rapports et sa taille varie d'un document à l'autre ; il ne faut pas l'extrapoler à d'autres corpus."
+   ],
+   "duree_minutes": 63.8,
+   "consommation": {
+    "claude:poc_code:nemotron-3-5-embed-rerank": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 994.9,
+     "cout_equivalent_usd": 2.6567,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:nemotron-3-5-embed-rerank": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 300.6,
+     "cout_equivalent_usd": 1.3369,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:nemotron-3-5-embed-rerank": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 108.5,
+     "cout_equivalent_usd": 0.6182,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261204_french_finance_embed_rerank_retrieval",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-03",
    "sujet_id": "traces-production-finetuning-arize-langchain",
    "depot": "20261203_lora_small_llm_intent_french",
