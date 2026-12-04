@@ -5,11 +5,11 @@
  "depot": "20261204_french_finance_embed_rerank_retrieval",
  "titre": "Un reranker et des embeddings ouverts de 1 Md de paramètres améliorent-ils la recherche de passages financiers français par rapport à un embedding français seul ?",
  "debut": "2026-12-04T02:06:51Z",
- "maj": "2026-12-04T02:39:08Z",
+ "maj": "2026-12-04T02:44:09Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
- "iteration": 1,
+ "detail": "itération 2 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
  "etapes": [
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.138,
- "estimation_fin": "2026-12-04T06:53:26Z",
+ "progression": 0.142,
+ "estimation_fin": "2026-12-04T07:19:26Z",
  "resultat": null
 }
