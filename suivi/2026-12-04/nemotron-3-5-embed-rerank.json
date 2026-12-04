@@ -5,10 +5,10 @@
  "depot": "20261204_french_finance_embed_rerank_retrieval",
  "titre": "Un reranker et des embeddings ouverts de 1 Md de paramètres améliorent-ils la recherche de passages financiers français par rapport à un embedding français seul ?",
  "debut": "2026-12-04T02:06:51Z",
- "maj": "2026-12-04T03:09:38Z",
+ "maj": "2026-12-04T03:10:38Z",
  "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "etape": "publication",
+ "detail": "dépôt public créé seulement si l'expérience est validée",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,15 +44,15 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-04T03:09:38Z",
-   "fin": null
+   "fin": "2026-12-04T03:10:38Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-04T03:10:38Z",
    "fin": null
   }
  ],
