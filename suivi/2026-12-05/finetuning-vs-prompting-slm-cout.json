@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "jour": "2026-12-05",
+ "sujet_id": "finetuning-vs-prompting-slm-cout",
+ "depot": "20261205_lora_slm_vs_icl_camembert",
+ "titre": "À budget d'étiquettes égal, un petit décodeur fine-tuné par LoRA dépasse-t-il le prompting à exemples et un encodeur CamemBERT sur 77 intentions proches en français ?",
+ "debut": "2026-12-05T02:08:57Z",
+ "maj": "2026-12-05T02:08:57Z",
+ "statut": "en_cours",
+ "etape": "ecriture",
+ "detail": "le modèle écrit le notebook : protocole, deux approches, évaluation",
+ "iteration": 0,
+ "iterations_max": 3,
+ "sous_progression": null,
+ "etapes": [
+  {
+   "code": "ecriture",
+   "libelle": "Écriture du notebook",
+   "statut": "en_cours",
+   "debut": "2026-12-05T02:08:57Z",
+   "fin": null
+  },
+  {
+   "code": "essai",
+   "libelle": "Exécution à échelle réduite",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue_prealable",
+   "libelle": "Relecture avant l'échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "complete",
+   "libelle": "Échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue",
+   "libelle": "Revue de méthode",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "publication",
+   "libelle": "Publication",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  }
+ ],
+ "progression": 0.0,
+ "estimation_fin": "2026-12-05T07:03:57Z",
+ "resultat": null
+}
