@@ -5,10 +5,10 @@
  "depot": "20261205_lora_slm_vs_icl_camembert",
  "titre": "À budget d'étiquettes égal, un petit décodeur fine-tuné par LoRA dépasse-t-il le prompting à exemples et un encodeur CamemBERT sur 77 intentions proches en français ?",
  "debut": "2026-12-05T02:08:57Z",
- "maj": "2026-12-05T03:02:29Z",
+ "maj": "2026-12-05T03:03:23Z",
  "statut": "en_cours",
- "etape": "revue_prealable",
- "detail": "relecture de la méthode sur l'échelle réduite",
+ "etape": "complete",
+ "detail": "sur GPU GPU T4 (Google Colab)",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -30,15 +30,15 @@
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-05T03:02:29Z",
-   "fin": null
+   "fin": "2026-12-05T03:03:23Z"
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-05T03:03:23Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.173,
- "estimation_fin": "2026-12-05T07:06:29Z",
+ "progression": 0.176,
+ "estimation_fin": "2026-12-05T07:06:23Z",
  "resultat": null
 }
