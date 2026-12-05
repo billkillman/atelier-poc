@@ -5,10 +5,10 @@
  "depot": "20261205_lora_slm_vs_icl_camembert",
  "titre": "À budget d'étiquettes égal, un petit décodeur fine-tuné par LoRA dépasse-t-il le prompting à exemples et un encodeur CamemBERT sur 77 intentions proches en français ?",
  "debut": "2026-12-05T02:08:57Z",
- "maj": "2026-12-05T02:46:50Z",
+ "maj": "2026-12-05T02:59:05Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "detail": "itération 1 : phase privée sur données factices, contre le faux service",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.114,
+ "progression": 0.155,
  "estimation_fin": "2026-12-05T07:08:20Z",
  "resultat": null
 }
