@@ -2,6 +2,138 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-05",
+   "sujet_id": "finetuning-vs-prompting-slm-cout",
+   "depot": "20261205_lora_slm_vs_icl_camembert",
+   "titre": "À budget d'étiquettes égal, un petit décodeur fine-tuné par LoRA dépasse-t-il le prompting à exemples et un encodeur CamemBERT sur 77 intentions proches en français ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "reduite",
+   "materiel": "CPU du sandbox",
+   "echelle_complete": {
+    "statut": "echec",
+    "materiel_requis": "gpu",
+    "raison_materiel": "entraînement PyTorch ou TensorFlow (approche référence : CamemBERT-base fine-tuné)",
+    "raison": "approches ou métriques différentes de celles de l'échelle réduite"
+   },
+   "iterations": 1,
+   "metrique_principale": "macro_f1",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "CamemBERT-base fine-tuné · 3/classe",
+     "role": "reference",
+     "valeur": 0.02,
+     "ic95": [
+      0.010204081632653062,
+      0.02982456140350877
+     ]
+    },
+    {
+     "nom": "CamemBERT-base fine-tuné · 5/classe",
+     "role": "reference",
+     "valeur": 0.09603896103896103,
+     "ic95": [
+      0.059130966952264385,
+      0.1302673796791444
+     ]
+    },
+    {
+     "nom": "CamemBERT-base fine-tuné · 10/classe",
+     "role": "reference",
+     "valeur": 0.07177033492822966,
+     "ic95": [
+      0.04513018322082932,
+      0.09297820823244551
+     ]
+    },
+    {
+     "nom": "CamemBERT-base fine-tuné · plafond (tout le train)",
+     "role": "reference",
+     "valeur": 0.4456177156177157,
+     "ic95": [
+      0.373436178452217,
+      0.5078992303992304
+     ]
+    },
+    {
+     "nom": "Qwen3-0.6B LoRA · 3/classe",
+     "role": "nouvelle",
+     "valeur": 0.18062878527274812,
+     "ic95": [
+      0.11632037081952191,
+      0.23261144652449
+     ]
+    },
+    {
+     "nom": "Qwen3-0.6B LoRA · 10/classe",
+     "role": "nouvelle",
+     "valeur": 0.2823855092276145,
+     "ic95": [
+      0.19033540372670807,
+      0.3581293697702367
+     ]
+    },
+    {
+     "nom": "Qwen3-0.6B prompting 5 voisins · 3/classe",
+     "role": "nouvelle",
+     "valeur": 0.40114372469635623,
+     "ic95": [
+      0.32420370370370366,
+      0.46356082513977254
+     ]
+    },
+    {
+     "nom": "Qwen3-0.6B prompting 5 voisins · 10/classe",
+     "role": "nouvelle",
+     "valeur": 0.6207590187590187,
+     "ic95": [
+      0.5421786546786547,
+      0.6921628311441554
+     ]
+    }
+   ],
+   "n_exemples": 100,
+   "jeu": "DeepPavlov/banking77_fr",
+   "synthese": "macro_f1 : Qwen3-0.6B prompting 5 voisins · 10/classe 0,621 contre 0,446 pour CamemBERT-base fine-tuné · plafond (tout le train) (100 exemples, échelle réduite, CPU du sandbox).",
+   "conclusion": "À l'échelle réduite (10 classes, 3 à 10 textes par classe, 100 textes de test, substitut Qwen3-0,6B, 2 époques), le prompting à 5 voisins atteint une macro-F1 de 0,62 à 10 textes par classe. LoRA fait 0,28 et CamemBERT 0,07, presque au niveau du hasard : les deux sont sous-entraînés (8 à 26 pas), si bien que LoRA devance CamemBERT de 21 points mais reste 34 points sous le prompting. Ces écarts reflètent surtout le sous-entraînement et l'absence de base de comparaison par recherche de voisins seule, donc ils ne permettent pas de trancher sur la question posée (budgets de 5 à 50 textes par classe, 77 classes, Qwen3-1,7B). Ils ne sont pas non plus comparables au seuil d'environ 50 exemples de l'étude source.",
+   "confiance": "faible",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "À l'échelle réduite, les méthodes entraînées sont trop peu entraînées pour être jugées, et le prompting domine par construction. On ne peut pas dire si LoRA rattrape CamemBERT ou le prompting aux budgets visés.",
+   "libelle_metrique": "macro-F1",
+   "reserves": [
+    "La référence CamemBERT est très sous-entraînée, et LoRA l'est aussi. L'avance de LoRA sur CamemBERT et la défaite de LoRA face au prompting ne disent rien sur ce que donneraient les méthodes correctement entraînées.",
+    "Le bon score du prompting peut venir en grande partie de l'embedder de recherche. Sans base de comparaison, on ne peut pas dire que le décodeur apporte quelque chose.",
+    "Ces résultats ne confirment ni n'infirment le seuil d'environ 50 exemples de l'étude d'origine. Les unités de budget, les modèles (substitut de 0,6 Md) et la méthode LoRA diffèrent."
+   ],
+   "duree_minutes": 89.8,
+   "consommation": {
+    "claude:poc_code:finetuning-vs-prompting-slm-cout": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 1762.8,
+     "cout_equivalent_usd": 4.6116,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:finetuning-vs-prompting-slm-cout": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 509.3,
+     "cout_equivalent_usd": 2.3061,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:finetuning-vs-prompting-slm-cout": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 132.3,
+     "cout_equivalent_usd": 0.6141,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261205_lora_slm_vs_icl_camembert",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-04",
    "sujet_id": "nemotron-3-5-embed-rerank",
    "depot": "20261204_french_finance_embed_rerank_retrieval",
