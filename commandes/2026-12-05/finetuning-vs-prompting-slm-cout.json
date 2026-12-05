@@ -1,0 +1,371 @@
+{
+ "version": 1,
+ "jour": "2026-12-05",
+ "sujet_id": "finetuning-vs-prompting-slm-cout",
+ "depot": "20261205_lora_slm_vs_icl_camembert",
+ "fiche": {
+  "sujet_id": "finetuning-vs-prompting-slm-cout",
+  "titre": "Petits modèles : le fine-tuning LoRA dépasse le prompting dès ~50 exemples étiquetés (tâches étroites, Qwen3)",
+  "en_une_phrase": "Sur 17 tâches étroites et Qwen3 0,6–4 Md, LoRA dépasse en moyenne toutes les stratégies de prompting vers 50 exemples. Mais une seule famille de modèles, surtout des données synthétiques, et aucun test en français.",
+  "probleme": "Pour adapter un petit modèle à une tâche étroite avec peu d'exemples étiquetés, trois familles s'opposent : exemples dans le prompt, fine-tuning léger, optimisation automatique de prompt. Aucune étude ne les comparait à conditions appariées, avec le coût total.",
+  "comment_ca_marche": "Les auteurs comparent cinq méthodes sur les mêmes données :\n1. **ICL** (*in-context learning* : on met des exemples étiquetés dans le prompt), avec trois sélections : tous les exemples ; un sous-ensemble choisi par validation croisée (≤ 30) ; les 10 plus proches de chaque requête (recherche par embeddings).\n2. **LoRA** : fine-tuning qui n'entraîne que de petites matrices ajoutées au modèle, fusionnées ensuite dans ses poids. 27 réglages testés par tâche, chacun en validation croisée à 5 plis.\n3. **GEPA** : un LLM réécrit itérativement l'instruction du prompt à partir de retours textuels.\n\nLe coût total vaut coût d'installation (réglages, optimisation) plus nombre de requêtes × coût par requête. Il est converti en dollars via le débit mesuré sur un GPU A6000 à 1,09 $/h.",
+  "demarche_experimentale": "17 tâches étroites (appels de fonctions, classification, extraction, format, modification de texte, code, PII), dont 14 synthétiques. Qwen3 0,6/1,7/4 Md, budgets de 5 à 200 exemples, 300 tests par tâche, 2 seeds, exactitude binaire, via vLLM.",
+  "resultats": [
+   {
+    "metrique": "Exactitude moyenne, LoRA vs meilleur ICL",
+    "valeur": "LoRA devant à N=50 sur les 3 tailles",
+    "comparaison": "Meilleure stratégie ICL ; sur 4 Md l'écart n'est significatif qu'à partir de N=100",
+    "conditions": "Moyenne sur 17 tâches, 2 seeds, Qwen3 0,6/1,7/4 Md",
+    "citation": "By N=50, LoRA exceeds the best ICL strategy on every model size in the 17-task mean, with the crossover occurring earlier on 0.6B and 1.7B than on 4B, where the gap is significant only from N=100."
+   },
+   {
+    "metrique": "Coût à 100 000 requêtes",
+    "valeur": "1,7 Md LoRA ≈ 4 Md ICL pour ~1/3 du coût",
+    "comparaison": "4 Md ICL tous exemples",
+    "conditions": "Adaptateur fusionné, mono-tâche, concurrence 1, A6000 à 1,09 $/h",
+    "citation": "A fine-tuned 1.7B then matches or exceeds 4B All-samples ICL accuracy at roughly one-third the cost."
+   },
+   {
+    "metrique": "GEPA (optimisation de prompt)",
+    "valeur": "Jamais optimal en coût",
+    "comparaison": "Dominé par ICL ou LoRA presque partout",
+    "conditions": "Sans chain-of-thought, 20 itérations ; budgets non appariés",
+    "citation": "GEPA is Pareto-dominated at all but one operating point (Q=10K, 1.7B at N=200)."
+   }
+  ],
+  "limites": [
+   "Une seule famille (Qwen3) ; 14 tâches sur 17 sont synthétiques, sans bruit d'étiquettes, ce qui peut favoriser le fine-tuning (auteurs). Aucun test en français.",
+   "Écart sur 4 Md à N=50 : +3,4 points, IC 95 % [−0,7 ; 8,8] ; deux seeds ; budgets d'optimisation non appariés (auteurs).",
+   "Coûts valables en serving mono-tâche à adaptateur fusionné ; en serving dynamique d'adaptateurs, le coût par requête double sur 4 Md. Perte de capacités après fine-tuning non mesurée."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "~50",
+    "libelle": "exemples étiquetés à partir desquels LoRA dépasse toutes les stratégies de prompting (moyenne sur 17 tâches)"
+   },
+   {
+    "valeur": "25–50",
+    "libelle": "exemples au-delà desquels le prompting à exemples (ICL) cesse de progresser"
+   },
+   {
+    "valeur": "≈1/3",
+    "libelle": "du coût : un 1,7 Md fine-tuné égale ou dépasse un 4 Md en ICL à 100 000 requêtes"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "L'ICL sature vers 25–50 exemples alors que LoRA continue de progresser.",
+    "citation": "ICL sample efficiency largely saturates by 25–50 examples regardless of selection strategy, while fine-tuning keeps improving across the full budget range."
+   },
+   {
+    "affirmation": "Environ 50 exemples suffisent en moyenne à LoRA pour dépasser tout l'ICL.",
+    "citation": "Averaged over our task suite, approximately 50 labeled samples suffice for fine-tuning to overtake all ICL strategies"
+   },
+   {
+    "affirmation": "GEPA, dans cette configuration, n'est pas compétitif.",
+    "citation": "GEPA, in our configuration, is not competitive."
+   },
+   {
+    "affirmation": "Le volume de déploiement influence peu le choix de méthode ; c'est la quantité de données qui compte.",
+    "citation": "under single-task serving with merged adapters, data availability rather than deployment volume is the main driver of the cost-optimal method."
+   },
+   {
+    "affirmation": "14 des 17 tâches sont synthétiques et une seule famille de modèles est testée.",
+    "citation": "Of the 17 tasks, 14 use template-like synthetic data without label noise, input drift, or changing output formats, which may favor fine-tuning."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "SLM",
+    "definition": "Small language model : modèle de langage de petite taille (ici 0,6 à 4 milliards de paramètres), exécutable sur un seul GPU."
+   },
+   {
+    "terme": "ICL",
+    "definition": "In-context learning : on fournit des exemples étiquetés dans le prompt, sans modifier les poids du modèle."
+   },
+   {
+    "terme": "LoRA",
+    "definition": "Fine-tuning léger : on entraîne de petites matrices additionnelles au lieu de tous les poids ; elles peuvent être fusionnées dans le modèle."
+   },
+   {
+    "terme": "GEPA",
+    "definition": "Méthode d'optimisation automatique de prompt : un LLM réécrit l'instruction à partir de retours textuels sur les erreurs."
+   },
+   {
+    "terme": "Frontière de Pareto",
+    "definition": "Ensemble des configurations qu'aucune autre ne bat à la fois en coût et en exactitude."
+   },
+   {
+    "terme": "Adaptateur fusionné",
+    "definition": "Adaptateur LoRA intégré aux poids du modèle avant déploiement : pas de surcoût à l'inférence, mais un modèle par tâche."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "When Does Fine-Tuning Overtake Prompting? An Accuracy and Cost Analysis of Small Language Models on Narrow Tasks",
+    "url": "https://arxiv.org/abs/2612.05231",
+    "type": "primaire",
+    "date": "2026-12-03"
+   },
+   {
+    "titre": "automl/prompting-vs-finetuning-slm (dépôt GitHub)",
+    "url": "https://github.com/automl/prompting-vs-finetuning-slm",
+    "type": "primaire",
+    "date": "2026-10-02"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-03",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "À budget d'étiquettes égal, un petit décodeur fine-tuné par LoRA dépasse-t-il le prompting à exemples et un encodeur CamemBERT sur 77 intentions proches en français ?",
+  "hypothese": "Avec 50 textes étiquetés par classe, un Qwen3-1,7B fine-tuné par LoRA atteint une macro-F1 au moins égale (écart ≥ -1 point) à CamemBERT-base fine-tuné et supérieure d'au moins 3 points au prompting avec 10 exemples voisins ; à 5 textes par classe, le prompting à exemples voisins est meilleur que le fine-tuning de CamemBERT.",
+  "reference": {
+   "nom": "CamemBERT-base fine-tuné",
+   "description": "Classifieur d'intentions : encodeur CamemBERT-base avec tête linéaire, fine-tuné en pleine précision sur chaque budget d'étiquettes.",
+   "implementation": "transformers AutoModelForSequenceClassification sur almanach/camembert-base, 77 classes, lr 3e-5 (5e-5 si budget 5 par classe), 8 époques, batch 16, longueur max 64, fp16 sur GPU ; un entraînement par budget. Plafond : même modèle entraîné sur tout le train.",
+   "modeles_hf": [
+    "almanach/camembert-base"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Qwen3 LoRA et prompting à exemples voisins",
+   "description": "Deux façons d'exploiter un petit décodeur : (a) LoRA avec tête de classification sur Qwen3 ; (b) in-context learning sans entraînement, avec les 10 exemples les plus proches (embeddings) et une liste réduite de classes candidates.",
+   "implementation": "(a) peft LoRA rang 16 sur les projections q,k,v,o, AutoModelForSequenceClassification sur Qwen/Qwen3-1.7B, 3 époques, lr 2e-4, fp16, tête entraînée. (b) Qwen/Qwen3-1.7B en génération gloutonne (max 8 jetons, mode sans raisonnement) ; prompt = instruction + libellés candidats (labels des 20 plus proches voisins, issus de sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2) + 10 exemples voisins ; sortie mappée au libellé le plus proche, sinon classe fausse. Libellés pris dans mteb/banking77.",
+   "modeles_hf": [
+    "Qwen/Qwen3-1.7B",
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen3-0.6B",
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+   ],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "llmaas"
+  },
+  "jeu_public": {
+   "hub_id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "utterance, label ; noms de classes via mteb/banking77",
+   "representativite": "Domaine financier, français, 77 intentions fines et sémantiquement voisines (carte, virement, frais) et assez d'exemples pour tirer plusieurs budgets d'étiquettes : bon banc pour la courbe performance selon le nombre d'étiquettes par classe.",
+   "ecarts_donnees_reelles": "Traduction automatique de requêtes courtes de chat ; pas d'e-mails ni de pièces jointes ; 77 classes à plat au lieu de ~300 en arbre ; classes équilibrées, sans bruit d'étiquettes ; jeu très connu, donc contamination possible des décodeurs ; licence de la traduction non précisée.",
+   "jeux_explores": [
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "77 intentions financières proches, 10 003 + 3 080 exemples en français.",
+     "decision": "retenu",
+     "raison": "Seul jeu français chargeable à la fois financier, à classes proches et assez grand pour plusieurs budgets."
+    },
+    {
+     "nom": "DeepPavlov/clinc150_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/clinc150_fr",
+     "acces": "hub_libre",
+     "adequation": "150 intentions, test de 5 500, domaine généraliste.",
+     "decision": "ecarte",
+     "raison": "Hors domaine financier ; à garder comme second jeu pour voir l'effet du nombre de classes."
+    },
+    {
+     "nom": "mteb/amazon_massive_intent",
+     "url": "https://huggingface.co/datasets/mteb/amazon_massive_intent",
+     "acces": "hub_libre",
+     "adequation": "60 intentions en arbre scénario → intention.",
+     "decision": "ecarte",
+     "raison": "Hors domaine, énoncés d'assistant vocal ; utile seulement pour la cohérence hiérarchique, non traitée ici."
+    },
+    {
+     "nom": "DeepPavlov/hwu64_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/hwu64_fr",
+     "acces": "hub_libre",
+     "adequation": "64 intentions d'assistant domestique, test de 1 076.",
+     "decision": "ecarte",
+     "raison": "Hors domaine, test plus petit, pas de validation."
+    },
+    {
+     "nom": "mteb/MTOPIntentClassification",
+     "url": "https://huggingface.co/datasets/mteb/MTOPIntentClassification",
+     "acces": "hub_libre",
+     "adequation": "~113 intentions très déséquilibrées en français.",
+     "decision": "ecarte",
+     "raison": "Libellés entiers sans noms (le prompting en a besoin) et licence inconnue."
+    },
+    {
+     "nom": "BEE-spoke-data/consumer-finance-complaints",
+     "url": "https://huggingface.co/datasets/BEE-spoke-data/consumer-finance-complaints",
+     "acces": "hub_libre",
+     "adequation": "Réclamations réelles bruitées, taxonomie Issue → Sub-issue, CC0.",
+     "decision": "ecarte",
+     "raison": "En anglais et textes longs : ne permet pas la comparaison avec un encodeur français ; piste ultérieure."
+    }
+   ]
+  },
+  "metriques": [
+   "macro_f1",
+   "accuracy",
+   "expected_calibration_error",
+   "labeled_texts_per_class",
+   "train_seconds",
+   "inference_latency_p95_ms",
+   "tail_class_macro_f1"
+  ],
+  "metrique_principale": "macro_f1",
+  "sens": "max",
+  "protocole": "Évaluation sur le split test, sous-échantillonné de façon stratifiée (800 textes à l'échelle complète, 100 en réduit), identique pour toutes les méthodes. Entraînement tiré dans le split train : budgets de 5, 20 et 50 textes par classe (tirage emboîté), plus un plafond sur tout le split train. Pour chaque budget : CamemBERT-base fine-tuné, Qwen3-1,7B LoRA, Qwen3-1,7B prompting avec 10 voisins pris dans le même budget. Intervalles de confiance par bootstrap (1 000 rééchantillonnages) et bootstrap apparié pour les écarts. Mesures : macro-F1, exactitude, ECE (15 intervalles, sorties du classifieur ; pour le prompting, taux de sortie hors liste), F1 des 10 classes les plus faibles, temps d'entraînement et latence p95 à batch 1 sur 100 textes. Un seul tirage d'entraînement par budget (limite déclarée).",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Échelle réduite : 10 classes tirées au hasard, budgets de 3, 5 et 10 textes par classe, 100 textes de test, Qwen3-0,6B à la place de Qwen3-1,7B (1,7 Md dépasse la limite de 1 Md du CPU), 5 voisins au lieu de 10, 2 époques pour LoRA et pour CamemBERT. Calcul GPU à l'échelle complète : LoRA 1,7B ≈ (385+1 540+3 850) textes × 3 époques × ~35 jetons ≈ 0,6 M jetons à ~1 500 jetons/s ≈ 7 min ; prompting ≈ 800 textes × 3 budgets × ~350 jetons ≈ 0,85 M jetons à ~1 000 jetons/s ≈ 14 min ; CamemBERT 3 budgets + plafond ≈ 6 min ; chargements et calibration ≈ 5 min : ≈ 32 min, sous les 45 min. Pas de répétition de graines faute de temps GPU (limite déclarée).",
+  "dependances": [
+   "peft"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Texte anonymisé du message ou de l'e-mail (objet + corps)"
+    },
+    {
+     "colonne": "reason",
+     "type": "string",
+     "description": "Motif de premier niveau (étiquette de référence)"
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "string",
+     "description": "Sous-motif (étiquette de référence)"
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception, pour le découpage temporel"
+    },
+    {
+     "colonne": "channel",
+     "type": "string",
+     "description": "Canal : e-mail, chat, formulaire"
+    }
+   ],
+   "volume_conseille": "≥ 10 000 textes étiquetés sur au moins 20 classes, avec au moins 50 textes par sous-motif retenu, et un test d'au moins 1 500 textes de la période la plus récente.",
+   "metriques_metier": "Macro-F1 au niveau du sous-motif et du motif, taux d'incohérence motif/sous-motif, taux de routage correct à seuil de confiance fixé, coût par 1 000 requêtes, latence p95.",
+   "garde_fous": "Aucune donnée interne vers un service hors environnement cible ; le prompting passe par le service LLM interne ; sorties hors liste comptées comme erreurs ; pas de décision automatique sans seuil de confiance validé.",
+   "prescriptions": [
+    "Étiquettes de référence validées par deux annotateurs sur au moins 10 % des textes, avec accord inter-annotateurs (kappa) rapporté.",
+    "Au moins 50 textes par sous-motif pour tirer les budgets de 5, 20 et 50 ; regrouper ou exclure les sous-motifs plus rares et les rapporter à part.",
+    "Découpage temporel : test sur les mois les plus récents, entraînement avant, sans doublon ni conversation partagée entre les deux.",
+    "Conserver la distribution réelle des classes dans le test ; équilibrer seulement les tirages d'entraînement par budget.",
+    "Anonymiser noms, IBAN, numéros de carte et adresses avant extraction ; exclure les textes contenant des pièces jointes non textuelles.",
+    "Fournir la taxonomie (libellé et description de chaque classe) pour le prompting."
+   ],
+   "preparation": "Extraire les messages entrants des outils de gestion de la relation client sur 12 mois, joindre les motifs et sous-motifs saisis par les conseillers, filtrer les étiquettes absentes ou génériques, dédoublonner, puis échantillonner par sous-motif en réservant les mois récents au test."
+  },
+  "duree_estimee_minutes": 240,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "almanach/camembert-base": {
+    "id": "almanach/camembert-base",
+    "sha": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+    "tache": "fill-mask",
+    "bibliotheque": "transformers",
+    "parametres": 111246085,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "Qwen/Qwen3-1.7B": {
+    "id": "Qwen/Qwen3-1.7B",
+    "sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 2031739904,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": {
+    "id": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "sha": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "tache": "sentence-similarity",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 117654272,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "ar",
+     "bg",
+     "ca",
+     "cs",
+     "da",
+     "de",
+     "el",
+     "en"
+    ]
+   },
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "splits": [
+    "train",
+    "test"
+   ],
+   "licence": null,
+   "colonnes": {
+    "label": "Value",
+    "utterance": "Value"
+   },
+   "exemple": {
+    "label": 0,
+    "utterance": "S'il vous plaît, aidez-moi avec ma carte.  Il ne s'activera pas."
+   },
+   "lignes": {
+    "train": 10003,
+    "test": 3080
+   }
+  },
+  "paquets": {
+   "peft": {
+    "paquet": "peft",
+    "derniere_version": "0.22.0",
+    "licence": "Apache",
+    "auteur": "The HuggingFace team",
+    "source": "https://github.com/huggingface/peft"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
