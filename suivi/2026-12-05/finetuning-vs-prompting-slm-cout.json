@@ -5,10 +5,10 @@
  "depot": "20261205_lora_slm_vs_icl_camembert",
  "titre": "À budget d'étiquettes égal, un petit décodeur fine-tuné par LoRA dépasse-t-il le prompting à exemples et un encodeur CamemBERT sur 77 intentions proches en français ?",
  "debut": "2026-12-05T02:08:57Z",
- "maj": "2026-12-05T03:37:21Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-05T03:38:46Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,108 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-05T03:37:21Z",
-   "fin": null
+   "fin": "2026-12-05T03:38:39Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-05T03:38:39Z",
+   "fin": "2026-12-05T03:38:46Z"
   }
  ],
- "progression": 0.99,
- "estimation_fin": "2026-12-05T03:40:21Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261205_lora_slm_vs_icl_camembert",
+  "depot": "20261205_lora_slm_vs_icl_camembert",
+  "en_bref": "À l'échelle réduite, les méthodes entraînées sont trop peu entraînées pour être jugées, et le prompting domine par construction. On ne peut pas dire si LoRA rattrape CamemBERT ou le prompting aux budgets visés.",
+  "synthese": "macro_f1 : Qwen3-0.6B prompting 5 voisins · 10/classe 0,621 contre 0,446 pour CamemBERT-base fine-tuné · plafond (tout le train) (100 exemples, échelle réduite, CPU du sandbox).",
+  "metrique_principale": "macro_f1",
+  "libelle_metrique": "macro-F1",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "CamemBERT-base fine-tuné · 3/classe",
+    "role": "reference",
+    "valeur": 0.02,
+    "ic95": [
+     0.010204081632653062,
+     0.02982456140350877
+    ]
+   },
+   {
+    "nom": "CamemBERT-base fine-tuné · 5/classe",
+    "role": "reference",
+    "valeur": 0.09603896103896103,
+    "ic95": [
+     0.059130966952264385,
+     0.1302673796791444
+    ]
+   },
+   {
+    "nom": "CamemBERT-base fine-tuné · 10/classe",
+    "role": "reference",
+    "valeur": 0.07177033492822966,
+    "ic95": [
+     0.04513018322082932,
+     0.09297820823244551
+    ]
+   },
+   {
+    "nom": "CamemBERT-base fine-tuné · plafond (tout le train)",
+    "role": "reference",
+    "valeur": 0.4456177156177157,
+    "ic95": [
+     0.373436178452217,
+     0.5078992303992304
+    ]
+   },
+   {
+    "nom": "Qwen3-0.6B LoRA · 3/classe",
+    "role": "nouvelle",
+    "valeur": 0.18062878527274812,
+    "ic95": [
+     0.11632037081952191,
+     0.23261144652449
+    ]
+   },
+   {
+    "nom": "Qwen3-0.6B LoRA · 10/classe",
+    "role": "nouvelle",
+    "valeur": 0.2823855092276145,
+    "ic95": [
+     0.19033540372670807,
+     0.3581293697702367
+    ]
+   },
+   {
+    "nom": "Qwen3-0.6B prompting 5 voisins · 3/classe",
+    "role": "nouvelle",
+    "valeur": 0.40114372469635623,
+    "ic95": [
+     0.32420370370370366,
+     0.46356082513977254
+    ]
+   },
+   {
+    "nom": "Qwen3-0.6B prompting 5 voisins · 10/classe",
+    "role": "nouvelle",
+    "valeur": 0.6207590187590187,
+    "ic95": [
+     0.5421786546786547,
+     0.6921628311441554
+    ]
+   }
+  ],
+  "n_exemples": 100,
+  "jeu": "DeepPavlov/banking77_fr",
+  "materiel": "CPU du sandbox",
+  "echelle": "reduite",
+  "confiance": "faible",
+  "tentatives": 1
+ }
 }
