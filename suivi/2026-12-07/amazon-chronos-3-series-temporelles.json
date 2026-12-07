@@ -5,10 +5,10 @@
  "depot": "20261207_chronos3_text_forecasting_gbdt_benchmark",
  "titre": "Prévision de séries temporelles : un modèle de fondation piloté par notes textuelles bat-il Chronos-2 et un gradient boosting avec covariables ?",
  "debut": "2026-12-07T01:59:29Z",
- "maj": "2026-12-07T03:03:00Z",
- "statut": "en_cours",
- "etape": "essai",
- "detail": "itération 3 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "maj": "2026-12-07T03:07:33Z",
+ "statut": "echec",
+ "etape": "publication",
+ "detail": "",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -23,40 +23,46 @@
   {
    "code": "essai",
    "libelle": "Exécution à échelle réduite",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-07T02:15:28Z",
-   "fin": null
+   "fin": "2026-12-07T03:07:33Z"
   },
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "echec",
+   "debut": "2026-12-07T03:07:33Z",
+   "fin": "2026-12-07T03:07:33Z"
   }
  ],
- "progression": 0.511,
- "estimation_fin": "2026-12-07T04:12:28Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "echec",
+  "depot": "20261207_chronos3_text_forecasting_gbdt_benchmark",
+  "raison": "la phase publique a échoué",
+  "cause": "methode",
+  "tentatives": 1
+ }
 }
