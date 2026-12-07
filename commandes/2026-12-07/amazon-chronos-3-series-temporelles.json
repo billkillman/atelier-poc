@@ -1,0 +1,432 @@
+{
+ "version": 1,
+ "jour": "2026-12-07",
+ "sujet_id": "amazon-chronos-3-series-temporelles",
+ "depot": "20261207_chronos3_text_forecasting_gbdt_benchmark",
+ "fiche": {
+  "sujet_id": "amazon-chronos-3-series-temporelles",
+  "titre": "Chronos-3 : prévision de séries temporelles ouverte, dirigeable par notes textuelles, benchmarks auto-déclarés",
+  "en_une_phrase": "Amazon publie sous Apache 2.0 cinq modèles de prévision de séries temporelles (25M à 1,5 Md) qui lisent des notes textuelles ; chiffres auto-déclarés, aucune évaluation tierce ni interne.",
+  "probleme": "Les modèles de prévision classiques ignorent les événements jamais vus dans l'historique (fête, lancement). Il faut alors construire à la main une variable explicative (covariable) par événement. Chronos-3 propose de les décrire en texte libre.",
+  "comment_ca_marche": "Le modèle est un transformeur « encoder-only » : il découpe la série en patchs (petits segments de points consécutifs) et prédit en une passe des quantiles (valeurs de plusieurs niveaux de probabilité) pour tous les pas futurs, sans génération pas à pas. Pour le texte :\n1. Un LLM traduit le contexte brut (ex. « Pâques ») en phrases d'un vocabulaire restreint.\n2. Un encodeur d'embeddings figé, Qwen3-Embedding-0.6B, transforme ces phrases en jetons placés devant la série.\n3. Des marqueurs binaires indiquent les pas de temps concernés.\n4. Le prévisionniste lit ensemble jetons de texte et de série.\nL'entraînement du texte utilise des séries synthétiques avec pics, ruptures et tendances, chacun associé à une phrase modèle.",
+  "demarche_experimentale": "Évaluation par Amazon sur trois benchmarks publics (fev-bench, GIFT-Eval, TIME) en zéro-shot, face à Chronos-2, et sur fev-text, un benchmark créé par Amazon (515 prévisions, 44 tâches, 7 familles de scénarios). Tous les chiffres sont auto-déclarés.",
+  "resultats": [
+   {
+    "metrique": "Skill probabiliste GIFT-Eval (WQL vs Seasonal Naive, plus haut = mieux)",
+    "valeur": "56,9 (Large) contre 51,5 (Chronos-2)",
+    "comparaison": "Chronos-2, 120M",
+    "conditions": "Zéro-shot, auto-déclaré ; Tiny (25M) : 53,8",
+    "citation": "Large scores 56.9 probabilistic skill on GIFT-Eval (WQL vs Seasonal Naive)."
+   },
+   {
+    "metrique": "Réduction d'erreur avec texte (fev-text)",
+    "valeur": "≈ 30 % en moyenne",
+    "comparaison": "Sans contexte textuel",
+    "conditions": "Benchmark créé par Amazon ; 3 études de cas : −53 %, −79 %, −92 %",
+    "citation": "On fev-text, Amazon's new benchmark, text context cut forecast error by about 30% on average."
+   },
+   {
+    "metrique": "Skill avec texte : pipeline vs LLM qui révise",
+    "valeur": "59,1 contre 62,1",
+    "comparaison": "Opus 5.5 révisant les prévisions",
+    "conditions": "Pipeline environ 12 fois plus rapide, environ 27 $ contre 1 120 $ pour 1 000 prévisions (prix Bedrock)",
+    "citation": "The Chronos-3 pipeline scored 59.1 skill. Opus 5.5 revision scored 62.1, and Opus 5.5 direct forecasting scored 61.7."
+   }
+  ],
+  "limites": [
+   "Tous les scores sont auto-déclarés ; TimesFM 2.5 et TiRex n'ont pas de scores comparables, donc aucune comparaison directe avec eux (la source le note).",
+   "Le texte exige un LLM externe (Claude sur Bedrock, identifiants AWS) : dépendance cloud US, problématique pour données sensibles. Le fine-tuning n'est pas encore disponible.",
+   "fev-text est conçu par Amazon et les études de cas sont sélectionnées ; pas de test sur données financières ni face à XGBoost. Le texte reste moins précis qu'un LLM qui révise."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "56,9",
+    "libelle": "Score de skill probabiliste de Chronos-3 Large sur GIFT-Eval (plus haut = mieux, vs Seasonal Naive)"
+   },
+   {
+    "valeur": "≈ −30 %",
+    "libelle": "Erreur de prévision avec notes textuelles, moyenne sur fev-text (auto-déclaré)"
+   },
+   {
+    "valeur": "Apache 2.0",
+    "libelle": "Licence des poids, 5 tailles de 25M à 1,5 Md de paramètres"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Chronos-3 est publié sous Apache 2.0 en cinq tailles de 25M à 1,5 Md de paramètres.",
+    "citation": "The weights ship under Apache 2.0 in 5 sizes, from 25M to 1.5B parameters."
+   },
+   {
+    "affirmation": "Chronos-3 Large obtient 56,9 de skill probabiliste sur GIFT-Eval, contre 51,5 pour Chronos-2 (auto-déclaré).",
+    "citation": "All figures are self-reported."
+   },
+   {
+    "affirmation": "Les notes textuelles réduisent l'erreur d'environ 30 % sur fev-text, benchmark créé par Amazon.",
+    "citation": "On fev-text, Amazon's new benchmark, text context cut forecast error by about 30% on average."
+   },
+   {
+    "affirmation": "Le pilotage par texte nécessite un LLM Claude sur Amazon Bedrock et des identifiants AWS.",
+    "citation": "That path calls Claude on Amazon Bedrock and requires AWS credentials."
+   },
+   {
+    "affirmation": "Le pipeline texte est un peu moins précis qu'un LLM qui révise les prévisions, mais beaucoup moins cher et plus rapide.",
+    "citation": "The trade-off is a small accuracy gap. The Chronos-3 pipeline scored 59.1 skill. Opus 5.5 revision scored 62.1, and Opus 5.5 direct forecasting scored 61.7."
+   },
+   {
+    "affirmation": "Le fine-tuning n'est pas encore disponible.",
+    "citation": "Context jumps to 32,768 steps; fine-tuning is not out yet."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Modèle de fondation temporel",
+    "definition": "Modèle préentraîné sur de nombreuses séries temporelles, capable de prévoir de nouvelles séries sans réentraînement (zéro-shot)."
+   },
+   {
+    "terme": "Zéro-shot",
+    "definition": "Utilisation directe du modèle sur de nouvelles données, sans entraînement ni ajustement spécifique."
+   },
+   {
+    "terme": "Covariable",
+    "definition": "Variable externe (jour férié, promotion) fournie au modèle pour améliorer la prévision de la série."
+   },
+   {
+    "terme": "Quantile",
+    "definition": "Valeur sous laquelle tombe une proportion donnée des issues possibles ; plusieurs quantiles décrivent l'incertitude de la prévision."
+   },
+   {
+    "terme": "WQL",
+    "definition": "Erreur de quantile pondérée : mesure la qualité d'une prévision probabiliste ; plus bas = mieux. Ici converti en skill, plus haut = mieux."
+   },
+   {
+    "terme": "Seasonal Naive",
+    "definition": "Baseline simple : prédire la valeur observée à la même période précédente (ex. même jour la semaine passée)."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Amazon Releases Chronos-3, a 1.5B Time Series Model Steered by Text",
+    "url": "https://www.marktechpost.com/2026/12/05/amazon-chronos-3-time-series-foundation-model/",
+    "type": "secondaire",
+    "date": "2026-12-06"
+   },
+   {
+    "titre": "Introducing Chronos-3: Steering forecasts with natural language (Amazon Science)",
+    "url": "https://amazon.science/blog/introducing-chronos-3-steering-forecasts-with-natural-language",
+    "type": "primaire",
+    "date": ""
+   },
+   {
+    "titre": "Fiche modèle Chronos-3 (Hugging Face)",
+    "url": "https://huggingface.co/amazon/chronos-3",
+    "type": "primaire",
+    "date": ""
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-06",
+   "source": "marktechpost.com"
+  }
+ },
+ "plan": {
+  "titre": "Prévision de séries temporelles : un modèle de fondation piloté par notes textuelles bat-il Chronos-2 et un gradient boosting avec covariables ?",
+  "hypothese": "Sur des tâches de prévision avec événements décrits en texte, Chronos-3 (base) avec notes réduit le MASE d'au moins 15 % par rapport à Chronos-3 sans texte, et reste au moins aussi bon que LightGBM/XGBoost avec covariables de calendrier sur les tâches à covariables ; le texte n'augmente pas l'erreur de plus de 3 % sur les tâches à distracteurs (S7).",
+  "reference": {
+   "nom": "LightGBM et XGBoost avec covariables de calendrier",
+   "description": "Modèle de gradient boosting global par tâche, utilisant retards de la cible, variables calendaires et covariables connues dans le futur, avec prévision directe de l'horizon ; quantiles par régression quantile. Complété par Chronos-2 sans texte et Seasonal Naive.",
+   "implementation": "LightGBM (objectif quantile 0,1/0,5/0,9) et XGBoost (reg:quantileerror) via scikit-learn API ; features : lags 1..14 et 7·k, moyennes glissantes, jour de semaine, mois, covariables connues (Open, Promo, SchoolHoliday). Chronos-2 via chronos-forecasting (amazon/chronos-2) en zéro-shot sans texte ; Seasonal Naive en numpy.",
+   "modeles_hf": [
+    "amazon/chronos-2"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Chronos-3 piloté par notes textuelles",
+   "description": "Transformeur encoder-only de prévision quantile par patchs, lisant en plus des notes textuelles traduites par un LLM en énoncés à vocabulaire restreint puis encodées par Qwen3-Embedding-0.6B. Test avec et sans texte, avec textes contrefactuels et distracteurs.",
+   "implementation": "pip chronos-forecasting[text]>=3.0 (extra text), ChronosPipeline/predict_df avec paramètre text ; le traducteur Bedrock étant impossible hors AWS, remplacement par un traducteur local (LLM instruct Hugging Face générant les énoncés selon le vocabulaire de la fiche) branché sur l'interface de traducteur du paquet, à vérifier à l'usage ; si l'interface est inadaptée, repli documenté sur des énoncés générés par gabarits à partir de text_context. Bras : sans texte, avec texte, avec texte contrefactuel/mélangé. Quantiles 0,1…0,9.",
+   "modeles_hf": [
+    "amazon/chronos-3-base",
+    "amazon/chronos-3-small",
+    "amazon/chronos-3-tiny",
+    "Qwen/Qwen3-Embedding-0.6B",
+    "Qwen/Qwen2.5-1.5B-Instruct"
+   ],
+   "modeles_hf_sandbox": [
+    "amazon/chronos-3-tiny",
+    "Qwen/Qwen3-Embedding-0.6B",
+    "Qwen/Qwen2.5-0.5B-Instruct"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "llmaas"
+  },
+  "jeu_public": {
+   "hub_id": "autogluon/fev_text_datasets",
+   "config": "S2_event_rossmann",
+   "split_evaluation": "train",
+   "split_entrainement": "",
+   "colonnes_utiles": "id, timestamp, target, Open, Promo, SchoolHoliday, text_background, text_context, _meta",
+   "representativite": "Seul jeu public combinant série, contexte textuel et variantes contrefactuelles ; Rossmann (ventes de magasins) fournit des covariables pour la référence gradient boosting, proche de volumes de flux ou de charge ; plusieurs configurations S2 à S7 (événements, capacité, distracteurs) complètent.",
+   "ecarts_donnees_reelles": "Texte en anglais généré/sélectionné par les auteurs du modèle (circularité), domaines commerce/énergie sans données de services financiers, effectifs par tâche petits, licence « other » à valider, fuite possible avec les corpus d'entraînement, traduction LLM remplacée par un modèle local plus petit.",
+   "jeux_explores": [
+    {
+     "nom": "autogluon/fev_text_datasets",
+     "url": "https://huggingface.co/datasets/autogluon/fev_text_datasets",
+     "acces": "hub_libre",
+     "adequation": "Séries + contexte texte + variantes contrefactuelles et distracteurs, 150 configurations.",
+     "decision": "retenu",
+     "raison": "Pose directement la question du gain apporté par le texte et fournit des covariables sur Rossmann."
+    },
+    {
+     "nom": "Salesforce/GiftEvalCTX",
+     "url": "https://huggingface.co/datasets/Salesforce/GiftEvalCTX",
+     "acces": "hub_libre",
+     "adequation": "10 000 instances avec contexte JSON structuré et prévisions de référence publiées.",
+     "decision": "ecarte",
+     "raison": "Contexte structuré à verbaliser, sans covariables pour le boosting, risque de fuite ; piste de réplication ultérieure."
+    },
+    {
+     "nom": "autogluon/fev_datasets",
+     "url": "https://huggingface.co/datasets/autogluon/fev_datasets",
+     "acces": "hub_libre",
+     "adequation": "fev-bench sans texte, tâches à covariables et séries économiques (fred_md_2025).",
+     "decision": "ecarte",
+     "raison": "Utile en contrôle sans texte, mais ne mesure pas l'effet du texte."
+    },
+    {
+     "nom": "autogluon/chronos_datasets",
+     "url": "https://huggingface.co/datasets/autogluon/chronos_datasets",
+     "acces": "hub_libre",
+     "adequation": "Retraits de distributeurs (nn5), proxy le plus proche des flux.",
+     "decision": "ecarte",
+     "raison": "Appartient au corpus d'entraînement de Chronos, évaluation zéro-shot invalide, pas de texte."
+    },
+    {
+     "nom": "Salesforce/GiftEval",
+     "url": "https://huggingface.co/datasets/Salesforce/GiftEval",
+     "acces": "hub_libre",
+     "adequation": "Benchmark général univarié.",
+     "decision": "ecarte",
+     "raison": "Pas de texte ni covariables ; découpage officiel via un paquet non vérifié."
+    },
+    {
+     "nom": "Context is Key (CiK)",
+     "url": "https://arxiv.org/html/2410.18959",
+     "acces": "telechargement_libre",
+     "adequation": "71 tâches avec contexte rédigé, conçu par un autre groupe.",
+     "decision": "ecarte",
+     "raison": "Aucun identifiant Hub vérifié, donc non chargeable par l'expérience."
+    },
+    {
+     "nom": "Séries internes de flux avec notes en français",
+     "url": "",
+     "acces": "restreint",
+     "adequation": "Cas réel : volumes, campagnes, incidents, notes en français.",
+     "decision": "ecarte",
+     "raison": "Non public ; objet de la phase privée."
+    }
+   ]
+  },
+  "metriques": [
+   "mase",
+   "weighted_quantile_loss",
+   "skill_score_vs_seasonal_naive",
+   "text_effect_relative_mase",
+   "distractor_degradation_pct",
+   "inference_seconds_per_series"
+  ],
+  "metrique_principale": "mase",
+  "sens": "min",
+  "protocole": "Le jeu n'expose que le split train : chaque ligne est une série complète, et la fenêtre de test est découpée dans le code (derniers pas, horizon donné par _meta, sinon 14 derniers pas) ; l'historique antérieur sert de contexte et d'entraînement aux boostings. Configurations S2 à S7 chargées une à une (au moins 20 séries au total à l'échelle réduite). Bras : Seasonal Naive, LightGBM, XGBoost, Chronos-2, Chronos-3 sans texte, avec texte, avec texte contrefactuel/permuté. MASE et WQL moyennés par tâche puis moyenne géométrique ; intervalles par bootstrap sur les séries ; test de Wilcoxon apparié texte vs sans texte. Réduit : tiny, un sous-ensemble de configurations ; complet : toutes les configurations chargeables, base/small/tiny.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Chronos-3 tiny (25M) et traducteur Qwen2.5-0.5B-Instruct à la place de base et Qwen2.5-1.5B-Instruct ; 2 à 4 configurations, séries tronquées. À l'échelle complète, le traducteur 1,5B dépasse 1 Md de paramètres, donc GPU décidé par le moteur : environ 1 000 textes à traduire × ~300 tokens ÷ 700 tokens/s ≈ 7 min, plus les modèles Chronos.",
+  "dependances": [
+   "chronos-forecasting[text]>=3.0"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "series_id",
+     "type": "string",
+     "description": "Identifiant pseudonymisé de la série (agence, produit, file)"
+    },
+    {
+     "colonne": "timestamp",
+     "type": "datetime",
+     "description": "Horodatage régulier (jour ou semaine)"
+    },
+    {
+     "colonne": "target",
+     "type": "float",
+     "description": "Valeur à prévoir (volume d'appels, retraits, mails, flux)"
+    },
+    {
+     "colonne": "calendar_covariates",
+     "type": "float",
+     "description": "Covariables connues dans le futur (jour férié, campagne, ouverture)"
+    },
+    {
+     "colonne": "note_text",
+     "type": "string",
+     "description": "Note en français sur un événement futur (campagne, incident, fermeture), vide si aucune"
+    },
+    {
+     "colonne": "note_start",
+     "type": "datetime",
+     "description": "Début de l'effet de la note"
+    },
+    {
+     "colonne": "note_end",
+     "type": "datetime",
+     "description": "Fin de l'effet de la note"
+    }
+   ],
+   "volume_conseille": "100 à 500 séries, au moins 2 ans d'historique quotidien, au moins 100 événements annotés en texte.",
+   "metriques_metier": "MASE et WQL par famille de séries, écart de capacité de prévision sur jours à événement, coût d'inférence par prévision.",
+   "garde_fous": "Aucune donnée client individuelle : séries agrégées avec seuil minimal ; traducteur LLM exclusivement via le service interne ; vérifier que les notes ne contiennent pas d'information postérieure à la date de prévision.",
+   "prescriptions": [
+    "Notes rédigées avant la période prévue, horodatées, pour éviter toute fuite d'information du futur",
+    "Au moins 30 événements par type pour juger l'effet du texte, et un groupe de séries sans événement pour mesurer la dégradation",
+    "Découpage temporel : test sur les derniers mois, jamais de mélange passé/futur",
+    "Mêmes covariables fournies au gradient boosting et décrites dans les notes, pour une comparaison équitable",
+    "Séries agrégées (au moins 50 unités par point), sans identifiant client ni donnée personnelle",
+    "Fréquence régulière et valeurs manquantes documentées",
+    "Rédiger aussi des notes contrefactuelles ou hors sujet pour vérifier que le modèle les ignore"
+   ],
+   "preparation": "Extraire des tables agrégées de volumes par jour et par entité, joindre le calendrier des jours fériés et campagnes, puis rapprocher les journaux d'incidents et de campagnes sous forme de notes courtes en français datées. Filtrer les séries trop courtes ou trop creuses et échantillonner par famille."
+  },
+  "duree_estimee_minutes": 35,
+  "analyse_materiel": "Chronos-3 base (473M) tourne sur CPU, mais la traduction du texte par un LLM de 1,5 Md de paramètres et la multiplication des bras sur 100+ tâches dépassent 20 minutes sur 2 cœurs ; le GPU est donc justifié.",
+  "type_exemples": "enregistrements_longs"
+ },
+ "faits": {
+  "modeles": {
+   "amazon/chronos-2": {
+    "id": "amazon/chronos-2",
+    "sha": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+    "tache": "time-series-forecasting",
+    "bibliotheque": "chronos-forecasting",
+    "parametres": 119477664,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "amazon/chronos-3-base": {
+    "id": "amazon/chronos-3-base",
+    "sha": "82143e8cca0640097599f53020829e66423e1f20",
+    "tache": "time-series-forecasting",
+    "bibliotheque": "chronos-forecasting",
+    "parametres": 473358766,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "amazon/chronos-3-small": {
+    "id": "amazon/chronos-3-small",
+    "sha": "807c03969daac1d7048aa2af2b7dadcee11d4747",
+    "tache": "time-series-forecasting",
+    "bibliotheque": "chronos-forecasting",
+    "parametres": 155645134,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "amazon/chronos-3-tiny": {
+    "id": "amazon/chronos-3-tiny",
+    "sha": "2e83f1493447bff4ff28c9e810298afca3d52273",
+    "tache": "time-series-forecasting",
+    "bibliotheque": "chronos-forecasting",
+    "parametres": 24742254,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen3-Embedding-0.6B": {
+    "id": "Qwen/Qwen3-Embedding-0.6B",
+    "sha": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "tache": "feature-extraction",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 595776512,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen2.5-1.5B-Instruct": {
+    "id": "Qwen/Qwen2.5-1.5B-Instruct",
+    "sha": "989aa7980e4cf806f80c7fef2b1adb7bc71aa306",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 1543714304,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   },
+   "Qwen/Qwen2.5-0.5B-Instruct": {
+    "id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "sha": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 494032768,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "autogluon/fev_text_datasets",
+   "config": "S2_event_rossmann",
+   "splits": [
+    "train"
+   ],
+   "licence": "other",
+   "colonnes": {
+    "id": "Value",
+    "timestamp": "List",
+    "target": "List",
+    "Open": "List",
+    "Promo": "List",
+    "SchoolHoliday": "List",
+    "text_background": "Value",
+    "text_context": "Value",
+    "_meta": null
+   },
+   "exemple": {
+    "id": "S2_event_rossmann-001",
+    "text_background": "Daily sales (EUR) of a Rossmann drugstore in Germany, driven by weekday patterns, opening days, promotions and the Christmas shopping season.",
+    "text_context": "Store operations notice: the store will close temporarily for a full refit starting Friday 2014-12-19 and reopen after Tuesday 2014-12-23. Daily sales (`target`"
+   },
+   "lignes": {
+    "train": 10
+   }
+  },
+  "paquets": {
+   "chronos-forecasting[text]>=3.0": {
+    "paquet": "chronos-forecasting",
+    "derniere_version": "3.0.0",
+    "licence": "Apache License\n                                   Version 2.",
+    "auteur": "Abdul Fatir Ansari <ansarnd@amazon.com>, Lorenzo Stella <ste",
+    "source": "https://github.com/amazon-science/chronos-forecasting"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
