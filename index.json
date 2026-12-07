@@ -2,6 +2,34 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-07",
+   "sujet_id": "amazon-chronos-3-series-temporelles",
+   "depot": "20261207_chronos3_text_forecasting_gbdt_benchmark",
+   "titre": "Prévision de séries temporelles : un modèle de fondation piloté par notes textuelles bat-il Chronos-2 et un gradient boosting avec covariables ?",
+   "statut": "echec",
+   "iterations": 3,
+   "raison": "la phase publique a échoué",
+   "cause": "methode",
+   "duree_minutes": 68.2,
+   "consommation": {
+    "claude:poc_code:amazon-chronos-3-series-temporelles": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 959.0,
+     "cout_equivalent_usd": 2.4968,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:amazon-chronos-3-series-temporelles": {
+     "appels": 5,
+     "echecs": 0,
+     "secondes": 2374.8,
+     "cout_equivalent_usd": 9.9563,
+     "recherches_web": 0
+    }
+   },
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-05",
    "sujet_id": "finetuning-vs-prompting-slm-cout",
    "depot": "20261205_lora_slm_vs_icl_camembert",
