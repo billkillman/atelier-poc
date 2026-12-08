@@ -5,10 +5,10 @@
  "depot": "20261208_cohere_transcribe_french_telephony_wer",
  "titre": "Cohere Transcribe 2 (2B et Nano) bat-il Whisper large-v3 en WER sur du français téléphonique 8 kHz ?",
  "debut": "2026-12-08T02:03:13Z",
- "maj": "2026-12-08T03:04:05Z",
- "statut": "en_cours",
+ "maj": "2026-12-08T03:04:12Z",
+ "statut": "valide",
  "etape": "publication",
- "detail": "dépôt public créé seulement si l'expérience est validée",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -51,12 +51,47 @@
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-08T03:04:05Z",
-   "fin": null
+   "fin": "2026-12-08T03:04:12Z"
   }
  ],
- "progression": 0.99,
- "estimation_fin": "2026-12-08T03:06:05Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261208_cohere_transcribe_french_telephony_wer",
+  "depot": "20261208_cohere_transcribe_french_telephony_wer",
+  "en_bref": "Le protocole est sain et l'écart observé favorise le Nano, mais il oppose des substituts de tailles différentes. Il ne dit donc rien du 2B contre large-v3. Le test de silence est trop faible pour conclure.",
+  "synthese": "wer : cohere-transcribe-2.0-nano (substitut de cohere-transcribe-2.0) 5,1 contre 16 pour faster-whisper-small (substitut de faster-whisper-large-v3) (120 exemples, échelle réduite, CPU du sandbox).",
+  "metrique_principale": "wer",
+  "libelle_metrique": "WER (%)",
+  "sens": "min",
+  "approches": [
+   {
+    "nom": "faster-whisper-small (substitut de faster-whisper-large-v3)",
+    "role": "reference",
+    "valeur": 16.046803175929796,
+    "ic95": [
+     12.593173793644565,
+     19.682539682539684
+    ]
+   },
+   {
+    "nom": "cohere-transcribe-2.0-nano (substitut de cohere-transcribe-2.0)",
+    "role": "nouvelle",
+    "valeur": 5.098203092352695,
+    "ic95": [
+     3.585835948005379,
+     6.746031746031746
+    ]
+   }
+  ],
+  "n_exemples": 120,
+  "jeu": "BrunoHays/minds14-telephony-fr",
+  "materiel": "CPU du sandbox",
+  "echelle": "reduite",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
