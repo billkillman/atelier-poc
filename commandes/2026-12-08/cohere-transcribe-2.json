@@ -1,0 +1,513 @@
+{
+ "version": 1,
+ "jour": "2026-12-08",
+ "sujet_id": "cohere-transcribe-2",
+ "depot": "20261208_cohere_transcribe_french_telephony_wer",
+ "fiche": {
+  "sujet_id": "cohere-transcribe-2",
+  "titre": "Cohere Transcribe 2 : un STT ouvert Apache 2.0 qui bat Whisper en français propre, téléphonie non testée",
+  "en_une_phrase": "Cohere publie Transcribe 2, transcription ouverte (Apache 2.0, 2 Md de paramètres, variante Nano de 450 M) avec horodatage des mots : −45 % d'erreurs contre Whisper large-v3 en français propre, rien en téléphonique 8 kHz.",
+  "probleme": "Transcrire des appels clients demande un modèle juste en français et robuste au bruit. Il doit aussi horodater chaque mot pour localiser les mentions réglementaires, sans inventer de texte pendant les silences. Les modèles ouverts du marché font chacun un compromis entre précision, vitesse et fonctions. Pour horodater, il faut souvent ajouter un second modèle d'alignement, qui recale le texte sur l'audio après coup. Les meilleurs scores sont souvent ceux d'API commerciales, difficiles à utiliser avec des conversations internes. Le modèle précédent de Cohere (03-2026) n'offrait ni horodatage ni détection de langue.",
+  "comment_ca_marche": "Transcribe 2 est un modèle spécialisé de transcription (ASR, reconnaissance automatique de la parole), pas un LLM audio. Il est entraîné de zéro sur 14 langues, dont le français. Le chemin d'un enregistrement :\n\n1. **Préparation.** L'audio est converti en mono et rééchantillonné à 16 kHz. Il devient ensuite un *spectrogramme log-Mel*, une image de l'énergie sonore par bande de fréquence au fil du temps. Un appel téléphonique en 8 kHz serait donc suréchantillonné : la moitié haute du spectre reste vide.\n2. **Découpage.** Au-delà de 35 s, l'audio est coupé aux moments de silence, puis les morceaux sont recollés à la fin.\n3. **Encodeur.** Un *FastConformer* analyse le son et en extrait une représentation acoustique. C'est une variante rapide du Conformer, un réseau qui combine convolutions (motifs sonores locaux) et attention (contexte long).\n4. **Décodeur.** Un petit Transformer génère le texte, mot à mot. Deux réglages le pilotent : la langue (imposée ou détectée) et le mode, *verbatim* (garde les « euh » et les répétitions) ou *clean* (les retire).\n5. **Horodatage.** Deux petites têtes branchées sur l'encodeur datent les mots. L'une travaille au pas de 80 ms et s'appuie sur une variante du *CTC*, une méthode qui apprend à faire correspondre son et texte sans positions annotées. L'autre détecte les frontières de mots au pas de 10 ms.\n\n**Ce qui change :** le texte et l'horodatage sortent du **même passage de l'encodeur**, sans second modèle d'alignement. L'encodeur seul sert aussi d'*aligneur forcé* : il date un texte déjà écrit, par exemple une transcription corrigée par un humain. La variante Nano garde les mêmes fonctions avec environ quatre fois moins de paramètres.",
+  "demarche_experimentale": "Cohere compare ses deux modèles à des modèles ouverts (Whisper large-v3, Voxtral Small 24B, Parakeet, Qwen3-ASR, Nemotron) et à des API commerciales. La métrique principale est le **WER**, la part de mots mal transcrits (plus bas = mieux). Les jeux d'évaluation : le classement public Open ASR (anglais, 9 jeux dont 2 cachés, plus un volet de six langues européennes), FLEURS en 14 langues, des jeux d'audio bruité ou lointain (CHiME-6, URGENT 2024), six jeux d'audio long, dont des appels de service client en anglais, et des jeux de code-switching. Sont aussi mesurés le texte inventé sur de l'audio sans parole (HushBench), la précision de l'horodatage (FA-Bench, Nyra) et le débit. Hors lignes reprises des classements, toutes les mesures sont faites par Cohere, avec sa propre normalisation du texte, en détection de langue automatique et en mode verbatim. Une évaluation humaine à l'aveugle porte sur l'anglais et l'arabe.",
+  "resultats": [
+   {
+    "metrique": "WER français, FLEURS (plus bas = mieux)",
+    "valeur": "2,73 % (2B) ; 4,31 % (Nano)",
+    "comparaison": "Whisper large-v3 5,01 % ; Voxtral-Small-24B 2,96 % ; Parakeet TDT 0.6B v3 4,81 % ; API Voxtral Small Transcribe 3 2,27 %",
+    "conditions": "Mesures de Cohere, détection de langue automatique, audio non téléphonique",
+    "citation": "| cohere-transcribe-2.0 | 2.99 | 2.98 | 2.06 | 2.73 | ... | whisper-large-v3 | 5.31 | 3.95 | 2.53 | 5.01 | (Per-language error rate on FLEURS (WER %...) across all 14 supported languages, from our own runs.)"
+   },
+   {
+    "metrique": "WER français, classement Open ASR multilingue",
+    "valeur": "3,28 % (2B) ; 4,92 % (Nano)",
+    "comparaison": "Voxtral Mini Transcribe 3 3,10 % ; ElevenLabs Scribe v3 3,00 % ; Whisper large-v3 6,15 % ; Cohere 03-2026 4,18 %",
+    "conditions": "Classement Hugging Face, volet six langues européennes",
+    "citation": "| Cohere Transcribe 2 | 2.55 | 2.57 | 2.56 | 2.97 | 1.86 | 2.07 | 3.28 | ... | OpenAI Whisper large-v3 | 4.50 | 4.21 | 4.68 | 5.03 | 2.92 | 4.02 | 6.15 |"
+   },
+   {
+    "metrique": "WER anglais, Open ASR, 7 jeux publics",
+    "valeur": "4,39 % (2B) ; 5,22 % (Nano)",
+    "comparaison": "Whisper large-v3 7,84 % (−3,45 points) ; Cohere 03-2026 6,26 %",
+    "conditions": "Classement public Hugging Face v1.18.0, 4 décembre 2026",
+    "citation": "On the seven public English datasets, Transcribe 2 achieves a WER of 4.39% — a 1.87 percentage point reduction from the original Cohere Transcribe (03-2026) and 3.45 percentage points from open-source heavyweights like OpenAI Whisper large-v3."
+   },
+   {
+    "metrique": "Texte inventé sur audio sans parole, HushBench (plus bas = mieux)",
+    "valeur": "0,00 % (2B) ; 0,61 % (Nano)",
+    "comparaison": "48,71 % pour Cohere 03-2026",
+    "conditions": "Part des extraits sans parole produisant une sortie ; mesure Cohere",
+    "citation": "It also rarely hallucinates on non-speech audio (0.00% on HushBench, down from 48.71% in 03-2026)."
+   },
+   {
+    "metrique": "Débit RTFx, secondes d'audio traitées par seconde de calcul (plus haut = mieux)",
+    "valeur": "4 310 (2B) ; 8 120 (Nano) ; 3 969 avec horodatage",
+    "comparaison": "2 735 pour Cohere 03-2026 ; sur le classement (H200) : 8 718 contre 471 pour Whisper large-v3",
+    "conditions": "vLLM sur un H100, 128 enregistrements longs en parallèle",
+    "citation": "On one H100, vLLM reaches 4,310 RTFx on long audio, or 3,969 RTFx with 80 ms word timestamps."
+   },
+   {
+    "metrique": "WER anglais, audio long (6 jeux dont appels de service client)",
+    "valeur": "7,77 % (2B) ; 8,20 % (Nano)",
+    "comparaison": "14,07 % pour Cohere 03-2026 ; 9 % d'erreurs de moins que Nemotron 3.5 Transcribe",
+    "conditions": "Earnings-21/22, CORAAL, AppTek Call-Center, Rev16, TED-LIUM 3 ; anglais uniquement",
+    "citation": "Transcribe 2 and Transcribe 2 Nano lead the open-weight models we evaluated across six long-form English datasets, at 7.77% and 8.20% WER respectively."
+   }
+  ],
+  "limites": [
+   "Aucune mesure sur des appels téléphoniques en français ni en 8 kHz.",
+   "Selon Cohere lui-même : pas de diarisation, pas de streaming natif (seulement des segments découpés aux silences via vLLM), ni consigne libre ni vocabulaire personnalisé.",
+   "La plupart des benchmarks sont choisis et exécutés par l'éditeur, avec sa propre normalisation. En français, deux API (Voxtral Mini Transcribe 3, ElevenLabs) font mieux, et le Nano fait moins bien que l'ancien modèle Cohere (4,92 % contre 4,18 %).",
+   "Données d'entraînement non précisées par la source. La détection automatique de langue se dégrade sous 4 s (+0,90 point pour le 2B, +2,29 pour le Nano) : imposer le français sur les tours courts."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "2,73 %",
+    "libelle": "WER français sur FLEURS (plus bas = mieux), contre 5,01 % pour Whisper large-v3"
+   },
+   {
+    "valeur": "4 310×",
+    "libelle": "Vitesse de transcription par rapport au temps réel, vLLM sur un H100, audio long"
+   },
+   {
+    "valeur": "0,00 %",
+    "libelle": "Extraits sans parole sur lesquels le modèle invente du texte (48,71 % auparavant)"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Transcribe 2 est un modèle de transcription à poids ouverts de 2 Md de paramètres, couvrant 14 langues, sous licence Apache 2.0 ; la variante Nano compte 450 M paramètres.",
+    "citation": "Cohere Transcribe 2 is an open-weight 2B-parameter speech recognition (ASR) model for 14 languages, and the successor to cohere-transcribe-03-2026. ... Its smaller sibling, Cohere Transcribe 2 Nano, has 450M parameters and the same features."
+   },
+   {
+    "affirmation": "L'audio est rééchantillonné en 16 kHz et converti en mono avant traitement.",
+    "citation": "Files and URLs are resampled to 16 kHz when loaded, and multi-channel audio is averaged to mono."
+   },
+   {
+    "affirmation": "Le modèle n'a ni diarisation ni streaming natif.",
+    "citation": "No native streaming. The model transcribes offline audio rather than streaming token by token. ... No speaker diarization. The model does not attribute words to speakers; pair it with an external diarization model for multi-speaker audio."
+   },
+   {
+    "affirmation": "Aucune consigne libre ni liste de vocabulaire personnalisée n'est acceptée.",
+    "citation": "Conditioning is limited to the built-in language and transcript-mode (verbatim / clean) controls; free-form text prompts and custom vocabulary lists are not supported."
+   },
+   {
+    "affirmation": "L'horodatage des mots n'a été évalué qu'en anglais, français et néerlandais, et vLLM ne sert que la résolution de 80 ms.",
+    "citation": "Word timing has been evaluated on English, French, and Dutch only. In vLLM, timestamps come from the 80 ms CTC head rather than the 10 ms boundary head"
+   },
+   {
+    "affirmation": "Le texte, l'horodatage et l'alignement forcé sortent d'un seul passage de l'encodeur.",
+    "citation": "A single encoder pass produces the transcript, word-level timestamps, and standalone forced alignment, avoiding a separate alignment model while staying accurate under noise and reverberation."
+   },
+   {
+    "affirmation": "Le modèle ne génère quasiment pas de texte sur de l'audio sans parole, contrairement à la version précédente.",
+    "citation": "It also rarely hallucinates on non-speech audio (0.00% on HushBench, down from 48.71% in 03-2026)."
+   },
+   {
+    "affirmation": "Le modèle complet pèse 4,32 Go et le Nano 933 Mo.",
+    "citation": "The full model is 4.32GB while the Nano model is just 933MB."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "WER",
+    "definition": "Word Error Rate : part des mots mal transcrits, oubliés ou ajoutés par rapport à une transcription de référence. Plus bas = mieux."
+   },
+   {
+    "terme": "RTFx",
+    "definition": "Vitesse par rapport au temps réel : 4 310 signifie 4 310 secondes d'audio transcrites par seconde de calcul. Plus haut = mieux."
+   },
+   {
+    "terme": "Spectrogramme log-Mel",
+    "definition": "Image de l'énergie sonore par bande de fréquence au fil du temps, avec des bandes calquées sur l'oreille humaine. C'est l'entrée habituelle des modèles de parole."
+   },
+   {
+    "terme": "FastConformer",
+    "definition": "Variante accélérée du Conformer, un encodeur audio qui combine convolutions (motifs sonores locaux) et attention (contexte long)."
+   },
+   {
+    "terme": "CTC",
+    "definition": "Connectionist Temporal Classification : méthode d'entraînement qui fait correspondre des tranches de son à du texte sans positions annotées. Elle sert ici à dater les mots."
+   },
+   {
+    "terme": "Alignement forcé",
+    "definition": "Datation de chaque mot d'une transcription déjà connue sur l'audio correspondant, sans retranscrire."
+   },
+   {
+    "terme": "Diarisation",
+    "definition": "Attribution de chaque passage d'un enregistrement à un locuteur (par exemple client ou conseiller)."
+   },
+   {
+    "terme": "Code-switching",
+    "definition": "Alternance de langues au sein d'une même conversation, voire d'une même phrase."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "CohereLabs/cohere-transcribe-2.0 — fiche du modèle (Hugging Face)",
+    "url": "https://huggingface.co/CohereLabs/cohere-transcribe-2.0",
+    "type": "primaire",
+    "date": "2026-12-04"
+   },
+   {
+    "titre": "Introducing Transcribe 2 — the new frontier for open-weight speech recognition (blog Cohere)",
+    "url": "https://cohere.com/blog/transcribe-2",
+    "type": "primaire",
+    "date": "2026-12"
+   },
+   {
+    "titre": "cohere-transcribe-2.0: robust speech recognition with timestamps (rapport technique, résumé)",
+    "url": "https://cohere.com/research/papers/cohere-transcribe-2-0-robust-speech-recognition-with-timestamps-2026-12-07",
+    "type": "primaire",
+    "date": "2026-12-07"
+   },
+   {
+    "titre": "A web app for running live transcription through Cohere Transcribe 2 (Simon Willison)",
+    "url": "https://simonwillison.net/2026/Dec/7/transcribe-2/",
+    "type": "secondaire",
+    "date": "2026-12-07"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-04",
+   "source": "huggingface.co"
+  }
+ },
+ "plan": {
+  "titre": "Cohere Transcribe 2 (2B et Nano) bat-il Whisper large-v3 en WER sur du français téléphonique 8 kHz ?",
+  "hypothese": "Sur du français téléphonique 8 kHz (requêtes clients et appels d'accueil), Transcribe 2 (2B) obtient un WER normalisé inférieur d'au moins 10 % en relatif à Whisper large-v3 (faster-whisper), et le Nano reste à moins de 1,5 point de WER absolu du 2B ; le texte inventé sur segments sans parole reste inférieur à 1 %.",
+  "reference": {
+   "nom": "faster-whisper large-v3",
+   "description": "Whisper large-v3 exécuté via CTranslate2, langue imposée au français, décodage glouton, sans consigne.",
+   "implementation": "Bibliothèque faster-whisper, WhisperModel('large-v3') (poids Systran/faster-whisper-large-v3), float16 sur GPU, beam_size=1, language='fr', vad_filter désactivé, condition_on_previous_text=False. Audio 8 kHz suréchantillonné à 16 kHz, même normalisation que pour le modèle comparé.",
+   "modeles_hf": [
+    "Systran/faster-whisper-large-v3"
+   ],
+   "modeles_hf_sandbox": [
+    "Systran/faster-whisper-small"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Cohere Transcribe 2 (2B) et Nano",
+   "description": "Modèle ASR spécialisé FastConformer + décodeur Transformer, Apache 2.0, qui produit texte et horodatage de mots en un seul passage de l'encodeur. Évalué ici en français, langue imposée, sur audio téléphonique.",
+   "implementation": "Installer transformers depuis la branche principale (git, sha fixé) avec extras torch et audio, comme indiqué sur la fiche du modèle. AutoProcessor et AutoModelForSpeechSeq2Seq ; processor.apply_transcription_request(audios, language='fr') puis model.generate et processor.decode(..., skip_special_tokens=True, audio_chunk_index=...). Lots d'énoncés, float16 sur T4 (pas de bfloat16 natif). Mode par défaut, sans consigne. Comparaison appariée par énoncé avec intervalle bootstrap sur la différence de WER.",
+   "modeles_hf": [
+    "CohereLabs/cohere-transcribe-2.0",
+    "CohereLabs/cohere-transcribe-2.0-nano"
+   ],
+   "modeles_hf_sandbox": [
+    "CohereLabs/cohere-transcribe-2.0-nano"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "BrunoHays/minds14-telephony-fr",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "",
+   "colonnes_utiles": "audio, processed_transcription (transcription de référence nettoyée), intent_class",
+   "representativite": "Seul jeu libre de requêtes clients de services financiers en français à 8 kHz natif, 539 énoncés avec transcription humaine : mesure le WER sur le vocabulaire du domaine (montants, produits, numéros) en canal téléphonique. Complété par accueil-ubs-fr (vrais appels spontanés à deux voix, 8 kHz natif, tronqués à 30 s) et par google/fleurs fr_fr passé au canal téléphonique simulé pour mesurer l'écart propre/téléphonique et recouper les chiffres publiés.",
+   "ecarts_donnees_reelles": "Énoncés courts monolocuteur, en partie lus ou joués ; pas de dialogue agent/client, de diarisation ni de repères temporels, donc pas de test des mentions obligatoires. accueil-ubs-fr est universitaire, moins d'une heure ; FLEURS est de la parole lue avec canal simulé (filtrage et rééchantillonnage, sans codec ni bruit de ligne). Le français est imposé : la détection de langue sous 4 s n'est pas évaluée.",
+   "jeux_explores": [
+    {
+     "nom": "BrunoHays/minds14-telephony-fr",
+     "url": "https://huggingface.co/datasets/BrunoHays/minds14-telephony-fr",
+     "acces": "hub_libre",
+     "adequation": "539 requêtes de clients de services financiers, 8 kHz, transcription de référence, CC-BY-4.0.",
+     "decision": "retenu",
+     "raison": "Seul jeu libre au domaine voisin, au canal 8 kHz, avec transcription et volume suffisant pour un WER stable."
+    },
+    {
+     "nom": "BrunoHays/accueil-ubs-fr",
+     "url": "https://huggingface.co/datasets/BrunoHays/accueil-ubs-fr",
+     "acces": "hub_libre",
+     "adequation": "41 vrais appels téléphoniques spontanés à 8 kHz natif, transcription humaine, CC-BY-4.0.",
+     "decision": "retenu",
+     "raison": "Jeu complémentaire (parole spontanée réelle), usage en évaluation secondaire car petit et hors domaine."
+    },
+    {
+     "nom": "google/fleurs",
+     "url": "https://huggingface.co/datasets/google/fleurs",
+     "acces": "hub_libre",
+     "adequation": "Parole lue française large bande, base des chiffres publiés ; canal téléphonique simulable.",
+     "decision": "retenu",
+     "raison": "Sert de contrôle de reproduction et d'écart propre/téléphonique ; canal simulé imparfait."
+    },
+    {
+     "nom": "diarizers-community/simsamu",
+     "url": "https://huggingface.co/datasets/diarizers-community/simsamu",
+     "acces": "hub_libre",
+     "adequation": "61 appels simulés avec tours de parole mais sans transcription.",
+     "decision": "ecarte",
+     "raison": "Pas de texte de référence donc pas de WER ; le modèle n'a pas de diarisation native."
+    },
+    {
+     "nom": "BrunoHays/eslo-telephony-fr",
+     "url": "https://huggingface.co/datasets/BrunoHays/eslo-telephony-fr",
+     "acces": "hub_libre",
+     "adequation": "36 conversations spontanées, audio 16 kHz, transcriptions.",
+     "decision": "ecarte",
+     "raison": "Licence CC BY-NC-SA 4.0 (non commerciale) et canal non natif 8 kHz."
+    },
+    {
+     "nom": "ggfox00000/stt-cefc-fr-test",
+     "url": "https://huggingface.co/datasets/ggfox00000/stt-cefc-fr-test",
+     "acces": "hub_libre",
+     "adequation": "Oral spontané long avec segments et locuteurs, 19,8 Go.",
+     "decision": "ecarte",
+     "raison": "Majoritairement non téléphonique, licence ambiguë et volume trop lourd pour le budget."
+    },
+    {
+     "nom": "RATP-DECODA",
+     "url": "https://gitlab.lis-lab.fr/decoda/decoda-public",
+     "acces": "restreint",
+     "adequation": "74 h d'appels réels de service client avec tours de parole, le plus proche du besoin réel.",
+     "decision": "ecarte",
+     "raison": "Audio à demander sur le SLDR (sldr000847), recherche non commerciale ; non chargeable, à obtenir pour la suite."
+    },
+    {
+     "nom": "MaratDV/french-call-center-speech-fr",
+     "url": "https://huggingface.co/datasets/MaratDV/french-call-center-speech-fr",
+     "acces": "hub_libre",
+     "adequation": "Aperçu de centre d'appels commercial, audio seul.",
+     "decision": "ecarte",
+     "raison": "Pas de transcription donc pas de WER ; licence à lire."
+    }
+   ]
+  },
+  "metriques": [
+   "wer",
+   "cer",
+   "relative_wer_reduction_vs_reference",
+   "empty_output_rate_on_silence",
+   "real_time_factor",
+   "paired_bootstrap_wer_diff_ci"
+  ],
+  "metrique_principale": "wer",
+  "sens": "min",
+  "protocole": "Normalisation commune appliquée à toutes les références et hypothèses (minuscules, suppression de la ponctuation et des balises comme [pi] ou [rire], chiffres conservés tels quels, apostrophes unifiées) ; WER calculé par jiwer au niveau du corpus (somme des erreurs sur somme des mots). Jeux : minds14-telephony-fr test (principal, 8 kHz natif, suréchantillonné à 16 kHz au chargement), accueil-ubs-fr test (appels tronqués aux 30 premières secondes, normalisation des balises), FLEURS fr_fr test en version originale et en canal téléphonique simulé (passe-bande 300–3400 Hz, rééchantillonnage 8 kHz puis retour à 16 kHz). Langue imposée au français pour tous les modèles. Mêmes audios, même normalisation, même décodage glouton. Test de contrôle de silence : segments de bruit et de silence tirés des fins de fichiers et de bruit synthétique, taux de sorties non vides. Mesure du facteur temps réel par modèle. Différence de WER par énoncé avec bootstrap apparié (1000 rééchantillonnages), WER du 2B contre référence en relatif, et critère de réussite : réduction relative d'au moins 10 % avec intervalle excluant zéro. Échelle réduite : 100 énoncés minds14 et 20 appels tronqués ubs, Nano contre faster-whisper small. Échelle complète : 539 énoncés minds14, 41 appels ubs, 300 énoncés FLEURS, 2B, Nano et large-v3.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Le 2B (≈2 Md de paramètres) et large-v3 (≈1,5 Md) dépassent 1 Md : en échelle réduite le Nano (450 M) remplace le 2B et faster-whisper small remplace large-v3, en int8 sur CPU. 100 énoncés minds14 et 20 appels ubs tronqués à 30 s, pas de FLEURS ou un très petit échantillon. À l'échelle complète sur T4 : environ 4 h d'audio au total (539 minds14 + 41 appels + 300 FLEURS) ; large-v3 fp16 à environ 20 fois le temps réel ≈ 12 min, 2B ≈ 8 min, Nano ≈ 4 min, plus chargements et test de silence, soit ≈ 30 min < 45 min.",
+  "dependances": [
+   "faster-whisper",
+   "jiwer",
+   "transformers[torch,audio] @ git+https://github.com/huggingface/transformers@4d3c8dcf9064055d92f5ff36b6b5e25706cb79c0"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "audio_path",
+     "type": "str",
+     "description": "Chemin du fichier audio de l'appel ou du segment, 8 kHz, mono ou un canal par locuteur"
+    },
+    {
+     "colonne": "reference_text",
+     "type": "str",
+     "description": "Transcription humaine de référence, avec la même convention de normalisation que le public"
+    },
+    {
+     "colonne": "speaker_role",
+     "type": "str",
+     "description": "Rôle du locuteur du segment (agent ou client), optionnel"
+    },
+    {
+     "colonne": "start_s",
+     "type": "float",
+     "description": "Début du segment en secondes, optionnel"
+    },
+    {
+     "colonne": "end_s",
+     "type": "float",
+     "description": "Fin du segment en secondes, optionnel"
+    },
+    {
+     "colonne": "mandatory_mention_ids",
+     "type": "list[str]",
+     "description": "Identifiants des mentions obligatoires présentes dans le segment, optionnel"
+    }
+   ],
+   "volume_conseille": "200 appels annotés minimum, soit au moins 10 heures d'audio, dont 20 heures conseillées.",
+   "metriques_metier": "WER global et par rôle de locuteur ; rappel et précision de détection des mentions obligatoires sur les transcriptions ; WER sur montants et numéros ; part de sorties non vides sur les attentes et silences ; coût GPU par heure d'audio.",
+   "garde_fous": "Données hébergées dans l'environnement cible sans sortie réseau ; aucun appel à un service externe pour le modèle comparé ; contrôle de non-régression sur les mentions obligatoires avant toute décision ; résultats sur échantillon interne non généralisés à d'autres canaux ou accents.",
+   "prescriptions": [
+    "Au moins 200 appels annotés et 10 h d'audio, tirés sur plusieurs mois et sur l'ensemble des motifs d'appel.",
+    "Audio conservé en 8 kHz natif, sans conversion préalable avec perte, et canaux agent et client séparés si disponibles.",
+    "Transcription de référence produite par annotateurs humains selon un guide unique, avec double annotation sur au moins 10 % des appels et accord mesuré en WER entre annotateurs.",
+    "Même convention de normalisation (casse, ponctuation, chiffres, hésitations) pour toutes les références et hypothèses.",
+    "Découpage par client et par période : aucun client commun entre l'échantillon d'ajustement éventuel et l'échantillon d'évaluation.",
+    "Anonymisation des noms, numéros de compte et de carte avant extraction, sans altérer l'audio des mentions réglementaires évaluées.",
+    "Inclure des segments d'attente et de silence annotés pour mesurer le texte inventé, ainsi que des appels bruités et accentués."
+   ],
+   "preparation": "Extraire des appels enregistrés depuis les archives de téléphonie, en conservant les canaux séparés. Les filtrer pour exclure les appels trop courts ou illisibles puis échantillonner de façon stratifiée par motif d'appel et par mois. Faire annoter la transcription et les mentions obligatoires selon un guide, anonymiser, puis exporter l'audio et un tableau de références."
+  },
+  "duree_estimee_minutes": 120,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "Systran/faster-whisper-large-v3": {
+    "id": "Systran/faster-whisper-large-v3",
+    "sha": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+    "tache": "automatic-speech-recognition",
+    "bibliotheque": "ctranslate2",
+    "parametres": null,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "en",
+     "zh",
+     "de",
+     "es",
+     "ru",
+     "ko",
+     "fr",
+     "ja"
+    ]
+   },
+   "Systran/faster-whisper-small": {
+    "id": "Systran/faster-whisper-small",
+    "sha": "536b0662742c02347bc0e980a01041f333bce120",
+    "tache": "automatic-speech-recognition",
+    "bibliotheque": "ctranslate2",
+    "parametres": null,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "en",
+     "zh",
+     "de",
+     "es",
+     "ru",
+     "ko",
+     "fr",
+     "ja"
+    ]
+   },
+   "CohereLabs/cohere-transcribe-2.0": {
+    "id": "CohereLabs/cohere-transcribe-2.0",
+    "sha": "48365bd792a8542f8a833ee468c261106a9dc80d",
+    "tache": "automatic-speech-recognition",
+    "bibliotheque": "transformers",
+    "parametres": 2147302279,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "ar",
+     "de",
+     "el",
+     "en",
+     "es",
+     "fr",
+     "it",
+     "ja"
+    ]
+   },
+   "CohereLabs/cohere-transcribe-2.0-nano": {
+    "id": "CohereLabs/cohere-transcribe-2.0-nano",
+    "sha": "5c711e69110b7a9759876fe2e1ad4d831ab7bdc8",
+    "tache": "automatic-speech-recognition",
+    "bibliotheque": "transformers",
+    "parametres": 456018823,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "ar",
+     "de",
+     "el",
+     "en",
+     "es",
+     "fr",
+     "it",
+     "ja"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "BrunoHays/minds14-telephony-fr",
+   "config": "default",
+   "splits": [
+    "test"
+   ],
+   "licence": "cc-by-4.0",
+   "colonnes": {
+    "audio": "Audio",
+    "audio_id": "Value",
+    "license": "Value",
+    "original_transcription": "Value",
+    "processed_transcription": "Value",
+    "transcription": "Value",
+    "split": "Value",
+    "dur": "Value",
+    "sample_rate": "Value",
+    "lang": "Value",
+    "src": "Value",
+    "channels": "Value",
+    "intent_class": "Value",
+    "path": "Value",
+    "rank": "Value",
+    "english_transcription": "Value"
+   },
+   "exemple": {
+    "audio_id": "minds14-telephony-fr_fr-FR_ATM_LIMIT_response_48",
+    "license": "CC-BY-4.0",
+    "original_transcription": "oui bonjour oui bonjour madame j'ai un petit problème avec le guichet automatique 1500 € mais je peux pas il me dit que j'ai une limite mais je vais pas je vais",
+    "processed_transcription": "Oui, bonjour. Oui, bonjour madame. J'ai un petit problème avec le guichet automatique. Je voulais retirer 1500 € mais je peux pas. Il dit que j'ai une limite. M",
+    "transcription": "Oui, bonjour. Oui, bonjour madame. J'ai un petit problème avec le guichet automatique. Je voulais retirer 1500 € mais je peux pas. Il dit que j'ai une limite. M",
+    "split": "test",
+    "dur": 57.12099838256836,
+    "sample_rate": 8000,
+    "lang": "fr",
+    "src": "polyai-minds14",
+    "channels": 1,
+    "intent_class": "3",
+    "path": "fr-FR~ATM_LIMIT/response_48.wav",
+    "rank": 0,
+    "english_transcription": "yes hello yes hello madam I have a little problem with the ATM 1500 € but I can not he tells me that I have a limit but I will not I will have nothing when I fi"
+   },
+   "lignes": {
+    "test": 539
+   }
+  },
+  "paquets": {
+   "faster-whisper": {
+    "paquet": "faster-whisper",
+    "derniere_version": "1.2.1",
+    "licence": "MIT",
+    "auteur": "Guillaume Klein",
+    "source": "https://github.com/SYSTRAN/faster-whisper"
+   },
+   "jiwer": {
+    "paquet": "jiwer",
+    "derniere_version": "4.0.0",
+    "licence": "",
+    "auteur": "Nik Vaessen <nikvaes@gmail.com>",
+    "source": ""
+   },
+   "transformers[torch,audio] @ git+https://github.com/huggingface/transformers@4d3c8dcf9064055d92f5ff36b6b5e25706cb79c0": {
+    "paquet": "transformers",
+    "derniere_version": "5.27.0",
+    "licence": "Apache 2.0 License",
+    "auteur": "The Hugging Face team (past and future) with the help of all",
+    "source": "https://github.com/huggingface/transformers"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
