@@ -5,10 +5,10 @@
  "depot": "20261208_cohere_transcribe_french_telephony_wer",
  "titre": "Cohere Transcribe 2 (2B et Nano) bat-il Whisper large-v3 en WER sur du français téléphonique 8 kHz ?",
  "debut": "2026-12-08T02:03:13Z",
- "maj": "2026-12-08T03:03:11Z",
+ "maj": "2026-12-08T03:04:05Z",
  "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "etape": "publication",
+ "detail": "dépôt public créé seulement si l'expérience est validée",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,19 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-08T03:03:11Z",
-   "fin": null
+   "fin": "2026-12-08T03:04:05Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-08T03:04:05Z",
    "fin": null
   }
  ],
- "progression": 0.985,
- "estimation_fin": "2026-12-08T03:06:11Z",
+ "progression": 0.99,
+ "estimation_fin": "2026-12-08T03:06:05Z",
  "resultat": null
 }
