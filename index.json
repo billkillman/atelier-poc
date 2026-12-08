@@ -2,6 +2,84 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-08",
+   "sujet_id": "cohere-transcribe-2",
+   "depot": "20261208_cohere_transcribe_french_telephony_wer",
+   "titre": "Cohere Transcribe 2 (2B et Nano) bat-il Whisper large-v3 en WER sur du français téléphonique 8 kHz ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "reduite",
+   "materiel": "CPU du sandbox",
+   "echelle_complete": {
+    "statut": "echec",
+    "materiel_requis": "gpu",
+    "raison_materiel": "CohereLabs/cohere-transcribe-2.0 (2.1 Md de paramètres) trop gros pour le CPU du sandbox",
+    "raison": "exception (cellule 45, section reference)"
+   },
+   "iterations": 2,
+   "metrique_principale": "wer",
+   "sens": "min",
+   "approches": [
+    {
+     "nom": "faster-whisper-small (substitut de faster-whisper-large-v3)",
+     "role": "reference",
+     "valeur": 16.046803175929796,
+     "ic95": [
+      12.593173793644565,
+      19.682539682539684
+     ]
+    },
+    {
+     "nom": "cohere-transcribe-2.0-nano (substitut de cohere-transcribe-2.0)",
+     "role": "nouvelle",
+     "valeur": 5.098203092352695,
+     "ic95": [
+      3.585835948005379,
+      6.746031746031746
+     ]
+    }
+   ],
+   "n_exemples": 120,
+   "jeu": "BrunoHays/minds14-telephony-fr",
+   "synthese": "wer : cohere-transcribe-2.0-nano (substitut de cohere-transcribe-2.0) 5,1 contre 16 pour faster-whisper-small (substitut de faster-whisper-large-v3) (120 exemples, échelle réduite, CPU du sandbox).",
+   "conclusion": "À l'échelle réduite (120 énoncés de minds14 en CPU, Nano contre Whisper small), le Nano obtient un WER de 5,1 % contre 16,0 %, soit une réduction relative de 68 %. L'intervalle apparié de l'écart, de −14,2 à −8,1 points, exclut zéro. Ces chiffres comparent des substituts de classes différentes : ils valident le protocole (WER recalculé avec jiwer, bootstrap apparié, mêmes énoncés, même normalisation) mais ne tranchent pas l'hypothèse, qui oppose le 2B à large-v3. Le test de texte inventé (0 sortie non vide sur 20 segments synthétiques faciles) est trop faible pour appuyer le critère de 1 %. Les chiffres ne sont pas comparables à ceux de la source (FLEURS, 2B contre large-v3).",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Le protocole est sain et l'écart observé favorise le Nano, mais il oppose des substituts de tailles différentes. Il ne dit donc rien du 2B contre large-v3. Le test de silence est trop faible pour conclure.",
+   "libelle_metrique": "WER (%)",
+   "reserves": [
+    "L'absence de texte inventé sur ces segments très simples ne dit presque rien de la robustesse sur de vrais silences ou bruits d'appel. Avec 20 segments, un taux réel allant jusqu'à une dizaine de pourcents reste compatible avec zéro observé.",
+    "La réduction du WER mesurée ici compare un petit modèle ouvert à un modèle plus petit et plus faible encore. Elle ne permet pas de dire que le 2B bat large-v3 sur du français téléphonique.",
+    "Les chiffres ne couvrent que des requêtes courtes d'un seul jeu. Ils ne disent rien de la parole spontanée à deux voix ni de la reproduction des résultats publiés sur FLEURS."
+   ],
+   "duree_minutes": 60.9,
+   "consommation": {
+    "claude:poc_code:cohere-transcribe-2": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 687.4,
+     "cout_equivalent_usd": 1.8469,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:cohere-transcribe-2": {
+     "appels": 3,
+     "echecs": 0,
+     "secondes": 972.7,
+     "cout_equivalent_usd": 4.389,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:cohere-transcribe-2": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 94.7,
+     "cout_equivalent_usd": 0.5466,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261208_cohere_transcribe_french_telephony_wer",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-07",
    "sujet_id": "amazon-chronos-3-series-temporelles",
    "depot": "20261207_chronos3_text_forecasting_gbdt_benchmark",
