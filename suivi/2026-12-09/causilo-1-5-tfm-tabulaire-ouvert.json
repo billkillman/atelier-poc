@@ -5,10 +5,10 @@
  "depot": "20261209_tabular_foundation_model_xgboost",
  "titre": "Un modèle de fondation tabulaire pré-entraîné (Causilo 1.5, sans entraînement) rivalise-t-il avec XGBoost et LightGBM réglés sur des tables de crédit et d'appétence, selon le nombre de lignes d'entraînement ?",
  "debut": "2026-12-09T02:10:14Z",
- "maj": "2026-12-09T02:47:17Z",
+ "maj": "2026-12-09T02:49:55Z",
  "statut": "en_cours",
- "etape": "essai",
- "detail": "itération 3 : phase privée sur données factices, contre le faux service",
+ "etape": "revue_prealable",
+ "detail": "relecture de la méthode sur l'échelle réduite",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -23,15 +23,15 @@
   {
    "code": "essai",
    "libelle": "Exécution à échelle réduite",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-09T02:24:05Z",
-   "fin": null
+   "fin": "2026-12-09T02:49:55Z"
   },
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-09T02:49:55Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.289,
- "estimation_fin": "2026-12-09T04:46:05Z",
+ "progression": 0.617,
+ "estimation_fin": "2026-12-09T03:53:55Z",
  "resultat": null
 }
