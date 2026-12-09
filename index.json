@@ -2,6 +2,41 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-09",
+   "sujet_id": "causilo-1-5-tfm-tabulaire-ouvert",
+   "depot": "20261209_tabular_foundation_model_xgboost",
+   "titre": "Un modèle de fondation tabulaire pré-entraîné (Causilo 1.5, sans entraînement) rivalise-t-il avec XGBoost et LightGBM réglés sur des tables de crédit et d'appétence, selon le nombre de lignes d'entraînement ?",
+   "statut": "echec",
+   "iterations": 3,
+   "raison": "Problèmes bloquants relevés par la revue :\n- La référence XGBoost est dégénérée par construction. Sur give_me_some_credit à n=100, son AUC vaut exactement 0,5000, donc le modèle prédit une constante. L'espace de recherche autorise `min_chil",
+   "cause": "methode",
+   "duree_minutes": 40.2,
+   "consommation": {
+    "claude:poc_code:causilo-1-5-tfm-tabulaire-ouvert": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 831.0,
+     "cout_equivalent_usd": 2.2527,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:causilo-1-5-tfm-tabulaire-ouvert": {
+     "appels": 4,
+     "echecs": 0,
+     "secondes": 1199.9,
+     "cout_equivalent_usd": 5.5302,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:causilo-1-5-tfm-tabulaire-ouvert": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 28.0,
+     "cout_equivalent_usd": 0.2574,
+     "recherches_web": 0
+    }
+   },
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-08",
    "sujet_id": "cohere-transcribe-2",
    "depot": "20261208_cohere_transcribe_french_telephony_wer",
