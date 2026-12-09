@@ -5,11 +5,11 @@
  "depot": "20261209_tabular_foundation_model_xgboost",
  "titre": "Un modèle de fondation tabulaire pré-entraîné (Causilo 1.5, sans entraînement) rivalise-t-il avec XGBoost et LightGBM réglés sur des tables de crédit et d'appétence, selon le nombre de lignes d'entraînement ?",
  "debut": "2026-12-09T02:10:14Z",
- "maj": "2026-12-09T02:36:36Z",
+ "maj": "2026-12-09T02:40:36Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 2 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
- "iteration": 2,
+ "detail": "itération 3 sur 3 : correction du notebook faite",
+ "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
  "etapes": [
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.266,
- "estimation_fin": "2026-12-09T04:20:05Z",
+ "progression": 0.249,
+ "estimation_fin": "2026-12-09T04:46:05Z",
  "resultat": null
 }
