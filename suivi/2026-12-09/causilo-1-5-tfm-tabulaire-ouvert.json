@@ -5,10 +5,10 @@
  "depot": "20261209_tabular_foundation_model_xgboost",
  "titre": "Un modèle de fondation tabulaire pré-entraîné (Causilo 1.5, sans entraînement) rivalise-t-il avec XGBoost et LightGBM réglés sur des tables de crédit et d'appétence, selon le nombre de lignes d'entraînement ?",
  "debut": "2026-12-09T02:10:14Z",
- "maj": "2026-12-09T02:49:55Z",
- "statut": "en_cours",
- "etape": "revue_prealable",
- "detail": "relecture de la méthode sur l'échelle réduite",
+ "maj": "2026-12-09T02:50:23Z",
+ "statut": "echec",
+ "etape": "publication",
+ "detail": "",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -30,33 +30,39 @@
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-09T02:49:55Z",
-   "fin": null
+   "fin": "2026-12-09T02:50:23Z"
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "echec",
+   "debut": "2026-12-09T02:50:23Z",
+   "fin": "2026-12-09T02:50:23Z"
   }
  ],
- "progression": 0.617,
- "estimation_fin": "2026-12-09T03:53:55Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "echec",
+  "depot": "20261209_tabular_foundation_model_xgboost",
+  "raison": "Problèmes bloquants relevés par la revue :\n- La référence XGBoost est dégénérée par construction. Sur give_me_some_credit à n=100, son AUC vaut exactement 0,5000, donc le modèle prédit une constante. L'espace de recherche autorise `min_chil",
+  "cause": "methode",
+  "tentatives": 1
+ }
 }
