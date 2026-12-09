@@ -1,0 +1,398 @@
+{
+ "version": 1,
+ "jour": "2026-12-09",
+ "sujet_id": "causilo-1-5-tfm-tabulaire-ouvert",
+ "depot": "20261209_tabular_foundation_model_xgboost",
+ "fiche": {
+  "sujet_id": "causilo-1-5-tfm-tabulaire-ouvert",
+  "titre": "Causilo 1.5 : un modèle tabulaire pré-entraîné en tête des benchmarks publics, mais sous licence non commerciale et jamais comparé à XGBoost",
+  "en_une_phrase": "Causilo 1.5, modèle tabulaire pré-entraîné qui prédit sans ré-entraînement, arrive en tête de dix benchmarks selon son éditeur. Mais le rapport ne le compare pas directement à XGBoost, il n'est que 5e sur les grandes tables, et ses poids sont sous licence non commerciale.",
+  "probleme": "Sur les données tabulaires (scoring, fraude, appétence), les arbres de *gradient boosting* comme XGBoost ou LightGBM dominent depuis dix ans. Ils sont robustes et rapides, mais il faut les entraîner et régler leurs hyperparamètres pour chaque jeu de données. Depuis TabPFN (2023), les **modèles de fondation tabulaires** (TFM) prennent une autre voie : un réseau pré-entraîné une seule fois prédit sur un tableau inconnu sans aucun entraînement. Trois difficultés demeurent : le coût qui grimpe avec le nombre de lignes et de colonnes, des prédictions qui changent selon l'ordre des colonnes, et une performance incertaine sur les grands jeux.",
+  "comment_ca_marche": "1. **Pré-entraînement sur des données fictives.** Un générateur tire un graphe aléatoire de causes et d'effets entre variables cachées : c'est un « modèle causal structurel ». Chaque colonne et la cible sont lues sur un nœud de ce graphe, et on y ajoute des valeurs manquantes. Le classifieur et le régresseur voient chacun environ 82 millions de ces tables. Leur tâche : deviner la cible de lignes « requêtes » à partir de lignes déjà étiquetées, dites « contexte ».\n2. **Usage : aucun entraînement.** On donne au modèle les données d'entraînement (le contexte) et les lignes à prédire, et il répond en une seule passe. C'est l'*apprentissage en contexte* : les poids ne bougent pas.\n3. **Encodage.** Chaque cellule devient un vecteur construit à partir de sa valeur et de son rang dans la colonne. Le modèle ne reçoit aucune indication de la position de la colonne.\n4. **Huit blocs d'allers-retours.** Dans chaque colonne, 256 vecteurs « résumés » lisent les cellules étiquetées, puis toutes les cellules relisent ces résumés. Dans chaque ligne, quatre jetons de synthèse collectent l'information des autres colonnes et la renvoient aux cellules.\n5. **Prédiction.** Au 8e bloc, les quatre jetons forment un vecteur par ligne. Un *Transformer* de 24 couches compare chaque ligne requête aux lignes du contexte. Il produit des probabilités de classe (10 classes natives, davantage via un codage auxiliaire) ou 999 quantiles.\n6. **Ensemble facultatif.** On peut appliquer les mêmes poids à 1 à 8 versions transformées du tableau (normalisations, signes inversés), puis moyenner les résultats.\n\n**Ce qui est nouveau** : les modèles précédents compressaient chaque ligne tôt (famille TabICL) ou gardaient toutes les cellules, ce qui coûte plus cher (TabPFN-2.5). Ici, l'échange colonne/ligne est répété huit fois. Le coût reste proportionnel au nombre de colonnes, et les prédictions ne dépendent pas de leur ordre.",
+  "demarche_experimentale": "Les auteurs évaluent le même classifieur et le même régresseur, sans réglage, sur dix benchmarks publics :\n- **généralistes** : TabArena (51 jeux de données), BeyondArena (142 jeux, dont des découpages par groupes et des découpages temporels, où l'on prédit le futur à partir du passé), TALENT (300 jeux), ScoringBench (98 jeux) ;\n- **multimodaux** : tables avec du texte ou des images, déjà convertis en vecteurs par 21 encodeurs (STRABLE, MulTaBench) ;\n- **scientifiques** : spectres et données biomédicales.\n\nLa métrique principale est l'Elo : un score de classement calculé à partir de duels entre méthodes sur chaque jeu (plus haut = mieux). Les adversaires chiffrés sont d'autres modèles pré-entraînés : Kumo Tabular, LimiX-2, TabPFN-3.5. Les temps sont mesurés sur un GPU NVIDIA RTX PRO 6000. Le rapport donne aussi un test d'invariance à l'ordre des colonnes sur 816 découpages.",
+  "resultats": [
+   {
+    "metrique": "Elo combiné TabArena (plus haut = mieux)",
+    "valeur": "2 037 (Light : 1 977)",
+    "comparaison": "LimiX-2 : 2 002 ; Kumo Tabular : 1 970",
+    "conditions": "51 jeux, 816 découpages, ensemble de 8 estimateurs",
+    "citation": "Causilo 1.5 ranks first on TabArena [2] at 2,037 Elo, 35 points ahead of LimiX-2 [3] and 67 ahead of Kumo Tabular [4]."
+   },
+   {
+    "metrique": "Elo combiné BeyondArena",
+    "valeur": "1 455 ; 5e sur les tables de plus de 100 000 lignes",
+    "comparaison": "Kumo Tabular : 1 421",
+    "conditions": "142 jeux, dont découpages temporels et par groupes",
+    "citation": "On the largest tables, with more than 100,000 training rows, it ranks fifth overall and first among the tabular foundation models on that subset."
+   },
+   {
+    "metrique": "Elo et temps pour 1 000 lignes (apprentissage + prédiction)",
+    "valeur": "1 967 Elo en 0,56 s (1 estimateur)",
+    "comparaison": "Kumo Tabular : 1 962 Elo en 2,63 s",
+    "conditions": "Classement commun TabArena ; RTX PRO 6000, machine hôte différente de l'officielle",
+    "citation": "A single estimator reaches 1,967 Elo in 0.56 seconds per 1,000 rows, already exceeding Kumo Tabular at 1,962 Elo and 2.63 seconds."
+   },
+   {
+    "metrique": "Elo TALENT, global et classification binaire",
+    "valeur": "1 979 global ; 1 906 en binaire",
+    "comparaison": "Kumo Tabular : 1 964 global ; 1 910 en binaire",
+    "conditions": "300 jeux (120 binaires, 80 multiclasses, 100 régressions)",
+    "citation": "Classification remains competitive, with a four-point deficit on binary tasks and a lead of less than one Elo on multiclass tasks."
+   },
+   {
+    "metrique": "Prédictions de classe modifiées par un réordonnancement des colonnes",
+    "valeur": "0",
+    "comparaison": "Kumo Tabular : 0,30 % ; TabPFN-3.5 : 0,63 %",
+    "conditions": "2 572 316 prédictions de test, 816 découpages TabArena",
+    "citation": "At least one reordering flipped the class for 7,675 predictions (0.30%) with Kumo Tabular and 16,217 predictions (0.63%) with TabPFN-3.5."
+   },
+   {
+    "metrique": "Réglages d'encodeur texte ou image où Causilo est premier",
+    "valeur": "18 sur 21",
+    "comparaison": "Meilleur prédicteur externe avec le même encodeur",
+    "conditions": "STRABLE et MulTaBench",
+    "citation": "Causilo 1.5 leads in 18 of the 21 encoder settings in Table 4, covering sparse string features, semantic embeddings, and label-adapted representations across tables with text or image columns."
+   }
+  ],
+  "limites": [
+   "Le rapport ne donne aucun score de XGBoost ou LightGBM réglés : il ne chiffre que d'autres modèles pré-entraînés. Sur les tables de plus de 100 000 lignes, les auteurs le classent 5e, sans dire qui le devance.",
+   "Licence des poids non commerciale : selon les auteurs, l'usage en production, des dérivés ou des sorties exige une licence séparée de Nums AI. Seul le code est sous Apache 2.0.",
+   "Il s'agit d'un rapport d'éditeur, non relu par des pairs. Les Elo sont calculés par les auteurs, et ceux-ci reconnaissent que leurs temps proviennent d'une machine différente de la machine officielle de TabArena.",
+   "Analyse : le rapport n'aborde pas l'explicabilité. De plus, les données d'entraînement doivent être fournies à chaque prédiction, ce qui pose des questions de RGPD, de traçabilité et de risque de modèle, en particulier pour le scoring crédit (haut risque selon l'AI Act)."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "2 037 Elo",
+    "libelle": "Premier sur TabArena (51 jeux de données), devant LimiX-2 à 2 002"
+   },
+   {
+    "valeur": "275 M",
+    "libelle": "Paramètres du classifieur, environ 7,7 fois la version 1.0"
+   },
+   {
+    "valeur": "5e",
+    "libelle": "Rang sur les tables de plus de 100 000 lignes d'entraînement (BeyondArena)"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Causilo 1.5 est premier sur TabArena avec 2 037 Elo, devant LimiX-2 et Kumo Tabular.",
+    "citation": "Causilo 1.5 ranks first on TabArena [2] at 2,037 Elo, 35 points ahead of LimiX-2 [3] and 67 ahead of Kumo Tabular [4]."
+   },
+   {
+    "affirmation": "Le classifieur compte 275 M de paramètres et le régresseur 277 M, environ 7,7 fois plus que Causilo 1.0.",
+    "citation": "Its classification and regression models contain 275 million and 277 million parameters, respectively, roughly 7.7 times as many as Causilo 1.0 [1]."
+   },
+   {
+    "affirmation": "Sur les tables de plus de 100 000 lignes d'entraînement, il n'est que 5e au classement général (premier des modèles de fondation tabulaires).",
+    "citation": "On the largest tables, with more than 100,000 training rows, it ranks fifth overall and first among the tabular foundation models on that subset."
+   },
+   {
+    "affirmation": "Le modèle est pré-entraîné uniquement sur des tables synthétiques ; chaque modèle en voit environ 82 millions.",
+    "citation": "Over the full training process, the released classifier and regressor each see approximately 82 million synthetic tables."
+   },
+   {
+    "affirmation": "Les poids sont sous licence non commerciale ; la production exige une licence séparée de Nums AI. Le code est sous Apache 2.0.",
+    "citation": "Commercial or production use of the model, its derivatives, or its outputs requires a separate license from Nums AI and any other relevant rights holders."
+   },
+   {
+    "affirmation": "Les prédictions ne changent pas quand on réordonne les colonnes, contrairement à Kumo Tabular et TabPFN-3.5.",
+    "citation": "Causilo 1.5 returned identical predictions and errors in every retained comparison. Both baselines showed a change in error on all 816 splits (Figure 5)."
+   },
+   {
+    "affirmation": "Avec un seul estimateur, il atteint 1 967 Elo en 0,56 s pour 1 000 lignes, contre 1 962 Elo en 2,63 s pour Kumo Tabular.",
+    "citation": "A single estimator reaches 1,967 Elo in 0.56 seconds per 1,000 rows, already exceeding Kumo Tabular at 1,962 Elo and 2.63 seconds."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Modèle de fondation tabulaire (TFM)",
+    "definition": "Réseau pré-entraîné une seule fois, souvent sur des tables synthétiques, qui prédit sur un tableau inconnu sans entraînement spécifique."
+   },
+   {
+    "terme": "Apprentissage en contexte",
+    "definition": "Le modèle reçoit en entrée les exemples étiquetés en même temps que les cas à prédire, et répond sans modifier ses poids."
+   },
+   {
+    "terme": "Elo",
+    "definition": "Score de classement issu de duels deux à deux entre méthodes sur chaque jeu de données. Plus haut = mieux ; il ne se compare qu'au sein d'un même classement."
+   },
+   {
+    "terme": "Modèle causal structurel",
+    "definition": "Graphe de variables reliées par des relations de cause à effet. Il sert ici à générer des tables fictives réalistes."
+   },
+   {
+    "terme": "Quantile",
+    "definition": "Valeur sous laquelle se trouve une proportion donnée des résultats possibles. 999 quantiles décrivent toute la distribution prédite."
+   },
+   {
+    "terme": "CRPS",
+    "definition": "Score qui mesure l'écart entre une distribution prédite et la valeur observée. Il récompense les prédictions à la fois justes et bien calibrées."
+   },
+   {
+    "terme": "Ensemble à l'inférence",
+    "definition": "On applique le même modèle à plusieurs versions transformées des données, puis on moyenne les prédictions : plus de précision, plus de calcul."
+   },
+   {
+    "terme": "Gradient boosting",
+    "definition": "Famille d'algorithmes (XGBoost, LightGBM) qui empilent des arbres de décision, chacun corrigeant les erreurs des précédents. C'est la référence actuelle sur données tabulaires."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Causilo 1.5 Technical Report (arXiv 2612.08668)",
+    "url": "https://arxiv.org/abs/2612.08668",
+    "type": "primaire",
+    "date": "2026-12-05"
+   },
+   {
+    "titre": "Fiche du modèle Causilo 1.5 sur Hugging Face (Nums AI)",
+    "url": "https://huggingface.co/nums-ai/causilo-1.5",
+    "type": "primaire",
+    "date": ""
+   },
+   {
+    "titre": "Fiche du modèle Causilo (1.0) sur Hugging Face (Nums AI)",
+    "url": "https://huggingface.co/nums-ai/causilo",
+    "type": "primaire",
+    "date": ""
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-05",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un modèle de fondation tabulaire pré-entraîné (Causilo 1.5, sans entraînement) rivalise-t-il avec XGBoost et LightGBM réglés sur des tables de crédit et d'appétence, selon le nombre de lignes d'entraînement ?",
+  "hypothese": "À ≤ 2 000 lignes d'entraînement, Causilo 1.5 obtient une AUC supérieure d'au moins 0,01 à celle d'XGBoost réglé sur au moins 3 des 4 jeux ; à 5 000 lignes, l'écart n'est plus significatif (IC bootstrap incluant 0), et la log-loss/ECE de Causilo reste au moins égale à celle d'XGBoost non recalibré.",
+  "reference": {
+   "nom": "XGBoost et LightGBM réglés",
+   "description": "Gradient boosting d'arbres avec recherche aléatoire d'hyperparamètres en validation croisée sur le jeu d'entraînement, entraînés pour chaque jeu et chaque taille de contexte.",
+   "implementation": "xgboost.XGBClassifier (API scikit-learn, tree_method hist) et lightgbm.LGBMClassifier ; RandomizedSearchCV 20 itérations (3 plis stratifiés ; 3 itérations en échelle réduite) sur max_depth, learning_rate, n_estimators, subsample, colsample_bytree, min_child_weight, reg_lambda ; variables catégorielles encodées en codes ordinaux ; pas de recalibration.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Causilo 1.5 (apprentissage en contexte tabulaire)",
+   "description": "Modèle de fondation tabulaire pré-entraîné sur tables synthétiques : les lignes d'entraînement servent de contexte et la prédiction se fait en une passe, sans mise à jour des poids ni réglage.",
+   "implementation": "Paquet PyPI causilo (pip install causilo, comme indiqué par la fiche du modèle ; interface scikit-learn fit/predict_proba), poids nums-ai/causilo-1.5 téléchargés au premier fit ; mode standard et mode light comparés ; GPU si disponible ; noms de classes et options exacts à relire dans la fiche du modèle à l'installation. Licence des poids non commerciale : évaluation uniquement.",
+   "modeles_hf": [
+    "nums-ai/causilo-1.5"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "TabArena/BeyondArena",
+   "config": "bank_marketing",
+   "split_evaluation": "train",
+   "split_entrainement": "train",
+   "colonnes_utiles": "bank_marketing : age, job, marital, education, default, balance, housing, loan, contact, campaign, pdays, previous, poutcome, cible SubscribeTermDeposit. Mêmes principes pour les autres configurations de BeyondArena : kdd_cup_09_appetency (cible Appetency), give_me_some_credit (cible FinancialDistressNextTwoYears), et pour scikit-learn/credit-card-clients (cible default.payment.next.month).",
+   "representativite": "Quatre tables binaires déséquilibrées de scoring de crédit et d'appétence produit, de 30 k à 150 k lignes, dont trois sont dans BeyondArena, le benchmark du rapport Causilo : elles permettent de tracer la performance selon la taille du contexte, régime où le modèle est censé gagner puis reculer.",
+   "ecarts_donnees_reelles": "Jeux anglophones ou internationaux, anciens (2005-2010), parfois anonymisés ; chaque configuration n'a qu'un split « train », donc les découpages test/entraînement sont refaits localement de façon aléatoire stratifiée (les plis temporels ou par groupes de BeyondArena ne passent pas par load_dataset) ; entraînement limité à 5 000 lignes ; pas de séquence ni d'historique multi-produits ; explicabilité non testée.",
+   "jeux_explores": [
+    {
+     "nom": "TabArena/BeyondArena (bank_marketing)",
+     "url": "https://huggingface.co/datasets/TabArena/BeyondArena",
+     "acces": "hub_libre",
+     "adequation": "45 211 lignes, appétence d'un dépôt à terme, variable « duration » déjà retirée (sans fuite).",
+     "decision": "retenu",
+     "raison": "Meilleur substitut public d'appétence produit, chargeable par configuration, non gated ; licence d'origine à respecter."
+    },
+    {
+     "nom": "TabArena/BeyondArena (kdd_cup_09_appetency)",
+     "url": "https://huggingface.co/datasets/TabArena/BeyondArena",
+     "acces": "hub_libre",
+     "adequation": "50 000 clients, 212 variables, cible d'appétence très déséquilibrée.",
+     "decision": "retenu",
+     "raison": "Analogue public le plus proche de l'appétence au sens strict, beaucoup de variables et de valeurs manquantes."
+    },
+    {
+     "nom": "TabArena/BeyondArena (give_me_some_credit)",
+     "url": "https://huggingface.co/datasets/TabArena/BeyondArena",
+     "acces": "hub_libre",
+     "adequation": "150 000 emprunteurs, 10 variables, difficulté financière à 2 ans, déséquilibrée.",
+     "decision": "retenu",
+     "raison": "Scoring de crédit de particuliers typique, permet d'observer le comportement et la calibration quand n grandit."
+    },
+    {
+     "nom": "scikit-learn/credit-card-clients",
+     "url": "https://huggingface.co/datasets/scikit-learn/credit-card-clients",
+     "acces": "hub_libre",
+     "adequation": "30 000 titulaires, 23 variables, défaut de paiement, licence CC0.",
+     "decision": "retenu",
+     "raison": "Licence la plus nette et chargement direct ; scoring comportemental."
+    },
+    {
+     "nom": "cestwc/bank-marketing",
+     "url": "https://huggingface.co/datasets/cestwc/bank-marketing",
+     "acces": "hub_libre",
+     "adequation": "Copie de Bank Marketing avec la variable « duration ».",
+     "decision": "ecarte",
+     "raison": "« duration » fuit la cible et la version BeyondArena la corrige."
+    },
+    {
+     "nom": "TabArena/BeyondArena (ieee_fraud_detection)",
+     "url": "https://huggingface.co/datasets/TabArena/BeyondArena",
+     "acces": "hub_libre",
+     "adequation": "590 540 transactions, 435 variables, fraude temporelle.",
+     "decision": "ecarte",
+     "raison": "Trop large pour un contexte de 5 000 lignes dans le budget GPU ; conclusion sur la fraude renvoyée aux données internes."
+    },
+    {
+     "nom": "AMLGentex/sweden_100K_easy",
+     "url": "https://huggingface.co/datasets/AMLGentex/sweden_100K_easy",
+     "acces": "hub_libre",
+     "adequation": "7,8 M de transactions synthétiques d'anti-blanchiment, étiquette isSAR.",
+     "decision": "ecarte",
+     "raison": "Synthétique, exige une construction de variables par compte et un échantillonnage hors budget ; peu informatif pour juger Causilo."
+    }
+   ]
+  },
+  "metriques": [
+   "roc_auc",
+   "log_loss",
+   "expected_calibration_error",
+   "average_precision",
+   "fit_predict_seconds"
+  ],
+  "metrique_principale": "roc_auc",
+  "sens": "max",
+  "protocole": "Chaque jeu est chargé en entier depuis son unique split « train », puis découpé localement : un test fixe stratifié de 2 000 lignes (200 en échelle réduite) tiré une fois, le reste servant de réservoir d'entraînement. Pour chaque taille n de contexte (500, 2 000, 5 000 ; en échelle réduite 100 et 300) et 2 répétitions (1 en réduit), tirage stratifié de n lignes dans le réservoir, jamais présentes dans le test. Mêmes lignes pour XGBoost, LightGBM, Causilo standard et Causilo light. Les arbres sont réglés par recherche aléatoire en validation croisée sur ces n lignes seulement ; Causilo n'est pas réglé. Mesures : AUC, log-loss, ECE (15 intervalles), précision moyenne, temps d'ajustement + prédiction. Agrégation par jeu et taille : moyenne, écart-type, IC bootstrap de l'écart d'AUC apparié Causilo moins XGBoost ; courbes AUC selon n. Échelle réduite : 2 jeux.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "",
+  "dependances": [
+   "causilo"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "customer_id",
+     "type": "string",
+     "description": "Identifiant client pseudonymisé (hash salé), servant au découpage par client."
+    },
+    {
+     "colonne": "snapshot_date",
+     "type": "date",
+     "description": "Date d'observation des variables, pour le découpage temporel."
+    },
+    {
+     "colonne": "features",
+     "type": "colonnes numériques et catégorielles",
+     "description": "Variables explicatives (ex. age, income, balance, products_held, tenure_months) calculées à snapshot_date, sans information postérieure."
+    },
+    {
+     "colonne": "target",
+     "type": "int (0/1)",
+     "description": "Événement à prédire dans la fenêtre suivante (défaut, souscription du produit ou fraude confirmée)."
+    },
+    {
+     "colonne": "use_case",
+     "type": "string",
+     "description": "Cas d'usage (scoring, appetence, fraud) pour agréger les résultats."
+    }
+   ],
+   "volume_conseille": "De 2 000 à 100 000 lignes par cas d'usage, avec au moins 200 positifs dans le jeu de test et plusieurs tailles d'entraînement (500 à 20 000).",
+   "metriques_metier": "AUC, précision moyenne, lift sur le premier décile, ECE, coût d'inférence par 1 000 clients, stabilité de l'AUC entre périodes.",
+   "garde_fous": "Les poids de Causilo ne sont pas autorisés en production (licence non commerciale) : évaluation seulement. Les données d'entraînement sont fournies au modèle à chaque prédiction : rester dans un environnement interne sans réseau. Aucune décision automatisée à partir de ces résultats ; le scoring de crédit est à haut risque (AI Act) et exige une explicabilité non mesurée ici.",
+   "prescriptions": [
+    "Découpage temporel (entraînement sur les périodes anciennes, test sur la plus récente) et par client, jamais aléatoire seul.",
+    "Au moins 200 positifs en test et 50 par taille d'entraînement testée ; sinon l'IC de l'AUC est trop large.",
+    "Variables calculées strictement à snapshot_date, sans fuite de la cible (ex. statuts postérieurs, durée d'appel).",
+    "Cible annotée par un événement observé (défaut, souscription, fraude confirmée), pas par une règle ou un modèle existant.",
+    "Au moins deux périodes de test pour mesurer la dérive ; couvrir un cycle commercial complet.",
+    "Pseudonymiser les identifiants, exclure les variables sensibles et documenter celles retenues pour le contrôle d'équité.",
+    "Fournir les mêmes lignes aux deux approches ; arbres réglés avec le même budget de recherche que sur le jeu public.",
+    "Format : table parquet avec types explicites, valeurs manquantes natives (pas de valeur sentinelle)."
+   ],
+   "preparation": "Extraire d'une table client/produit à une date d'observation donnée les variables d'état et de comportement, joindre l'événement observé sur la fenêtre suivante, filtrer les clients inéligibles et pseudonymiser. Échantillonner par client en conservant tous les positifs et un sous-échantillon des négatifs (avec pondération pour restaurer le taux de base), puis découper par période."
+  },
+  "duree_estimee_minutes": 60,
+  "analyse_materiel": "Le classifieur compte 275 M de paramètres et chaque passe traite jusqu'à 5 000 lignes de contexte ; sur 2 cœurs CPU, les 4 jeux × 3 tailles × 2 répétitions × 2 modes, plus le réglage des arbres, dépasseraient largement 20 min, d'où un GPU.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "nums-ai/causilo-1.5": {
+    "id": "nums-ai/causilo-1.5",
+    "sha": "44bd17de30a947b53d5e2a4f3824b892cf4b10b2",
+    "tache": "tabular-classification",
+    "bibliotheque": "causilo",
+    "parametres": null,
+    "licence": "other",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "TabArena/BeyondArena",
+   "config": "bank_marketing",
+   "splits": [
+    "train"
+   ],
+   "licence": "other",
+   "colonnes": {
+    "age": "Value",
+    "job": "Value",
+    "marital": "Value",
+    "education": "Value",
+    "default": "Value",
+    "balance": "Value",
+    "housing": "Value",
+    "loan": "Value",
+    "contact": "Value",
+    "campaign": "Value",
+    "pdays": "Value",
+    "previous": "Value",
+    "poutcome": "Value",
+    "SubscribeTermDeposit": "Value"
+   },
+   "exemple": {
+    "age": 40,
+    "job": "blue-collar",
+    "marital": "married",
+    "education": "secondary",
+    "default": "no",
+    "balance": 580,
+    "housing": "yes",
+    "loan": "no",
+    "contact": "unknown",
+    "campaign": 1,
+    "pdays": -1,
+    "previous": 0,
+    "poutcome": "unknown",
+    "SubscribeTermDeposit": "no"
+   },
+   "lignes": {
+    "train": 45211
+   }
+  },
+  "paquets": {
+   "causilo": {
+    "paquet": "causilo",
+    "derniere_version": "1.5.1",
+    "licence": "",
+    "auteur": "\"Nums AI Inc.\" <contact@nums.world>",
+    "source": "https://github.com/nums-ai/causilo"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
