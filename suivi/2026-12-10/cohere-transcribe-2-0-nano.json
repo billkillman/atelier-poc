@@ -5,10 +5,10 @@
  "depot": "20261210_cohere_transcribe_french_telephony_large_v3",
  "titre": "Cohere Transcribe 2.0 (2B) et Nano réduisent-ils le WER de Whisper large-v3 sur du français téléphonique 8 kHz ?",
  "debut": "2026-12-10T02:09:11Z",
- "maj": "2026-12-10T03:01:00Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-10T03:01:44Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,54 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-10T03:01:00Z",
-   "fin": null
+   "fin": "2026-12-10T03:01:37Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-10T03:01:37Z",
+   "fin": "2026-12-10T03:01:44Z"
   }
  ],
- "progression": 0.979,
- "estimation_fin": "2026-12-10T03:04:00Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261210_cohere_transcribe_french_telephony_large_v3",
+  "depot": "20261210_cohere_transcribe_french_telephony_large_v3",
+  "en_bref": "Sur les modèles de substitution, Nano fait nettement mieux que Whisper small et n'invente aucun texte sur la non-parole. Cela ne tranche pas l'hypothèse sur Transcribe 2.0 contre large-v3 : l'avantage reste à confirmer sur de vrais appels.",
+  "synthese": "wer : cohere-transcribe-2.0-nano 0,034 contre 0,103 pour faster-whisper-small (120 exemples, échelle réduite, CPU du sandbox).",
+  "metrique_principale": "wer",
+  "libelle_metrique": "WER, jeu principal",
+  "sens": "min",
+  "approches": [
+   {
+    "nom": "faster-whisper-small",
+    "role": "reference",
+    "valeur": 0.10289115646258504,
+    "ic95": [
+     0.0809090909090909,
+     0.12419614147909967
+    ]
+   },
+   {
+    "nom": "cohere-transcribe-2.0-nano",
+    "role": "nouvelle",
+    "valeur": 0.034013605442176874,
+    "ic95": [
+     0.022572402044293016,
+     0.04525430516619944
+    ]
+   }
+  ],
+  "n_exemples": 120,
+  "jeu": "BrunoHays/minds14-telephony-fr",
+  "materiel": "CPU du sandbox",
+  "echelle": "reduite",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
