@@ -5,10 +5,10 @@
  "depot": "20261210_cohere_transcribe_french_telephony_large_v3",
  "titre": "Cohere Transcribe 2.0 (2B) et Nano réduisent-ils le WER de Whisper large-v3 sur du français téléphonique 8 kHz ?",
  "debut": "2026-12-10T02:09:11Z",
- "maj": "2026-12-10T02:56:20Z",
+ "maj": "2026-12-10T02:57:12Z",
  "statut": "en_cours",
- "etape": "revue_prealable",
- "detail": "relecture de la méthode sur l'échelle réduite",
+ "etape": "complete",
+ "detail": "sur GPU GPU T4 (Google Colab)",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -30,15 +30,15 @@
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-10T02:56:20Z",
-   "fin": null
+   "fin": "2026-12-10T02:57:12Z"
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-10T02:57:12Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.546,
- "estimation_fin": "2026-12-10T04:00:20Z",
+ "progression": 0.553,
+ "estimation_fin": "2026-12-10T04:00:12Z",
  "resultat": null
 }
