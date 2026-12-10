@@ -1,0 +1,356 @@
+{
+ "version": 1,
+ "jour": "2026-12-10",
+ "sujet_id": "rlvr-petits-agents-resultat-nul",
+ "depot": "20261210_grpo_vs_sft_tool_call_fr",
+ "fiche": {
+  "sujet_id": "rlvr-petits-agents-resultat-nul",
+  "titre": "RLVR sur petits agents d'outils : sept variantes à un tour n'apportent rien, mais exécuter la boucle d'outils pendant l'entraînement répare un modèle 2B",
+  "en_une_phrase": "Sept variantes de RLVR à un seul tour ne battent pas le SFT sur un agent 4B ; faire tourner les outils pendant l'entraînement fait passer un 2B de 4,3 % à 58,7 % (un domaine, atelier).",
+  "probleme": "Le RLVR (apprentissage par renforcement avec récompenses vérifiables par code) est la recette courante après le SFT (fine-tuning supervisé) pour les petits agents d'outils. Les auteurs testent si les variantes d'objectif apportent un gain réel, et pourquoi elles échoueraient.",
+  "comment_ca_marche": "Le schéma suit le diagnostic des auteurs.\n\n1. On part d'un agent déjà fine-tuné (SFT) sur des trajectoires d'experts.\n2. **À un tour** : le modèle génère une seule réponse (un appel d'outil), notée par une récompense en six termes (format, validité de l'outil, nombres, etc.).\n3. Les rollouts, c'est-à-dire les générations d'essai, sont groupés par 4. Vite, tous les essais d'un groupe reçoivent la même note : l'*avantage* (écart à la moyenne du groupe) devient nul, donc plus de gradient. Avec des rollouts entièrement *on-policy* (générés par le modèle courant), les ratios d'importance valent 1 : les variantes se réduisent à un même signal remis à l'échelle.\n4. Les vrais échecs (boucle de rechargements inutiles qui épuise le nombre de tours) n'apparaissent qu'en multi-tours : la récompense ne les voit pas.\n5. **Multi-tours** : on exécute les outils pendant le rollout (≤ 8 tours). La même récompense voit alors la trajectoire entière.",
+  "demarche_experimentale": "Même point de départ SFT (Qwen-3.5-4B, LoRA), même récompense, même budget (100 étapes) pour sept objectifs RLVR ; évaluation sur 100 tâches financières, 3 graines, test de McNemar apparié (test sur paires de tâches). Puis RL multi-tours sur le 2B.",
+  "resultats": [
+   {
+    "metrique": "Trajectoires terminées (TrueAnswer), 4B, RL à un tour",
+    "valeur": "50,0 à 54,3 % selon la variante",
+    "comparaison": "SFT seul : 53,7 % (graines 54/47/60)",
+    "conditions": "Qwen-3.5-4B, 100 tâches, p de .14 à 1,00 (GSPO p=.04, non significatif après correction)",
+    "citation": "Single-turn RLVR post-training provides no measurable improvement over its SFT initialization, uniformly across token-, sequence-, chunk-, and multi-objective objectives."
+   },
+   {
+    "metrique": "Trajectoires terminées, 2B, RL multi-tours (plus haut = mieux)",
+    "valeur": "58,7 %",
+    "comparaison": "SFT 2B : 4,3 % ; SFT 4B : 53,7 %, statistiquement équivalent",
+    "conditions": "3 graines, 100 tâches ; réponses ancrées dans les outils : 3,7 % → 56,0 %",
+    "citation": "the 2B SFT anchor, which completes only 4.3% of evaluation trajectories, reaches 58.7% under multi-turn GRPO (p=4.5×10−129, n=3 seeds), matching a 4B SFT agent at half the parameters"
+   },
+   {
+    "metrique": "Effet d'incidents d'infrastructure sur les scores",
+    "valeur": "10 à 14 points",
+    "comparaison": "Plus grand que tout écart entre algorithmes à un tour",
+    "conditions": "Documentation de compétence mal rédigée ; migration d'API (ancre 39,3 % → 53,7 %)",
+    "citation": "These environmental effects (±10–14pp, p≈3×10−6) exceed every algorithm-vs-anchor gap in the single-turn sweep by an order of magnitude"
+   }
+  ],
+  "limites": [
+   "Un seul domaine (finance), une famille de modèles, une pile de récompense ; transfert non testé (auteurs). Aucun test sur le français ni sur des données internes.",
+   "Réparation démontrée seulement sur le 2B, sans bras 4B multi-tours : comparaison entre tailles. Courbe par étape sur une seule graine. La métrique mesure la clôture de boucle, non la justesse (auteurs).",
+   "La valeur p de 10^-129 agrège des observations réutilisées (3×3 appariements) : à lire avec prudence."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "0 sur 7",
+    "libelle": "formulations RLVR à un tour dépassant le SFT (4B) au-delà du bruit de graine"
+   },
+   {
+    "valeur": "4,3 % → 58,7 %",
+    "libelle": "trajectoires terminées par un 2B, SFT seul puis RL multi-tours (3 graines)"
+   },
+   {
+    "valeur": "13 points",
+    "libelle": "écart entre graines du même modèle SFT 4B (47 à 60 %)"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Aucune des sept formulations RLVR à un tour ne dépasse l'initialisation SFT au-delà du bruit de graine.",
+    "citation": "no formulation improves over its SFT initialization beyond seed noise."
+   },
+   {
+    "affirmation": "La variance des récompenses au sein des groupes s'effondre vers l'étape 60, éteignant les gradients.",
+    "citation": "By roughly step 60, most rollout groups produce identical rewards on every run"
+   },
+   {
+    "affirmation": "Augmenter la diversité des rollouts allonge la phase utile mais ne change pas le résultat (53,0 %).",
+    "citation": "its checkpoint evaluates at 53.0%, null against anchor and defaults (p≈.89; Figure 2(c))"
+   },
+   {
+    "affirmation": "Le RL multi-tours fait passer le 2B de 4,3 % à 58,7 %, au niveau du SFT 4B.",
+    "citation": "reaches 58.7% under multi-turn GRPO (p=4.5×10−129, n=3 seeds), matching a 4B SFT agent at half the parameters"
+   },
+   {
+    "affirmation": "Le même SFT 4B varie de 47 à 60 % selon la graine d'évaluation.",
+    "citation": "Across three evaluation seeds the Qwen-3.5-4B anchor spans 47–60%"
+   },
+   {
+    "affirmation": "Le crédit par tour ou par trajectoire ne se distingue pas significativement.",
+    "citation": "direction consistent in all three seed pairs (+41/−26) but not significant (p=.086)"
+   },
+   {
+    "affirmation": "Deux incidents d'infrastructure ont déplacé les scores de 10 à 14 points.",
+    "citation": "These environmental effects (±10–14pp, p≈3×10−6) exceed every algorithm-vs-anchor gap in the single-turn sweep by an order of magnitude"
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "RLVR",
+    "definition": "Apprentissage par renforcement où la récompense est calculée par une vérification automatique (format valide, nombre correct), sans juge humain ni modèle de récompense."
+   },
+   {
+    "terme": "SFT",
+    "definition": "Fine-tuning supervisé : on entraîne le modèle à imiter des exemples (ici des trajectoires d'agents experts)."
+   },
+   {
+    "terme": "GRPO",
+    "definition": "Algorithme de RL qui compare plusieurs réponses d'un même groupe et renforce celles meilleures que la moyenne du groupe."
+   },
+   {
+    "terme": "Rollout",
+    "definition": "Génération d'essai du modèle pendant l'entraînement RL, notée par la récompense."
+   },
+   {
+    "terme": "Avantage",
+    "definition": "Écart entre la note d'une réponse et la moyenne de son groupe ; s'il est nul pour tous, le gradient s'éteint."
+   },
+   {
+    "terme": "McNemar",
+    "definition": "Test statistique comparant deux systèmes tâche par tâche, en comptant les tâches réussies par un seul des deux."
+   },
+   {
+    "terme": "LoRA",
+    "definition": "Fine-tuning léger qui n'entraîne que de petites matrices ajoutées au modèle, au lieu de tous ses poids."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "When the Loop Closes: Diagnosing and Repairing RLVR for Small Tool-Use Agents",
+    "url": "https://arxiv.org/abs/2612.11854",
+    "type": "primaire",
+    "date": "2026-12-07"
+   },
+   {
+    "titre": "huggingface/trl (dépôt GitHub)",
+    "url": "https://github.com/huggingface/trl",
+    "type": "primaire",
+    "date": "2026-12-09"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-07",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "GRPO à récompense vérifiable apporte-t-il un gain contre un fine-tuning supervisé sur un petit modèle qui produit un appel d'outil en français ?",
+  "hypothese": "À même modèle de départ (Qwen3-0.6B, LoRA), mêmes données et calcul comparable, GRPO appliqué après SFT n'améliore pas l'exact_call_match du SFT de plus de 2 points sur le jeu de test (écart non significatif au test de McNemar apparié), conformément au résultat nul publié pour le RLVR à un tour ; GRPO seul depuis le modèle sans entraînement reste inférieur au SFT.",
+  "reference": {
+   "nom": "SFT LoRA",
+   "description": "Fine-tuning supervisé par LoRA du modèle de départ pour produire l'appel d'outil attendu (nom et arguments) en JSON, à partir de la requête française et des définitions d'outils.",
+   "implementation": "peft LoRA (r=16) + trl SFTTrainer sur Qwen/Qwen3-0.6B, fp16, prompts tronqués à une longueur maximale fixe, sortie JSON de l'appel (name, arguments). Le modèle sans entraînement est évalué comme plancher.",
+   "modeles_hf": [
+    "Qwen/Qwen3-0.6B"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "GRPO à récompense vérifiable",
+   "description": "Apprentissage par renforcement GRPO avec récompense déterministe calculée depuis l'appel attendu, appliqué seul puis après le SFT.",
+   "implementation": "trl GRPOTrainer, LoRA, groupes de 4 générations, 100 pas ; récompense = 0,2 si JSON valide, +0,3 si nom d'outil exact, +0,5 si arguments exacts (tout ou rien) ; aucune récompense par LLM ; suivi de la longueur de sortie, du taux de format valide et de la fraction de groupes à récompense constante pour détecter un détournement ou un effondrement de l'avantage.",
+   "modeles_hf": [
+    "Qwen/Qwen3-0.6B"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "abdelstark/sommelier-xlam-single-call-splits-fr",
+   "config": "default",
+   "split_evaluation": "pairs",
+   "split_entrainement": "pairs",
+   "colonnes_utiles": "query, tools, answers",
+   "representativite": "Requêtes françaises avec définitions d'outils et appel unique attendu : la récompense (nom et arguments exacts) se calcule par code, ce qui correspond au régime à un tour du RLVR étudié.",
+   "ecarts_donnees_reelles": "Traduction automatique de xlam, outils génériques (météo, blockchain…) hors services financiers, un seul appel par exemple, pas de boucle d'outils exécutée ni de multi-tours ; un seul split à découper soi-même (partition déterministe par source_example_id).",
+   "jeux_explores": [
+    {
+     "nom": "abdelstark/sommelier-xlam-single-call-splits-fr",
+     "url": "https://huggingface.co/datasets/abdelstark/sommelier-xlam-single-call-splits-fr",
+     "acces": "hub_libre",
+     "adequation": "14 936 appels de fonctions uniques en français, récompense exacte calculable.",
+     "decision": "retenu",
+     "raison": "Seul jeu chargeable en français avec réponse vérifiable par code ; cc-by-4.0, parquet, sans jeton."
+    },
+    {
+     "nom": "sierra-research/tau2-bench",
+     "url": "https://github.com/sierra-research/tau2-bench",
+     "acces": "telechargement_libre",
+     "adequation": "Environnement multi-tours exécutable noté par état final (domaine de services financiers).",
+     "decision": "ecarte",
+     "raison": "Hors Hub, utilisateur simulé par LLM, anglais, peu de tâches : trop lourd pour les budgets."
+    },
+    {
+     "nom": "YupengCao/FinTrace",
+     "url": "https://huggingface.co/datasets/YupengCao/FinTrace",
+     "acces": "hub_libre",
+     "adequation": "800 tâches financières avec trajectoires dorées.",
+     "decision": "ecarte",
+     "raison": "Anglais, un seul split test, pas d'environnement d'outils exécutable ; trajectoires longues peu adaptées à un modèle de 0,6 Md."
+    },
+    {
+     "nom": "nvidia/Nemotron-RL-Agentic-Conversational-Tool-Use-Pivot-v1",
+     "url": "https://huggingface.co/datasets/nvidia/Nemotron-RL-Agentic-Conversational-Tool-Use-Pivot-v1",
+     "acces": "hub_libre",
+     "adequation": "96 968 pivots avec action attendue vérifiable et pass_rate.",
+     "decision": "ecarte",
+     "raison": "Anglais, prompts longs de politiques, domaines non financiers ; structure de l'action attendue non vérifiée."
+    },
+    {
+     "nom": "CATIE-AQ/smoltalk2_smolagents_toolcalling_french",
+     "url": "https://huggingface.co/datasets/CATIE-AQ/smoltalk2_smolagents_toolcalling_french",
+     "acces": "hub_libre",
+     "adequation": "Traces d'agents smolagents en français.",
+     "decision": "ecarte",
+     "raison": "Pas de réponse de référence vérifiable, outils web, donc pas de récompense déterministe."
+    },
+    {
+     "nom": "interstellarninja/tool-use-multiturn-reasoning",
+     "url": "https://huggingface.co/datasets/interstellarninja/tool-use-multiturn-reasoning",
+     "acces": "hub_libre",
+     "adequation": "14 579 conversations multi-tours d'outils (anglais).",
+     "decision": "ecarte",
+     "raison": "Outils simulés dans le texte, pas de récompense vérifiable, anglais."
+    },
+    {
+     "nom": "lilt-ai/tau-bench-lilt",
+     "url": "https://huggingface.co/datasets/lilt-ai/tau-bench-lilt",
+     "acces": "compte_requis",
+     "adequation": "τ-bench multilingue avec domaine de services financiers, sans français.",
+     "decision": "ecarte",
+     "raison": "Accès gated (compte requis) et pas de français ; à suivre pour une phase multi-tours."
+    }
+   ]
+  },
+  "metriques": [
+   "exact_call_match",
+   "tool_name_accuracy",
+   "valid_format_rate",
+   "mean_output_tokens",
+   "mean_reward",
+   "constant_reward_group_fraction"
+  ],
+  "metrique_principale": "exact_call_match",
+  "sens": "max",
+  "protocole": "Jeu mélangé puis partitionné de façon déterministe par source_example_id : environ 2000 exemples pour le SFT et le GRPO, 300 pour le test, exemples dont les prompts dépassent la longueur maximale écartés, seul le cas d'un appel unique conservé. Même modèle de départ Qwen3-0.6B (LoRA) pour quatre bras : sans entraînement, SFT, GRPO seul, SFT puis GRPO. SFT : 1 époque ; GRPO : 100 pas, groupes de 4, SFT prolongé d'autant en bras témoin à calcul comparable. Évaluation gloutonne sur 300 exemples de test ; test de McNemar apparié entre bras, bootstrap pour les intervalles, courbes de récompense moyenne et de fraction de groupes à récompense constante au fil des pas. Contrôles de détournement : longueur des sorties, taux de format valide, diversité des sorties. Régression hors tâche mesurée par le taux de refus d'appel inutile sur outils absents de la requête et par le tool_name_accuracy. Échelle réduite : 48 exemples d'entraînement, 5 pas, 100 exemples d'évaluation, pour valider le code.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "Même modèle (0,6 Md, dans le budget CPU) mais volumes réduits : 48 exemples SFT, 5 pas GRPO, prompts tronqués à 768 tokens, 100 exemples d'évaluation ; les chiffres valident le code seulement. Coût GPU complet : SFT ≈2000 ex. × ~600 tokens ≈ 1,2 M tokens, quelques minutes ; GRPO 100 pas × 8 prompts × 4 générations de ~40 tokens, environ 15 min sur T4 ; évaluation 4 bras × 300 exemples × une passe de ~40 tokens, environ 5 min ; total prévu ~35 min.",
+  "dependances": [
+   "trl",
+   "peft"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Requête de l'utilisateur"
+    },
+    {
+     "colonne": "tools",
+     "type": "string",
+     "description": "Définitions JSON des outils disponibles"
+    },
+    {
+     "colonne": "expected_call",
+     "type": "string",
+     "description": "Appel attendu en JSON (name, arguments), validé par un expert"
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de l'événement, pour le découpage temporel"
+    }
+   ],
+   "volume_conseille": "2 000 cas étiquetés au minimum, dont au moins 30 par outil, plus 500 cas de test hors période.",
+   "metriques_metier": "Taux d'appels corrects, taux de bon choix d'outil, taux d'arguments exacts, taux de format invalide.",
+   "garde_fous": "Récompense calculée uniquement depuis les étiquettes internes ; aucun juge LLM ; comparer toujours au SFT à calcul égal ; au moins 3 graines et test apparié avant toute conclusion.",
+   "prescriptions": [
+    "Au moins 2 000 cas, ≥ 30 par outil fréquent, avec cas d'outils rares rapportés à part.",
+    "Appels attendus validés par un expert métier, double annotation sur 10 % avec accord rapporté.",
+    "Découpage temporel (entraînement avant, test après) et par client pour éviter les fuites.",
+    "Inclure des reformulations de requêtes et des outils jamais vus pour mesurer la régression hors tâche.",
+    "Anonymiser identifiants clients, comptes et montants identifiants dans les arguments.",
+    "Répéter l'expérience sur au moins 3 graines, car l'écart entre graines peut dépasser l'écart entre méthodes."
+   ],
+   "preparation": "Extraire des journaux d'appels d'outils d'assistants ou d'agents avec la correction validée par une revue humaine, joindre la définition des outils en vigueur à la date, filtrer les cas ambigus, échantillonner de façon stratifiée par outil, puis pseudonymiser."
+  },
+  "duree_estimee_minutes": 120,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "abdelstark/sommelier-xlam-single-call-splits-fr",
+   "config": "default",
+   "splits": [
+    "pairs"
+   ],
+   "licence": "cc-by-4.0",
+   "colonnes": {
+    "answers": "Value",
+    "query": "Value",
+    "schema_version": "Value",
+    "source_example_id": "Value",
+    "source_id": "Value",
+    "source_revision": "Value",
+    "tools": "Value"
+   },
+   "exemple": {
+    "answers": "[{\"name\": \"web_chain_details\", \"arguments\": {\"chain_slug\": \"ethereum\"}}]",
+    "query": "Je dois comprendre les détails de la blockchain Ethereum pour mon projet de cryptomonnaie. Pouvez-vous récupérer les détails pour 'ethereum' ?",
+    "schema_version": "sommelier.raw_tool_call_row.v1",
+    "source_example_id": "Salesforce/xlam-function-calling-60k:1",
+    "source_id": "Salesforce/xlam-function-calling-60k:1:fr",
+    "source_revision": "main",
+    "tools": "[{\"name\": \"peers\", \"description\": \"Retrieves a list of company peers given a stock symbol.\", \"parameters\": {\"symbol\": {\"description\": \"The stock symbol for the "
+   },
+   "lignes": {
+    "pairs": 14936
+   }
+  },
+  "paquets": {
+   "trl": {
+    "paquet": "trl",
+    "derniere_version": "1.20.0",
+    "licence": "",
+    "auteur": "Leandro von Werra <leandro.vonwerra@gmail.com>",
+    "source": "https://github.com/huggingface/trl"
+   },
+   "peft": {
+    "paquet": "peft",
+    "derniere_version": "0.22.0",
+    "licence": "Apache",
+    "auteur": "The HuggingFace team",
+    "source": "https://github.com/huggingface/peft"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
