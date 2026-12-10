@@ -5,10 +5,10 @@
  "depot": "20261210_grpo_vs_sft_tool_call_fr",
  "titre": "GRPO à récompense vérifiable apporte-t-il un gain contre un fine-tuning supervisé sur un petit modèle qui produit un appel d'outil en français ?",
  "debut": "2026-12-10T03:05:47Z",
- "maj": "2026-12-10T04:17:14Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-10T04:18:09Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,72 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-10T04:17:14Z",
-   "fin": null
+   "fin": "2026-12-10T04:18:02Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-10T04:18:02Z",
+   "fin": "2026-12-10T04:18:09Z"
   }
  ],
- "progression": 0.985,
- "estimation_fin": "2026-12-10T04:20:14Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261210_grpo_vs_sft_tool_call_fr",
+  "depot": "20261210_grpo_vs_sft_tool_call_fr",
+  "en_bref": "Le code compare équitablement les quatre bras, mais l'échelle réduite, avec une seule graine, ne permet pas de trancher : aucun gain du GRPO n'est établi, et le résultat nul de la source n'est pas confirmé.",
+  "synthese": "exact_call_match : SFT puis GRPO 0,68 contre 0,64 pour SFT LoRA (calcul égal) (100 exemples, échelle réduite, CPU du sandbox).",
+  "metrique_principale": "exact_call_match",
+  "libelle_metrique": "appel exact",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "Sans entraînement",
+    "role": "reference",
+    "valeur": 0.61,
+    "ic95": [
+     0.52,
+     0.71
+    ]
+   },
+   {
+    "nom": "SFT LoRA (calcul égal)",
+    "role": "reference",
+    "valeur": 0.64,
+    "ic95": [
+     0.55,
+     0.73
+    ]
+   },
+   {
+    "nom": "GRPO seul",
+    "role": "nouvelle",
+    "valeur": 0.6,
+    "ic95": [
+     0.5,
+     0.7
+    ]
+   },
+   {
+    "nom": "SFT puis GRPO",
+    "role": "nouvelle",
+    "valeur": 0.68,
+    "ic95": [
+     0.58,
+     0.77
+    ]
+   }
+  ],
+  "n_exemples": 100,
+  "jeu": "abdelstark/sommelier-xlam-single-call-splits-fr",
+  "materiel": "CPU du sandbox",
+  "echelle": "reduite",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
