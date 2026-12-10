@@ -2,6 +2,82 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-10",
+   "sujet_id": "cohere-transcribe-2-0-nano",
+   "depot": "20261210_cohere_transcribe_french_telephony_large_v3",
+   "titre": "Cohere Transcribe 2.0 (2B) et Nano réduisent-ils le WER de Whisper large-v3 sur du français téléphonique 8 kHz ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "reduite",
+   "materiel": "CPU du sandbox",
+   "echelle_complete": {
+    "statut": "echec",
+    "materiel_requis": "gpu",
+    "raison_materiel": "CohereLabs/cohere-transcribe-2.0 (2.1 Md de paramètres) trop gros pour le CPU du sandbox",
+    "raison": "exception (cellule 43, section reference)"
+   },
+   "iterations": 2,
+   "metrique_principale": "wer",
+   "sens": "min",
+   "approches": [
+    {
+     "nom": "faster-whisper-small",
+     "role": "reference",
+     "valeur": 0.10289115646258504,
+     "ic95": [
+      0.0809090909090909,
+      0.12419614147909967
+     ]
+    },
+    {
+     "nom": "cohere-transcribe-2.0-nano",
+     "role": "nouvelle",
+     "valeur": 0.034013605442176874,
+     "ic95": [
+      0.022572402044293016,
+      0.04525430516619944
+     ]
+    }
+   ],
+   "n_exemples": 120,
+   "jeu": "BrunoHays/minds14-telephony-fr",
+   "synthese": "wer : cohere-transcribe-2.0-nano 0,034 contre 0,103 pour faster-whisper-small (120 exemples, échelle réduite, CPU du sandbox).",
+   "conclusion": "À l'échelle réduite (CPU, 120 énoncés de téléphonie simulée), Nano obtient un WER d'environ 3,4 % contre environ 10,3 % pour Whisper small. L'écart relatif est de −67 %, avec un intervalle apparié de −76 % à −58 %. Le protocole est équitable : mêmes extraits, normalisation commune, découpage identique et bootstrap apparié. En revanche, ces chiffres comparent des substituts : ni Transcribe 2.0 ni large-v3 n'ont tourné, et l'échelle complète ne tournera pas. L'hypothèse de −15 % face à large-v3 reste donc non testée. Sur 24 extraits synthétiques sans parole, Nano ne produit aucun texte, alors que Whisper small sans filtre de silences en invente presque toujours. Cela reste indicatif. Les chiffres de la source (FLEURS, 2,73 % contre 5,01 %) portent sur du français lu en audio propre et ne sont pas comparables.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Sur les modèles de substitution, Nano fait nettement mieux que Whisper small et n'invente aucun texte sur la non-parole. Cela ne tranche pas l'hypothèse sur Transcribe 2.0 contre large-v3 : l'avantage reste à confirmer sur de vrais appels.",
+   "libelle_metrique": "WER, jeu principal",
+   "reserves": [
+    "L'écart très favorable à Nano est mesuré face à un petit modèle Whisper, pas face à large-v3. Il ne dit pas si Transcribe 2.0 bat large-v3 sur du téléphone 8 kHz : l'hypothèse reste non testée."
+   ],
+   "duree_minutes": 52.5,
+   "consommation": {
+    "claude:poc_code:cohere-transcribe-2-0-nano": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 911.0,
+     "cout_equivalent_usd": 2.4976,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:cohere-transcribe-2-0-nano": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 495.6,
+     "cout_equivalent_usd": 2.3416,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:cohere-transcribe-2-0-nano": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 89.4,
+     "cout_equivalent_usd": 0.559,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261210_cohere_transcribe_french_telephony_large_v3",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-09",
    "sujet_id": "causilo-1-5-tfm-tabulaire-ouvert",
    "depot": "20261209_tabular_foundation_model_xgboost",
