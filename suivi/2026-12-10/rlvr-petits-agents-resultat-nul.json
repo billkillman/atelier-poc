@@ -5,10 +5,10 @@
  "depot": "20261210_grpo_vs_sft_tool_call_fr",
  "titre": "GRPO à récompense vérifiable apporte-t-il un gain contre un fine-tuning supervisé sur un petit modèle qui produit un appel d'outil en français ?",
  "debut": "2026-12-10T03:05:47Z",
- "maj": "2026-12-10T03:19:40Z",
+ "maj": "2026-12-10T03:39:41Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "detail": "itération 1 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.143,
+ "progression": 0.257,
  "estimation_fin": "2026-12-10T05:49:40Z",
  "resultat": null
 }
