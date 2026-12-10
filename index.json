@@ -3,6 +3,100 @@
  "pocs": [
   {
    "jour": "2026-12-10",
+   "sujet_id": "rlvr-petits-agents-resultat-nul",
+   "depot": "20261210_grpo_vs_sft_tool_call_fr",
+   "titre": "GRPO à récompense vérifiable apporte-t-il un gain contre un fine-tuning supervisé sur un petit modèle qui produit un appel d'outil en français ?",
+   "statut": "valide",
+   "niveau_sandbox": "complet",
+   "echelle": "reduite",
+   "materiel": "CPU du sandbox",
+   "echelle_complete": {
+    "statut": "echec",
+    "materiel_requis": "gpu",
+    "raison_materiel": "entraînement PyTorch ou TensorFlow (approche référence : SFT LoRA)",
+    "raison": "exception (cellule 41, section reference)"
+   },
+   "iterations": 2,
+   "metrique_principale": "exact_call_match",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "Sans entraînement",
+     "role": "reference",
+     "valeur": 0.61,
+     "ic95": [
+      0.52,
+      0.71
+     ]
+    },
+    {
+     "nom": "SFT LoRA (calcul égal)",
+     "role": "reference",
+     "valeur": 0.64,
+     "ic95": [
+      0.55,
+      0.73
+     ]
+    },
+    {
+     "nom": "GRPO seul",
+     "role": "nouvelle",
+     "valeur": 0.6,
+     "ic95": [
+      0.5,
+      0.7
+     ]
+    },
+    {
+     "nom": "SFT puis GRPO",
+     "role": "nouvelle",
+     "valeur": 0.68,
+     "ic95": [
+      0.58,
+      0.77
+     ]
+    }
+   ],
+   "n_exemples": 100,
+   "jeu": "abdelstark/sommelier-xlam-single-call-splits-fr",
+   "synthese": "exact_call_match : SFT puis GRPO 0,68 contre 0,64 pour SFT LoRA (calcul égal) (100 exemples, échelle réduite, CPU du sandbox).",
+   "conclusion": "À l'échelle réduite (16 exemples d'entraînement, 2 pas GRPO, 100 exemples de test, une graine), SFT puis GRPO atteint 0,68 d'appels exacts contre 0,64 pour le SFT à calcul égal, et GRPO seul 0,60 contre 0,61 sans entraînement. Ces écarts sont bien dans le bruit, et la règle de décision conclut « non concluant », car la borne basse du SFT (0,55) ne dépasse pas le plancher (0,61). Le code et la comparaison sont équitables (mêmes exemples, même génération, même récompense), mais ces chiffres valident la chaîne et ne tranchent pas. Ils ne permettent ni de confirmer ni d'infirmer le résultat nul de la source, qui porte sur un modèle de 4 Md, en anglais et à échelle complète.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Le code compare équitablement les quatre bras, mais l'échelle réduite, avec une seule graine, ne permet pas de trancher : aucun gain du GRPO n'est établi, et le résultat nul de la source n'est pas confirmé.",
+   "libelle_metrique": "appel exact",
+   "reserves": [
+    "Les écarts entre bras sont mesurés sur un seul entraînement par bras. Un écart de quelques points peut venir de la graine seule, donc ni un gain ni une absence de gain ne sont établis."
+   ],
+   "duree_minutes": 72.3,
+   "consommation": {
+    "claude:poc_code:rlvr-petits-agents-resultat-nul": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 833.5,
+     "cout_equivalent_usd": 2.2248,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:rlvr-petits-agents-resultat-nul": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 309.7,
+     "cout_equivalent_usd": 1.2273,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:rlvr-petits-agents-resultat-nul": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 89.8,
+     "cout_equivalent_usd": 0.522,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261210_grpo_vs_sft_tool_call_fr",
+   "tentatives": 1
+  },
+  {
+   "jour": "2026-12-10",
    "sujet_id": "cohere-transcribe-2-0-nano",
    "depot": "20261210_cohere_transcribe_french_telephony_large_v3",
    "titre": "Cohere Transcribe 2.0 (2B) et Nano réduisent-ils le WER de Whisper large-v3 sur du français téléphonique 8 kHz ?",
