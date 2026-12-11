@@ -5,11 +5,11 @@
  "depot": "20261211_encodeur_contrastif_etiquettes_llm",
  "titre": "Un encodeur compact entraîné par contraste sur étiquettes d'un LLM local égale-t-il un CamemBERT sur étiquettes humaines à budget d'annotation égal ?",
  "debut": "2026-12-11T02:06:19Z",
- "maj": "2026-12-11T02:59:19Z",
+ "maj": "2026-12-11T03:05:40Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
- "iteration": 1,
+ "detail": "itération 2 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
  "etapes": [
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.519,
- "estimation_fin": "2026-12-11T03:45:01Z",
+ "progression": 0.46,
+ "estimation_fin": "2026-12-11T04:11:01Z",
  "resultat": null
 }
