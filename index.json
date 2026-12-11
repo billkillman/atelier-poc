@@ -2,6 +2,41 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-11",
+   "sujet_id": "encodeurs-compacts-etiquettes-llm-hgb",
+   "depot": "20261211_encodeur_contrastif_etiquettes_llm",
+   "titre": "Un encodeur compact entraîné par contraste sur étiquettes d'un LLM local égale-t-il un CamemBERT sur étiquettes humaines à budget d'annotation égal ?",
+   "statut": "echec",
+   "iterations": 3,
+   "raison": "la phase publique a échoué",
+   "cause": "methode",
+   "duree_minutes": 95.2,
+   "consommation": {
+    "claude:poc_code:encodeurs-compacts-etiquettes-llm-hgb": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 1722.7,
+     "cout_equivalent_usd": 4.6976,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:encodeurs-compacts-etiquettes-llm-hgb": {
+     "appels": 3,
+     "echecs": 0,
+     "secondes": 1018.8,
+     "cout_equivalent_usd": 4.292,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:encodeurs-compacts-etiquettes-llm-hgb": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 70.1,
+     "cout_equivalent_usd": 0.3342,
+     "recherches_web": 0
+    }
+   },
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-10",
    "sujet_id": "rlvr-petits-agents-resultat-nul",
    "depot": "20261210_grpo_vs_sft_tool_call_fr",
