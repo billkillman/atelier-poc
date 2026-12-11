@@ -1,0 +1,389 @@
+{
+ "version": 1,
+ "jour": "2026-12-11",
+ "sujet_id": "encodeurs-compacts-etiquettes-llm-hgb",
+ "depot": "20261211_encodeur_contrastif_etiquettes_llm",
+ "fiche": {
+  "sujet_id": "encodeurs-compacts-etiquettes-llm-hgb",
+  "titre": "Un encodeur compact entraîné sur étiquettes GPT-4.1 classe 101 obligations légales, sans LLM à l'inférence",
+  "en_une_phrase": "Un petit encodeur appris sur des étiquettes de GPT-4.1 retrouve la bonne obligation légale dans son top 5 (0,98–0,99), mais sur étiquettes du même LLM, texte allemand, découpage non étanche, une seule exécution.",
+  "probleme": "Les auditeurs allemands vérifient à la main que l'annexe des comptes annuels couvre chaque obligation du code de commerce (HGB). Les LLM le font mais coûtent cher à grande échelle et ne peuvent pas toujours recevoir de documents clients. Les annotations d'experts sont rares et liées à une checklist figée.",
+  "comment_ca_marche": "Les LLM travaillent uniquement hors ligne :\n\n1. Des LLM réécrivent le HGB en checklist ; deux générateurs (GPT-4o, DeepSeek-R1) produisent chacun une version, trois autres LLM votent. Résultat : 646 obligations, dont 101 retenues pour l'annexe.\n2. Pour chaque obligation, une recherche mêlant embeddings (vecteurs de sens) et BM25 (mots-clés) présélectionne des paragraphes.\n3. GPT-4.1 garde ceux qui la prouvent, « forts » (complets) ou « faibles » (partiels).\n4. Un encodeur compact est préentraîné sans étiquettes (TSDAE : reconstruire un texte dont 60 % des mots sont effacés), puis entraîné par apprentissage contrastif : rapprocher paragraphe et obligation, éloigner 2 obligations proches mais fausses.\n5. À l'usage : un seul passage de l'encodeur classe les 101 obligations.",
+  "demarche_experimentale": "Dix encodeurs multilingues comparés sur 23 225 éléments étiquetés par GPT-4.1, découpage 70/15/15 par élément, test sur données réelles. Métrique : Sensitivity@5, part des bonnes obligations dans le top 5. Une seule exécution par configuration, GPU V100.",
+  "resultats": [
+   {
+    "metrique": "Sensitivity@5, encodeurs bruts",
+    "valeur": "0,184–0,615",
+    "comparaison": "Réponse constante : 0,449",
+    "conditions": "10 encodeurs sans entraînement, étiquettes fortes+faibles, 101 obligations",
+    "citation": "Untuned encoders do worse than a constant prediction of the five most frequent duties."
+   },
+   {
+    "metrique": "Sensitivity@5, TSDAE + contrastif + 2 négatifs difficiles",
+    "valeur": "0,98–0,99",
+    "comparaison": "Sans négatifs : 0,94–0,97",
+    "conditions": "Données réelles, étiquettes fortes+faibles, une exécution",
+    "citation": "supervised contrastive training with two or three retrieved hard negatives brings Sensitivity@5 to 0.98–0.99"
+   },
+   {
+    "metrique": "Écart synthétique seul vs réel",
+    "valeur": "−0,053 (fortes+faibles) ; −0,015 (fortes seules)",
+    "comparaison": "Entraînement sur données réelles seules",
+    "conditions": "Paragraphes générés par GPT-4.1, test sur réel",
+    "citation": "Synthetic paragraphs generated from the duty combinations seen in real data trail real data by 0.053 on average when weak labels are included, but by only 0.015 when training and evaluation use strong labels alone."
+   }
+  ],
+  "limites": [
+   "Étiquettes produites par GPT-4.1 avec contrôles ponctuels, pas par des auditeurs : leurs erreurs comptent aussi dans l'évaluation (auteurs).",
+   "Découpage par élément, non par document : 12–14 % des tests ressemblent à un élément d'entraînement, ce qui gonfle les scores (auteurs).",
+   "Une seule exécution, écarts à la 3e décimale ininterprétables ; uniquement l'annexe, en allemand. Aucune comparaison à un LLM direct ni au français (analyse)."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "0,98–0,99",
+    "libelle": "Sensitivity@5 (part des bonnes obligations dans le top 5, plus haut = mieux) après entraînement contrastif"
+   },
+   {
+    "valeur": "0,449",
+    "libelle": "Sensitivity@5 d'une réponse constante (5 obligations les plus fréquentes), battue par la plupart des encodeurs bruts"
+   },
+   {
+    "valeur": "−0,015",
+    "libelle": "écart moyen des données synthétiques face aux réelles, étiquettes « fortes » seules (−0,053 avec partielles)"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Le pipeline utilise les LLM hors ligne pour la checklist et les étiquettes, puis un encodeur compact sans appel LLM à l'inférence.",
+    "citation": "trains a compact sentence encoder that does the matching at inference time without any LLM calls"
+   },
+   {
+    "affirmation": "La checklist compte 646 obligations, dont 101 liées à l'annexe après raffinement.",
+    "citation": "The final checklist has 646 items, 126 of which concern the notes."
+   },
+   {
+    "affirmation": "GPT-4.1 étiquette 23 225 éléments à partir de 65 221 paragraphes et tableaux.",
+    "citation": "GPT-4.1 then labels 23,225 elements from 65,221 parsed Bundesanzeiger paragraphs and tables"
+   },
+   {
+    "affirmation": "Deux à trois négatifs difficiles suffisent ; au-delà la performance baisse, sans doute à cause d'étiquettes incomplètes.",
+    "citation": "Two or three retrieved hard negatives do as much as ten random ones, and more of them start to hurt, probably because the labels are incomplete."
+   },
+   {
+    "affirmation": "Les scores sont gonflés par des quasi-doublons entre entraînement et test.",
+    "citation": "On a re-created split, 12–14% of test elements match a training element once digits are normalised."
+   },
+   {
+    "affirmation": "Toutes les valeurs viennent d'une seule exécution.",
+    "citation": "Every number is from a single run."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "HGB",
+    "definition": "Handelsgesetzbuch, code de commerce allemand ; son livre 3 fixe ce que doivent contenir les comptes annuels et leur annexe."
+   },
+   {
+    "terme": "TSDAE",
+    "definition": "Préentraînement sans étiquettes : on efface 60 % des mots d'une phrase, l'encodeur la résume en un vecteur, un décodeur la reconstruit."
+   },
+   {
+    "terme": "Apprentissage contrastif",
+    "definition": "Entraînement qui rapproche dans l'espace des vecteurs les paires correctes (paragraphe, obligation) et éloigne les autres."
+   },
+   {
+    "terme": "Négatif difficile",
+    "definition": "Mauvaise réponse que le modèle juge proche de la bonne ; elle force à affiner la distinction."
+   },
+   {
+    "terme": "Sensitivity@5",
+    "definition": "Part des bonnes obligations présentes dans les 5 premières proposées ; plus haut = mieux, sans pénaliser les éléments à plus de 5 obligations."
+   },
+   {
+    "terme": "BM25",
+    "definition": "Méthode classique de recherche par mots-clés, qui classe les textes selon les termes communs avec la requête."
+   },
+   {
+    "terme": "Fuite de données",
+    "definition": "Textes quasi identiques entre entraînement et test (ici même société, années différentes), qui gonflent les scores."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Towards Training Compact Encoders on Large Language Model Annotated Labels to Check Disclosures in Financial Reports",
+    "url": "https://arxiv.org/abs/2612.14819",
+    "type": "primaire",
+    "date": "2026-12-09"
+   },
+   {
+    "titre": "Knack: Sample-Efficient On-the-Job Learning for Fixed-Option and Ranking Tasks",
+    "url": "https://arxiv.org/abs/2612.14239",
+    "type": "secondaire",
+    "date": "2026-12-09"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-09",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un encodeur compact entraîné par contraste sur étiquettes d'un LLM local égale-t-il un CamemBERT sur étiquettes humaines à budget d'annotation égal ?",
+  "hypothese": "Avec 10 textes étiquetés par classe et un lot de 2 000 textes non étiquetés pré-étiquetés par un LLM de 1,7 Md filtré par confiance, un bi-encodeur contrastif (2 négatifs difficiles) atteint un macro-F1 supérieur d'au moins 3 points au CamemBERT-base fine-tuné sur ces seuls 10 textes par classe, et reste à moins de 5 points du plafond entraîné sur toutes les étiquettes humaines.",
+  "reference": {
+   "nom": "CamemBERT-base fine-tuné sur étiquettes humaines",
+   "description": "Classifieur CamemBERT-base fine-tuné avec tête linéaire sur k textes étiquetés par classe (budget), plus un plafond sur toutes les étiquettes d'entraînement.",
+   "implementation": "transformers AutoModelForSequenceClassification sur almanach/camembert-base, 60 classes, lr 3e-5, 5 époques pour les petits budgets, 3 pour le plafond, batch 32, longueur max 64 ; budgets 5, 10, 20 textes par classe tirés au hasard, plus plafond sur tout le split d'entraînement.",
+   "modeles_hf": [
+    "almanach/camembert-base"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Bi-encodeur contrastif sur pseudo-étiquettes LLM",
+   "description": "Un LLM local choisit, parmi 8 classes candidates, l'étiquette de textes non étiquetés ; les pseudo-étiquettes les plus confiantes s'ajoutent aux k étiquettes humaines pour entraîner par contraste un encodeur compact (texte ↔ libellé de classe, 2 négatifs difficiles). L'inférence n'utilise plus le LLM.",
+   "implementation": "1) Candidats : top-8 classes par similarité entre le texte et les libellés (dangvantuan/sentence-camembert-base, libellés « scénario intention » reformulés en mots). 2) LLM Qwen/Qwen3-1.7B : prompt de ~250 tokens (texte + 8 options lettrées), une seule passe, probabilités des lettres comme confiance ; 2 000 textes du lot non étiqueté ; garder les 70 % les plus confiants. 3) Entraînement sentence-transformers MultipleNegativesRankingLoss sur triplets (texte, libellé positif, 2 libellés négatifs difficiles retrouvés par similarité), 4 époques, lr 2e-5. Prédiction : plus proche libellé. Ablation : CamemBERT classifieur sur les mêmes pseudo-étiquettes.",
+   "modeles_hf": [
+    "dangvantuan/sentence-camembert-base",
+    "Qwen/Qwen3-1.7B",
+    "almanach/camembert-base"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen3-0.6B"
+   ],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "llmaas"
+  },
+  "jeu_public": {
+   "hub_id": "mteb/amazon_massive_intent",
+   "config": "fr",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "text, label, label_text (préfixe = scénario, suffixe = intention)",
+   "representativite": "Seul jeu chargeable français avec 60 classes proches en arbre à 2 niveaux (18 scénarios), étiquettes humaines et budgets par classe faciles à tirer : permet de mesurer le gain à budget égal et la cohérence scénario/intention.",
+   "ecarts_donnees_reelles": "Requêtes courtes d'assistant vocal traduites, domaine non financier, 60 classes au lieu de ~300, pas d'e-mails ni de pièces jointes ; quasi-doublons train/test à contrôler (dédoublonnage normalisé avant évaluation).",
+   "jeux_explores": [
+    {
+     "nom": "mteb/amazon_massive_intent",
+     "url": "https://huggingface.co/datasets/mteb/amazon_massive_intent",
+     "acces": "hub_libre",
+     "adequation": "60 intentions françaises proches, arbre scénario→intention, humain annoté, 11 514/2 033/2 974 lignes.",
+     "decision": "retenu",
+     "raison": "Meilleur compromis hiérarchie, français, taille et licence apache-2.0."
+    },
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "77 intentions internes proches, 10 003 + 3 080 textes.",
+     "decision": "ecarte",
+     "raison": "Plat, sans arbre ni noms de classes (dans mteb/banking77), licence du miroir non précisée ; bon second jeu à rejouer ensuite."
+    },
+    {
+     "nom": "DeepPavlov/hwu64_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/hwu64_fr",
+     "acces": "hub_libre",
+     "adequation": "64 intentions, source de MASSIVE.",
+     "decision": "ecarte",
+     "raison": "Redondant avec MASSIVE, scénarios absents des colonnes, licence non précisée."
+    },
+    {
+     "nom": "mteb/MTOPIntentClassification",
+     "url": "https://huggingface.co/datasets/mteb/MTOPIntentClassification",
+     "acces": "hub_libre",
+     "adequation": "~113 intentions déséquilibrées, domaines dans un autre jeu.",
+     "decision": "ecarte",
+     "raison": "Appariement domaine/intention non vérifié, licence inconnue."
+    },
+    {
+     "nom": "mteb/banking77",
+     "url": "https://huggingface.co/datasets/mteb/banking77",
+     "acces": "hub_libre",
+     "adequation": "Version anglaise, noms de classes.",
+     "decision": "ecarte",
+     "raison": "Anglais : ne dit rien sur CamemBERT."
+    },
+    {
+     "nom": "coastalcph/multi_eurlex",
+     "url": "https://huggingface.co/datasets/coastalcph/multi_eurlex",
+     "acces": "hub_libre",
+     "adequation": "Hiérarchie EUROVOC profonde en français.",
+     "decision": "ecarte",
+     "raison": "Chargement par script (non chargeable en parquet), documents longs multi-étiquettes."
+    },
+    {
+     "nom": "OMQ (DFKI), e-mails de support allemands",
+     "url": "https://dfki.de/~neumann/resources/omqdata.html",
+     "acces": "telechargement_libre",
+     "adequation": "E-mails à catégories hiérarchiques.",
+     "decision": "ecarte",
+     "raison": "Allemand, hors Hub, licence non vérifiée."
+    }
+   ]
+  },
+  "metriques": [
+   "macro_f1",
+   "accuracy",
+   "top5_accuracy",
+   "parent_consistency",
+   "pseudo_label_accuracy",
+   "pseudo_label_coverage",
+   "expected_calibration_error"
+  ],
+  "metrique_principale": "macro_f1",
+  "sens": "max",
+  "protocole": "Évaluation sur le split test ; le split validation sert uniquement au choix du seuil de confiance des pseudo-étiquettes. Dédoublonner train/test après normalisation (minuscules, chiffres). Pour k ∈ {5, 10, 20} textes par classe : tirage des étiquetés (3 tirages) dans train, pool non étiqueté de 2 000 autres textes de train, étiquettes masquées. Bras par budget : (a) CamemBERT sur k humains ; (b) bi-encodeur contrastif sur k humains seuls ; (c) bi-encodeur contrastif sur k humains + pseudo-étiquettes LLM filtrées ; (d) CamemBERT sur k humains + pseudo-étiquettes (ablation) ; plafond : CamemBERT sur toutes les étiquettes humaines de train. Intervalle bootstrap 95 % et test apparié par bootstrap. Rapporter précision et couverture des pseudo-étiquettes (avant/après filtre), recall du top-8 candidat, F1 des 10 classes les plus rares à part, cohérence scénario (préfixe) des erreurs, courbe macro_f1 selon k. Ablation sur le nombre de négatifs difficiles (0, 2, 6) au budget 10.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Échelle réduite : Qwen/Qwen3-0.6B à la place de Qwen/Qwen3-1.7B, 300 textes non étiquetés, test sous-échantillonné à 500, budgets 5 et 10, un seul tirage, 1 époque. Coût GPU complet : 2 000 textes × ~250 tokens = 500 k tokens ÷ 700 tok/s (valeur prudente, le modèle de 1,7 Md est plus rapide) ≈ 12 min ; entraînements CamemBERT et bi-encodeur sur ≤ 1 500 textes ≈ 1 min chacun × 4 bras × 3 budgets × 3 tirages ≈ 15 min ; plafond ≈ 3 min ; total ≈ 32 min sous 45 min ; si dépassement, réduire à 1 tirage pour k=20.",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Contenu anonymisé du message ou de l'e-mail."
+    },
+    {
+     "colonne": "reason",
+     "type": "string",
+     "description": "Motif humain (niveau 1) ; vide pour le lot non étiqueté."
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "string",
+     "description": "Sous-motif humain (niveau 2) ; vide pour le lot non étiqueté."
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception pour le découpage temporel."
+    },
+    {
+     "colonne": "client_id",
+     "type": "string",
+     "description": "Identifiant pseudonymisé du client pour éviter les fuites entre découpages."
+    },
+    {
+     "colonne": "thread_id",
+     "type": "string",
+     "description": "Identifiant de fil de messages."
+    },
+    {
+     "colonne": "is_labeled",
+     "type": "boolean",
+     "description": "Vrai si étiqueté par un humain."
+    }
+   ],
+   "volume_conseille": "Au moins 3 000 textes étiquetés par des humains (≥ 10 par sous-motif, test ≥ 5 par sous-motif) et 20 000 à 50 000 textes non étiquetés de la même période.",
+   "metriques_metier": "macro_f1 sous-motifs, accuracy motif, cohérence motif/sous-motif, couverture à précision cible de 95 %, nombre d'étiquettes humaines économisées à macro_f1 égal.",
+   "garde_fous": "Ne pas envoyer de données non anonymisées au LLM ; LLMaaS interne uniquement ; test jamais utilisé pour le seuil de confiance ; classes rares rapportées séparément ; ne pas conclure sans test découpé par client et dans le temps.",
+   "prescriptions": [
+    "Au moins 10 exemples humains par sous-motif dans l'entraînement et 5 dans le test, sinon regrouper les sous-motifs rares et le dire.",
+    "Double annotation d'au moins 300 textes de test pour mesurer l'accord inter-annotateurs (kappa de Cohen) et borner le plafond atteignable.",
+    "Lot non étiqueté et lot étiqueté tirés de la même période ; test sur les mois les plus récents.",
+    "Découpage par client et par fil de messages pour éviter les quasi-doublons entre entraînement et test ; dédoublonner après normalisation.",
+    "Fournir un libellé et une courte description par sous-motif, nécessaires au prompt du LLM et à l'encodeur contrastif.",
+    "Anonymiser noms, IBAN, numéros de carte et adresses avant tout traitement ; exclure les messages contenant des données de santé ou de catégories particulières.",
+    "Texte brut en UTF-8 sans pièces jointes pour cette comparaison ; extraire le texte des pièces jointes à part si elles sont testées."
+   ],
+   "preparation": "Extraire d'une période de 6 à 12 mois les messages entrants et leur motif/sous-motif saisi par les conseillers ou annoté à la main, relire un échantillon pour fiabiliser l'étiquette ; constituer le lot non étiqueté des messages de la même période sans étiquette ; supprimer signatures, historiques cités et doublons ; échantillonner par sous-motif pour garantir le minimum par classe."
+  },
+  "duree_estimee_minutes": 40,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "almanach/camembert-base": {
+    "id": "almanach/camembert-base",
+    "sha": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+    "tache": "fill-mask",
+    "bibliotheque": "transformers",
+    "parametres": 111246085,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "dangvantuan/sentence-camembert-base": {
+    "id": "dangvantuan/sentence-camembert-base",
+    "sha": "103d895e85f97c1265c62efa238d092ecbb0d617",
+    "tache": "sentence-similarity",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 110622466,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "Qwen/Qwen3-1.7B": {
+    "id": "Qwen/Qwen3-1.7B",
+    "sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 2031739904,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "mteb/amazon_massive_intent",
+   "config": "fr",
+   "splits": [
+    "train",
+    "test",
+    "validation"
+   ],
+   "licence": "apache-2.0",
+   "colonnes": {
+    "id": "Value",
+    "label": "Value",
+    "label_text": "Value",
+    "text": "Value",
+    "lang": "Value"
+   },
+   "exemple": {
+    "id": "1",
+    "label": "alarm_set",
+    "label_text": "alarm_set",
+    "text": "réveille-moi à neuf heures du matin le vendredi",
+    "lang": "fr"
+   },
+   "lignes": {
+    "train": 11514,
+    "test": 2974,
+    "validation": 2033
+   }
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
