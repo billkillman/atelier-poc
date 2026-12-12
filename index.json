@@ -2,6 +2,93 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-12",
+   "sujet_id": "hicron-classification-hierarchique-texte",
+   "depot": "20261212_hierarchical_text_classification_camembert_subtree",
+   "titre": "Un décodeur de sous-arbre avec négatifs et perte contrastive bat-il un CamemBERT à plat sur une taxonomie française à deux niveaux ?",
+   "statut": "valide",
+   "niveau_sandbox": "complet",
+   "echelle": "complete",
+   "materiel": "GPU T4 (Google Colab)",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "gpu",
+    "raison_materiel": "entraînement PyTorch ou TensorFlow (approche référence : CamemBERT-base à plat fine-tuné)",
+    "raison": ""
+   },
+   "iterations": 1,
+   "metrique_principale": "macro_f1",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "CamemBERT à plat (référence)",
+     "role": "reference",
+     "valeur": 0.8176927465055225,
+     "ic95": [
+      0.7982316493158002,
+      0.8410134922834357
+     ]
+    },
+    {
+     "nom": "Décodeur de sous-arbre (HiCroN simplifié)",
+     "role": "nouvelle",
+     "valeur": 0.8250598954830816,
+     "ic95": [
+      0.8054408868055877,
+      0.8476175104258573
+     ]
+    },
+    {
+     "nom": "Ablation HiDEC-like (sans négatifs ni contraste)",
+     "role": "nouvelle",
+     "valeur": 0.8249840529654627,
+     "ic95": [
+      0.8061250803803258,
+      0.8453064491626628
+     ]
+    }
+   ],
+   "n_exemples": 2974,
+   "jeu": "mteb/amazon_massive_intent",
+   "synthese": "macro_f1 : Ablation HiDEC-like (sans négatifs ni contraste) 0,825 contre 0,818 pour CamemBERT à plat (référence) (2974 exemples, GPU T4 (Google Colab)).",
+   "conclusion": "À l'échelle complète (MASSIVE en français, 60 intentions, 2 974 textes de test, 3 graines, GPU T4), le décodeur de sous-arbre atteint 82,5 % de macro-F1 contre 81,8 % pour le CamemBERT à plat. Cet écart de 0,7 pt est inférieur à la largeur des intervalles, et le critère de gain net n'est pas atteint. La micro-F1 est identique (87,4 %), et la variante sans négatifs fait aussi bien que la variante complète. Le décodeur coûte environ 1,3 fois plus à l'entraînement (221 s contre 175 s) et environ 2 fois plus en latence (28 ms contre 15 ms). L'hypothèse n'est donc pas confirmée : sur un arbre à deux niveaux de cette taille, un CamemBERT à plat suffit. Le seul avantage net du décodeur, avec 10 % des données, reste non attribuable à la structure, faute d'ablation adaptée. L'implémentation est simplifiée et non réglée, et le critère de cohérence est mal posé.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Le décodeur hiérarchique n'apporte pas de gain net sur un CamemBERT à plat en français ; il coûte plus cher. L'avantage avec peu de données n'est pas attribuable à la structure, et la méthode testée est simplifiée.",
+   "libelle_metrique": "Macro-F1 (classes fines)",
+   "reserves": [
+    "Le net avantage du décodeur avec peu d'exemples ne prouve pas que la hiérarchie ou les négatifs aident. Il peut venir de l'initialisation des étiquettes par leur nom, ou d'une référence insuffisamment entraînée sur ces petits échantillons.",
+    "Le taux de cohérence (99,7 % contre 99,0 % en faveur de la référence) ne dit pas laquelle des approches produit des chemins incohérents en pratique. Il ne faut pas en conclure que le décodeur est moins cohérent.",
+    "L'absence de gain montre que cette version simplifiée, non réglée, n'apporte rien ici. Elle ne dit pas que la méthode complète de la source échouerait en français, ni quel composant est inutile."
+   ],
+   "duree_minutes": 71.6,
+   "consommation": {
+    "claude:poc_code:hicron-classification-hierarchique-texte": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 852.4,
+     "cout_equivalent_usd": 2.3216,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:hicron-classification-hierarchique-texte": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 266.7,
+     "cout_equivalent_usd": 1.2474,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:hicron-classification-hierarchique-texte": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 102.1,
+     "cout_equivalent_usd": 0.5743,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261212_hierarchical_text_classification_camembert_subtree",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-11",
    "sujet_id": "encodeurs-compacts-etiquettes-llm-hgb",
    "depot": "20261211_encodeur_contrastif_etiquettes_llm",
