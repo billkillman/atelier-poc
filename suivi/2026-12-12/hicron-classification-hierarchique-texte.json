@@ -5,10 +5,10 @@
  "depot": "20261212_hierarchical_text_classification_camembert_subtree",
  "titre": "Un décodeur de sous-arbre avec négatifs et perte contrastive bat-il un CamemBERT à plat sur une taxonomie française à deux niveaux ?",
  "debut": "2026-12-12T02:09:19Z",
- "maj": "2026-12-12T02:39:02Z",
+ "maj": "2026-12-12T02:39:51Z",
  "statut": "en_cours",
- "etape": "revue_prealable",
- "detail": "relecture de la méthode sur l'échelle réduite",
+ "etape": "complete",
+ "detail": "sur GPU GPU T4 (Google Colab)",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -30,15 +30,15 @@
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-12T02:39:02Z",
-   "fin": null
+   "fin": "2026-12-12T02:39:51Z"
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-12T02:39:51Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.291,
- "estimation_fin": "2026-12-12T04:43:02Z",
+ "progression": 0.297,
+ "estimation_fin": "2026-12-12T04:42:51Z",
  "resultat": null
 }
