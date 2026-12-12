@@ -1,0 +1,338 @@
+{
+ "version": 1,
+ "jour": "2026-12-12",
+ "sujet_id": "hicron-classification-hierarchique-texte",
+ "depot": "20261212_hierarchical_text_classification_camembert_subtree",
+ "fiche": {
+  "sujet_id": "hicron-classification-hierarchique-texte",
+  "titre": "HiCroN : gains de +0,3 à +0,8 point de F1 en classification hiérarchique, sans preuve sur le français",
+  "en_une_phrase": "Un décodeur de hiérarchie gagne 0,2 à 0,8 point de F1 sur HiDEC (méthode précédente) sur trois benchmarks anglais ; gains modestes, rien sur le français ni sur ~300 classes proches.",
+  "probleme": "Classer un texte dans un arbre d'étiquettes (motif → sous-motif). HiDEC, méthode précédente, génère l'arbre propre à chaque document mais n'apprend que sur les bonnes étiquettes, sans jamais voir de mauvais chemins, et isole les branches parallèles.",
+  "comment_ca_marche": "HiCroN génère, étiquette par étiquette, le sous-arbre du document (les étiquettes justes et leurs ancêtres). Trois changements par rapport à HiDEC :\n1. **Masque d'attention élargi** : chaque étiquette regarde aussi les branches parallèles de même profondeur ou plus haut, avec un biais appris selon la distance dans l'arbre.\n2. **Négatifs** : à l'entraînement, on ajoute des étiquettes fausses tirées au hasard, rattachées à la racine, dont la quantité varie selon un calendrier (curriculum). On masque aussi au hasard (10 %) des chemins justes, pour simuler les oublis.\n3. **Perte contrastive** (qui rapproche le texte de ses bonnes étiquettes et l'éloigne des fausses) appliquée à deux niveaux : document-étiquettes, et à l'intérieur de l'arbre.",
+  "demarche_experimentale": "Trois benchmarks : RCV1-v2 (103 étiquettes), NYT (166), EURLEX57K (4 271). Comparaison à HiDEC réimplémenté dans les mêmes conditions, avec BERT, RoBERTa et LLaMA-3.2-1B (LoRA), sur 10 graines (5 pour LLaMA), plus ablations.",
+  "resultats": [
+   {
+    "metrique": "Micro-F1 / Macro-F1 (plus haut = mieux)",
+    "valeur": "NYT : +0,52 / +0,62 pt",
+    "comparaison": "vs HiDEC (80,31 / 70,30)",
+    "conditions": "BERT, objectif HBM, 10 graines, réimplémentation des auteurs",
+    "citation": "Under HBM, however, HiCroN consistently outperforms HiDEC across all three benchmarks and both F1 metrics."
+   },
+   {
+    "metrique": "Micro-F1 / Macro-F1",
+    "valeur": "RCV1-v2 : +0,34 / +0,79 pt",
+    "comparaison": "vs HiDEC (87,65 / 70,91)",
+    "conditions": "BERT, HBM ; avec LLaMA-3.2-1B : +0,32 / +0,78",
+    "citation": "HiCroN achieves the best Macro-F1 on NYT and RCV1-v2 and the second-best Micro-F1 across all three benchmarks."
+   },
+   {
+    "metrique": "Macro-F1 EURLEX57K, objectif BCE",
+    "valeur": "−0,92 pt",
+    "comparaison": "vs HiDEC (27,17)",
+    "conditions": "BERT, BCE : la méthode dégrade ce cas",
+    "citation": "Under BCE, HiCroN improves both Micro-F1 and Macro-F1 on NYT and RCV1-v2, with EURLEX57K as the exception."
+   }
+  ],
+  "limites": [
+   "Gains faibles (souvent < 1 point), mesurés contre HiDEC réimplémenté ; sur EURLEX57K les auteurs notent que leur HiDEC fait moins bien que celui publié. Aucune comparaison à un encodeur à plat.",
+   "Benchmarks anglais (presse, droit UE) ; ni français, ni textes courts de clients, ni calibration, ni coût d'inférence : génération séquentielle plus lente qu'un classifieur, non mesurée.",
+   "Le masque inter-branches seul n'apporte rien (ablation) ; un gain dépend de l'objectif HBM et d'un calendrier réglé par jeu de données ; dégradation avec BCE sur EURLEX57K (aveu des auteurs)."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "+0,52 pt",
+    "libelle": "Micro-F1 (plus haut = mieux) vs HiDEC sur NYT, BERT, même objectif HBM"
+   },
+   {
+    "valeur": "+0,79 pt",
+    "libelle": "Macro-F1 vs HiDEC sur RCV1-v2, BERT, objectif HBM"
+   },
+   {
+    "valeur": "4 271",
+    "libelle": ""
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "HiCroN remplace le masque ancêtres de HiDEC par un masque inter-branches, ajoute des négatifs et une perte contrastive à deux espaces.",
+    "citation": "relaxes this design through a cross-path mask, curriculum negative sampling with positive path masking, and a dual-space structural contrastive objective."
+   },
+   {
+    "affirmation": "Sous l'objectif HBM, HiCroN dépasse HiDEC sur les trois benchmarks et les deux métriques F1 (BERT).",
+    "citation": "Under HBM, however, HiCroN consistently outperforms HiDEC across all three benchmarks and both F1 metrics."
+   },
+   {
+    "affirmation": "Avec l'objectif BCE, HiCroN ne gagne pas partout : EURLEX57K fait exception.",
+    "citation": "Under BCE, HiCroN improves both Micro-F1 and Macro-F1 on NYT and RCV1-v2, with EURLEX57K as the exception."
+   },
+   {
+    "affirmation": "Le masque inter-branches seul a un effet limité ; il faut la supervision négative.",
+    "citation": "The cross-path mask alone has a limited effect, consistent with the train-inference discrepancy: relaxing the ancestral mask is insufficient without additional supervision."
+   },
+   {
+    "affirmation": "Version décodeur seul testée avec LLaMA-3.2-1B et LoRA.",
+    "citation": "In the decoder-only setting, we use LLaMA-3.2-1B (Grattafiori et al. 2024) fine-tuned with LoRA (Hu et al. 2022)."
+   },
+   {
+    "affirmation": "Le plus grand jeu testé compte 4 271 étiquettes ; 62,90 % des documents NYT sont multi-chemins.",
+    "citation": "EURLEX57K | 4,271 | 5 | 5.00 | 14.43 | 99.43 | 45,000 | 6,000 | 6,000"
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "HTC",
+    "definition": "Classification hiérarchique de textes : affecter un document à des étiquettes organisées en arbre ou graphe (ex. motif → sous-motif)."
+   },
+   {
+    "terme": "HiDEC",
+    "definition": "Méthode précédente (2023) générant le sous-arbre d'étiquettes de chaque document avec un décodeur, sans voir de négatifs."
+   },
+   {
+    "terme": "Masque d'attention",
+    "definition": "Règle qui détermine quels éléments de la séquence chaque élément peut consulter dans un Transformer."
+   },
+   {
+    "terme": "Échantillonnage de négatifs",
+    "definition": "Ajout à l'entraînement d'étiquettes fausses, pour apprendre au modèle à les écarter."
+   },
+   {
+    "terme": "Apprentissage contrastif",
+    "definition": "Entraînement qui rapproche les représentations d'éléments liés (texte, bonnes étiquettes) et éloigne les autres."
+   },
+   {
+    "terme": "Micro-F1 / Macro-F1",
+    "definition": "Scores de classification (plus haut = mieux) : le micro pondère par exemple, le macro moyenne les classes, donc sensible aux classes rares."
+   },
+   {
+    "terme": "HBM",
+    "definition": "Fonction de perte de Kim et al. 2024, qui traite le déséquilibre entre étiquettes en insistant sur les non-cibles difficiles."
+   },
+   {
+    "terme": "LoRA",
+    "definition": "Fine-tuning léger qui n'entraîne que de petites matrices ajoutées au modèle, pas tous ses poids."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Cross-Path Sub-Hierarchy Decoding with Negative Supervision for Hierarchical Text Classification",
+    "url": "https://arxiv.org/abs/2612.16435",
+    "type": "primaire",
+    "date": "2026-12-10"
+   },
+   {
+    "titre": "HTC-HiCroN (dépôt officiel)",
+    "url": "https://github.com/SangHunIm/HTC-HiCroN",
+    "type": "primaire",
+    "date": "2026-12-07"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-10",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un décodeur de sous-arbre avec négatifs et perte contrastive bat-il un CamemBERT à plat sur une taxonomie française à deux niveaux ?",
+  "hypothese": "Le décodeur de sous-arbre avec négatifs et perte contrastive améliore le macro-F1 des intentions d'au moins 0,5 point et réduit d'au moins moitié les prédictions incohérentes parent/enfant par rapport à un CamemBERT à plat, à coût d'entraînement comparable ; l'écart avec une variante sans négatifs (HiDEC-like) isole l'apport des négatifs.",
+  "reference": {
+   "nom": "CamemBERT-base à plat fine-tuné",
+   "description": "Classifieur CamemBERT-base avec une tête linéaire sur les intentions ; le scénario parent est déduit de l'intention prédite.",
+   "implementation": "transformers AutoModelForSequenceClassification, almanach/camembert-base, lr 3e-5, batch 32, 5 époques à l'échelle complète, entropie croisée, sélection du meilleur point sur le split validation.",
+   "modeles_hf": [
+    "almanach/camembert-base"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Décodeur de sous-arbre avec négatifs et contraste (HiCroN simplifié)",
+   "description": "Un encodeur CamemBERT alimente un petit décodeur de 2 couches qui génère le sous-arbre du texte (étiquettes vraies et ancêtres) avec un masque d'attention inter-branches, des étiquettes négatives échantillonnées selon un calendrier, un masquage de 10 % des chemins vrais et une perte contrastive texte-étiquettes.",
+   "implementation": "Réimplémentation en PyTorch (le dépôt officiel n'a ni licence ni commit épinglé, donc non utilisé) : encodeur almanach/camembert-base, décodeur nn.TransformerDecoder à 2 couches sur des embeddings d'étiquettes (nom lisible 'scénario intention' en entrée), masque inter-branches avec biais appris selon la distance dans l'arbre, négatifs tirés dans l'arbre (proportion croissante par curriculum), perte BCE sur les nœuds du sous-arbre + InfoNCE document-étiquettes, inférence par seuil puis cohérence imposée parent→enfant. Variante ablation « sans négatifs ni contraste » (HiDEC-like) avec le même code.",
+   "modeles_hf": [
+    "almanach/camembert-base"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "mteb/amazon_massive_intent",
+   "config": "fr",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "text, label_text (scénario_intention : le parent est le préfixe avant « _ »), label. Le split validation sert au réglage du calendrier et à la sélection du meilleur point.",
+   "representativite": "Seul jeu français chargeable avec un arbre explicite à 2 niveaux (18 scénarios, 60 intentions), classes proches au sein d'un scénario, textes courts de requêtes ; permet de mesurer F1 et cohérence parent/enfant.",
+   "ecarts_donnees_reelles": "60 classes au lieu de ~300 ; domaine assistant vocal, hors services financiers ; énoncés très courts et traduits, pas d'e-mails ; classes assez équilibrées ; pas de description de classe ; résultat indicatif seulement.",
+   "jeux_explores": [
+    {
+     "nom": "mteb/amazon_massive_intent",
+     "url": "https://huggingface.co/datasets/mteb/amazon_massive_intent",
+     "acces": "hub_libre",
+     "adequation": "Arbre à 2 niveaux lisible via le préfixe, 60 intentions, train/validation/test en français.",
+     "decision": "retenu",
+     "raison": "Seul jeu français chargeable avec hiérarchie native et licence apache-2.0."
+    },
+    {
+     "nom": "DeepPavlov/hwu64_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/hwu64_fr",
+     "acces": "hub_libre",
+     "adequation": "64 intentions françaises, mais entiers sans noms ni scénarios.",
+     "decision": "ecarte",
+     "raison": "Arbre non reconstruisible sans alignement non vérifié."
+    },
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "77 intentions internes proches, en français.",
+     "decision": "ecarte",
+     "raison": "Étiquetage à plat : un regroupement artificiel serait un artefact ; licence floue."
+    },
+    {
+     "nom": "mteb/MTOPIntentClassification",
+     "url": "https://huggingface.co/datasets/mteb/MTOPIntentClassification",
+     "acces": "hub_libre",
+     "adequation": "113 intentions déséquilibrées en français.",
+     "decision": "ecarte",
+     "raison": "Domaines dans un autre jeu, jointure risquée, licence inconnue."
+    },
+    {
+     "nom": "nlpaueb/multi_eurlex",
+     "url": "https://huggingface.co/datasets/nlpaueb/multi_eurlex",
+     "acces": "hub_libre",
+     "adequation": "Arbre multi-label à 3 niveaux en français, droit UE.",
+     "decision": "ecarte",
+     "raison": "Chargement par script, non disponible en parquet."
+    },
+    {
+     "nom": "marcelsun/wos_hierarchical_multi_label_text_classification",
+     "url": "https://huggingface.co/datasets/marcelsun/wos_hierarchical_multi_label_text_classification",
+     "acces": "hub_libre",
+     "adequation": "Banc hiérarchique multi-chemin anglais.",
+     "decision": "ecarte",
+     "raison": "Anglais, scientifique ; ne sert pas CamemBERT."
+    }
+   ]
+  },
+  "metriques": [
+   "macro_f1",
+   "micro_f1",
+   "parent_macro_f1",
+   "hierarchical_consistency_rate",
+   "expected_calibration_error",
+   "inference_latency_ms"
+  ],
+  "metrique_principale": "macro_f1",
+  "sens": "max",
+  "protocole": "Trois modèles (CamemBERT à plat, variante sans négatifs, variante complète) entraînés sur train, réglage et sélection sur validation, évaluation unique sur test. Mêmes hyperparamètres d'encodeur, même nombre d'époques ; coût d'entraînement relevé. Plusieurs graines (3 à l'échelle complète) pour intervalle de confiance, test apparié par bootstrap sur les exemples. Macro-F1 sur les 60 intentions, F1 sur les 18 scénarios, taux de prédictions incohérentes (enfant hors du parent prédit) et ECE. Courbe de performance à 10, 30 et 100 % du train pour juger les classes à peu d'exemples. Latence par exemple mesurée.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "Mêmes modèles ; échelle réduite : 600 exemples d'entraînement, 200 de test, 1 époque, longueur max 32, une graine. Coût GPU à l'échelle complète : 3 variantes × 11,5 k exemples × 5 époques × 3 graines ≈ 520 k passes d'exemples de 32 tokens, environ 15 à 25 min sur T4, dans le budget de 45 min.",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Texte du message ou e-mail client, anonymisé."
+    },
+    {
+     "colonne": "reason",
+     "type": "string",
+     "description": "Motif (niveau 1 de l'arbre)."
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "string",
+     "description": "Sous-motif (niveau 2), unique au sein du motif."
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception, pour le découpage temporel."
+    },
+    {
+     "colonne": "label_description",
+     "type": "string",
+     "description": "Libellé ou description courte de chaque sous-motif (optionnel)."
+    }
+   ],
+   "volume_conseille": "≥ 20 000 textes étiquetés, ≥ 30 par sous-motif, ~300 sous-motifs ; test d'au moins 3 000 textes.",
+   "metriques_metier": "Macro-F1 des sous-motifs, taux de routage vers le bon motif, taux d'incohérences motif/sous-motif, ECE, latence, coût d'entraînement.",
+   "garde_fous": "Aucune donnée personnelle hors extraction anonymisée ; décision de routage uniquement, pas de décision à effet juridique ; pas de mise en production sans validation de la gestion du risque de modèle.",
+   "prescriptions": [
+    "Au moins 30 exemples par sous-motif en entraînement, classes rares signalées et évaluées à part.",
+    "Étiquettes à deux niveaux validées par échantillon relu par deux annotateurs, avec accord inter-annotateurs (kappa) mesuré.",
+    "Découpage temporel : entraînement sur les périodes anciennes, test sur les plus récentes.",
+    "Un même client ou fil de discussion ne doit pas se retrouver des deux côtés du découpage.",
+    "Couvrir au moins 12 mois pour inclure la saisonnalité et les évolutions de taxonomie.",
+    "Anonymiser noms, IBAN, numéros de carte et adresses avant extraction ; exclure les textes de moins de 3 mots.",
+    "Fournir l'arbre complet (motif→sous-motif) en fichier séparé."
+   ],
+   "preparation": "Extraire les messages et e-mails reçus avec le motif et le sous-motif saisis par les conseillers, joindre la taxonomie en vigueur, filtrer les doublons et les étiquettes provisoires, puis échantillonner en conservant les classes rares avant de découper dans le temps."
+  },
+  "duree_estimee_minutes": 120,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "almanach/camembert-base": {
+    "id": "almanach/camembert-base",
+    "sha": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+    "tache": "fill-mask",
+    "bibliotheque": "transformers",
+    "parametres": 111246085,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "mteb/amazon_massive_intent",
+   "config": "fr",
+   "splits": [
+    "train",
+    "test",
+    "validation"
+   ],
+   "licence": "apache-2.0",
+   "colonnes": {
+    "id": "Value",
+    "label": "Value",
+    "label_text": "Value",
+    "text": "Value",
+    "lang": "Value"
+   },
+   "exemple": {
+    "id": "1",
+    "label": "alarm_set",
+    "label_text": "alarm_set",
+    "text": "réveille-moi à neuf heures du matin le vendredi",
+    "lang": "fr"
+   },
+   "lignes": {
+    "train": 11514,
+    "test": 2974,
+    "validation": 2033
+   }
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
