@@ -5,10 +5,10 @@
  "depot": "20261212_hierarchical_text_classification_camembert_subtree",
  "titre": "Un décodeur de sous-arbre avec négatifs et perte contrastive bat-il un CamemBERT à plat sur une taxonomie française à deux niveaux ?",
  "debut": "2026-12-12T02:09:19Z",
- "maj": "2026-12-12T03:20:00Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-12T03:21:00Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,63 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-12T03:20:00Z",
-   "fin": null
+   "fin": "2026-12-12T03:20:54Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-12T03:20:54Z",
+   "fin": "2026-12-12T03:21:00Z"
   }
  ],
- "progression": 0.983,
- "estimation_fin": "2026-12-12T03:23:00Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261212_hierarchical_text_classification_camembert_subtree",
+  "depot": "20261212_hierarchical_text_classification_camembert_subtree",
+  "en_bref": "Le décodeur hiérarchique n'apporte pas de gain net sur un CamemBERT à plat en français ; il coûte plus cher. L'avantage avec peu de données n'est pas attribuable à la structure, et la méthode testée est simplifiée.",
+  "synthese": "macro_f1 : Ablation HiDEC-like (sans négatifs ni contraste) 0,825 contre 0,818 pour CamemBERT à plat (référence) (2974 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "macro_f1",
+  "libelle_metrique": "Macro-F1 (classes fines)",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "CamemBERT à plat (référence)",
+    "role": "reference",
+    "valeur": 0.8176927465055225,
+    "ic95": [
+     0.7982316493158002,
+     0.8410134922834357
+    ]
+   },
+   {
+    "nom": "Décodeur de sous-arbre (HiCroN simplifié)",
+    "role": "nouvelle",
+    "valeur": 0.8250598954830816,
+    "ic95": [
+     0.8054408868055877,
+     0.8476175104258573
+    ]
+   },
+   {
+    "nom": "Ablation HiDEC-like (sans négatifs ni contraste)",
+    "role": "nouvelle",
+    "valeur": 0.8249840529654627,
+    "ic95": [
+     0.8061250803803258,
+     0.8453064491626628
+    ]
+   }
+  ],
+  "n_exemples": 2974,
+  "jeu": "mteb/amazon_massive_intent",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
