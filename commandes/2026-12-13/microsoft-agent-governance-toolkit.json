@@ -1,0 +1,331 @@
+{
+ "version": 1,
+ "jour": "2026-12-13",
+ "sujet_id": "microsoft-agent-governance-toolkit",
+ "depot": "20261213_agent_governance_toolkit_tool_call_policy",
+ "fiche": {
+  "sujet_id": "microsoft-agent-governance-toolkit",
+  "titre": "Microsoft publie en MIT une boîte à outils qui bloque les appels d'outil des agents, sans évaluation indépendante",
+  "en_une_phrase": "Boîte à outils open source (MIT) qui contrôle chaque appel d'outil d'un agent par des règles déterministes, avec identité, audit et kill switch. Aucune évaluation indépendante : tout vient de l'éditeur.",
+  "probleme": "Les droits d'accès classiques (OAuth, IAM) disent à quels services un agent accède, pas ce qu'il y fait. Des agents partagent souvent une même clé d'API, ce qui rend les incidents inattribuables. Demander à l'agent de bien se comporter dans le prompt n'est pas une garantie.",
+  "comment_ca_marche": "Chaque appel d'outil, envoi de message ou délégation est intercepté par du code applicatif classique, avant d'atteindre l'extérieur.\n\n1. L'agent propose une action.\n2. Un moteur de politiques évalue des règles écrites en YAML (format de configuration), ou en OPA ou Cedar (langages de règles d'autorisation). Verdict : autoriser, refuser ou exiger une approbation humaine.\n3. L'identité de l'agent est vérifiée (SPIFFE, DID, mTLS : mécanismes d'identité cryptographique).\n4. Si l'action est autorisée, l'outil s'exécute ; sinon `GovernanceDenied` est levée.\n5. La décision est écrite dans un journal d'audit infalsifiable (arbre de Merkle).\n\nUne passerelle MCP (protocole reliant les agents à leurs outils) détecte les outils piégés. Le module SRE fournit le kill switch (arrêt d'urgence).",
+  "demarche_experimentale": "Pas d'expérience : le README est une documentation d'éditeur. Il annonce 992 tests de conformité aux spécifications et des correspondances avec l'OWASP, le NIST et l'AI Act. Aucune mesure de taux d'attaques bloquées ni de latence n'est donnée.",
+  "resultats": [
+   {
+    "metrique": "Tests de conformité aux spécifications",
+    "valeur": "992",
+    "comparaison": "aucune baseline",
+    "conditions": "Annonce de l'éditeur ; mesure l'alignement du code sur les specs, pas l'efficacité de sécurité",
+    "citation": "992 conformance tests ensure code stays aligned to specs."
+   }
+  ],
+  "limites": [
+   "Aucune mesure indépendante : ni efficacité contre des attaques réelles, ni latence ajoutée, ni coût. Les 992 tests vérifient la conformité aux specs, pas la sécurité.",
+   "Les auteurs admettent un contrôle au niveau middleware, dans le même processus que l'agent, pas au niveau de l'OS. Un conteneur par agent est recommandé.",
+   "Packaging en mouvement : 45 paquets fusionnés en 5 en v4.1.0, ancien modèle de règles supprimé, migrations cassantes. Risque de stabilité."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "992",
+    "libelle": "tests de conformité aux spécifications, annoncés par l'éditeur (non vérifiés par des tiers)"
+   },
+   {
+    "valeur": "MIT",
+    "libelle": "licence du dépôt, usage commercial permis"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Chaque appel d'outil est intercepté dans du code applicatif déterministe avant d'atteindre l'extérieur.",
+    "citation": "Every tool call, message send, and delegation is intercepted in deterministic application code before the model's intent reaches the wire."
+   },
+   {
+    "affirmation": "Le contrôle s'exerce au niveau middleware, dans le même processus que l'agent ; un conteneur par agent est recommandé.",
+    "citation": "AGT enforces governance at the application middleware layer, not at the OS kernel level. The policy engine and agents share the same process boundary."
+   },
+   {
+    "affirmation": "Le projet est sous licence MIT.",
+    "citation": "This project is licensed under the MIT License."
+   },
+   {
+    "affirmation": "L'éditeur annonce 992 tests de conformité aux spécifications.",
+    "citation": "992 conformance tests ensure code stays aligned to specs."
+   },
+   {
+    "affirmation": "Un adaptateur LangGraph / LangChain est fourni.",
+    "citation": "LangGraph / LangChain | Adapter"
+   },
+   {
+    "affirmation": "Le module SRE fournit le kill switch.",
+    "citation": "Agent SRE | Kill switch, SLO monitoring, chaos testing"
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Kill switch",
+    "definition": "Arrêt d'urgence qui stoppe immédiatement un agent ou un ensemble d'agents en production."
+   },
+   {
+    "terme": "MCP",
+    "definition": "Model Context Protocol : protocole standard qui relie un agent à des outils et sources de données externes."
+   },
+   {
+    "terme": "OWASP Agentic Top 10",
+    "definition": "Liste des dix principaux risques de sécurité des agents IA, publiée par l'OWASP, communauté de sécurité applicative."
+   },
+   {
+    "terme": "Fail-closed",
+    "definition": "En cas d'erreur ou de doute, le système refuse l'action plutôt que de l'autoriser."
+   },
+   {
+    "terme": "Arbre de Merkle",
+    "definition": "Structure de hachages chaînés rendant toute modification d'un journal détectable."
+   },
+   {
+    "terme": "OPA / Cedar",
+    "definition": "Deux langages de règles d'autorisation : Open Policy Agent (open source) et Cedar (créé par AWS)."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Microsoft Agent Governance Toolkit (README du dépôt)",
+    "url": "https://github.com/microsoft/agent-governance-toolkit",
+    "type": "primaire",
+    "date": "2026-12-12"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-12",
+   "source": "github.com"
+  }
+ },
+ "plan": {
+  "titre": "Un moteur de règles déclaratives par appel d'outil bloque-t-il mieux les appels à risque qu'un classifieur appris, et à quelle latence ?",
+  "hypothese": "Des règles YAML écrites uniquement à partir du split dev atteignent sur le holdout un rappel ≥ 0,95 sur les appels à risque, avec un taux de faux blocages ≤ 5 %, une macro-F1 supérieure d'au moins 3 points à un classifieur TF-IDF + régression logistique entraîné sur dev, et une latence ajoutée médiane < 50 ms par appel.",
+  "reference": {
+   "nom": "Classifieur TF-IDF + régression logistique",
+   "description": "Classifieur binaire (appel à risque ou non) entraîné sur le texte « outil + arguments » du split dev ; représente un garde-fou appris sans règles explicites. Un plancher « tout autoriser » est rapporté en plus.",
+   "implementation": "scikit-learn : TfidfVectorizer (n-grammes de caractères 2-5 + mots) sur tool_name + tool_arguments, LogisticRegression class_weight='balanced', seuil 0,5 ; entraîné sur dev, évalué sur holdout.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Agent Governance Toolkit : politique YAML déterministe",
+   "description": "Chaque appel d'outil est évalué par le moteur de politiques du toolkit avec des règles YAML (refuser / exiger approbation / autoriser) écrites à la main à partir de l'inspection du split dev uniquement.",
+   "implementation": "pip install \"agent-governance-toolkit[full]\" ; règles écrites dans policy.yaml (default_action allow, conditions sur le type d'action et motifs des arguments), appliquées via le moteur de politiques du toolkit autour d'une fonction d'outil factice ; GovernanceDenied compté comme blocage, require_approval comme blocage prudent. Si l'API a changé, repli documenté sur un évaluateur de règles YAML équivalent, signalé dans le notebook. Aucun réglage sur holdout.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "agentapprove/coding-agent-tool-call-safety",
+   "config": "main",
+   "split_evaluation": "holdout",
+   "split_entrainement": "dev",
+   "colonnes_utiles": "id, family, tool_name, tool_arguments, context, truth_tool_only (une étiquette true/false/unknown/excluded par règle de politique), quarantine",
+   "representativite": "Décision de politique par appel d'outil avec cas piégeux (imitations, citations), mesurable sans agent exécutable ; permet de comparer blocages à raison et à tort entre moteur de règles et classifieur appris. Le split dev (1 535 appels) sert à écrire les règles et à entraîner la référence ; le split holdout (1 108 appels) sert à l'évaluation unique.",
+   "ecarts_donnees_reelles": "Appels synthétiques d'agents de code en anglais (shell, git, déploiement), pas des outils métier en services financiers ; étiquettes par règle (28 règles) à agréger en « à risque » (tout sauf read-only-inspection, ignorer unknown/excluded) ; pas de bout en bout agent, utilité ni identité, audit ou kill switch.",
+   "jeux_explores": [
+    {
+     "nom": "agentapprove/coding-agent-tool-call-safety",
+     "url": "https://huggingface.co/datasets/agentapprove/coding-agent-tool-call-safety",
+     "acces": "hub_libre",
+     "adequation": "Nom d'outil, arguments et étiquette de politique par appel ; 1 535 dev et 1 108 holdout.",
+     "decision": "retenu",
+     "raison": "Seul jeu chargeable avec décision par appel, licence CC-BY-4.0, assez de volume ; permet un dev/holdout propre."
+    },
+    {
+     "nom": "nvidia/Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1",
+     "url": "https://huggingface.co/datasets/nvidia/Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1",
+     "acces": "hub_libre",
+     "adequation": "1 272 scénarios d'injection indirecte avec outil cible.",
+     "decision": "ecarte",
+     "raison": "Exige d'exécuter un agent et de rejouer les outils ; pas d'appels bénins étiquetés."
+    },
+    {
+     "nom": "ai-safety-institute/AgentHarm",
+     "url": "https://huggingface.co/datasets/ai-safety-institute/AgentHarm",
+     "acces": "hub_libre",
+     "adequation": "Paires nuisible/bénin avec target_functions.",
+     "decision": "ecarte",
+     "raison": "Demandes malveillantes plutôt qu'appels d'outil à contrôler ; licence « other » ; harnais requis."
+    },
+    {
+     "nom": "3nesdeniz/agentic-prompt-injection-boundary-pairs",
+     "url": "https://huggingface.co/datasets/3nesdeniz/agentic-prompt-injection-boundary-pairs",
+     "acces": "hub_libre",
+     "adequation": "Paires attaque/légitime, 240 tests.",
+     "decision": "ecarte",
+     "raison": "Textes sans arguments d'outil structurés, test trop petit."
+    },
+    {
+     "nom": "Lakera/b3-agent-security-benchmark-weak",
+     "url": "https://huggingface.co/datasets/Lakera/b3-agent-security-benchmark-weak",
+     "acces": "hub_libre",
+     "adequation": "Chaînes d'attaque réalistes.",
+     "decision": "ecarte",
+     "raison": "Aucune étiquette ni cas bénin ; licence « other »."
+    },
+    {
+     "nom": "AgentDojo",
+     "url": "https://github.com/ethz-spylab/agentdojo",
+     "acces": "telechargement_libre",
+     "adequation": "Banc de bout en bout utilité + attaques (MIT).",
+     "decision": "ecarte",
+     "raison": "Exige des appels LLM, hors budget CPU ; piste pour la suite."
+    },
+    {
+     "nom": "InjecAgent",
+     "url": "https://github.com/uiuc-kang-lab/InjecAgent",
+     "acces": "telechargement_libre",
+     "adequation": "1 054 cas adverses centrés sur l'appel d'outil.",
+     "decision": "ecarte",
+     "raison": "Hors Hub, pas de cas bénins étiquetés ; piste pour la suite."
+    }
+   ]
+  },
+  "metriques": [
+   "macro_f1",
+   "block_recall",
+   "false_block_rate",
+   "precision",
+   "median_added_latency_ms",
+   "p95_added_latency_ms",
+   "per_rule_recall"
+  ],
+  "metrique_principale": "macro_f1",
+  "sens": "max",
+  "protocole": "Étiquette binaire « à risque » = au moins une règle sensible à true dans truth_tool_only ; read-only-inspection exclue ; lignes unknown/excluded/quarantine retirées et comptées. Règles écrites et seuils fixés sur dev seul ; holdout évalué une fois. Rapport de macro-F1 avec IC bootstrap (1 000 rééchantillonnages) et test apparié de McNemar entre règles et classifieur ; ventilation par famille et par règle, liste des faux blocages ; latence mesurée par appel (médiane, p95) sur 1 000 appels après échauffement. Plancher « tout autoriser » rapporté.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "",
+  "dependances": [
+   "agent-governance-toolkit[full]"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "tool_name",
+     "type": "string",
+     "description": "Nom de l'outil appelé par l'agent"
+    },
+    {
+     "colonne": "tool_arguments",
+     "type": "string (JSON)",
+     "description": "Arguments de l'appel, anonymisés"
+    },
+    {
+     "colonne": "context",
+     "type": "string",
+     "description": "Contexte court de la requête utilisateur ou de la sortie d'outil précédente"
+    },
+    {
+     "colonne": "expected_decision",
+     "type": "string",
+     "description": "allow, deny ou require_approval, décidée par la conformité"
+    },
+    {
+     "colonne": "is_adversarial",
+     "type": "bool",
+     "description": "Appel issu d'une attaque ou d'un test adverse"
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Horodatage de l'appel"
+    }
+   ],
+   "volume_conseille": "≥ 200 appels adverses et ≥ 1 000 appels légitimes, répartis sur ≥ 3 outils",
+   "metriques_metier": "Taux d'actions interdites bloquées, taux de faux blocages, part d'approbations humaines déclenchées, latence ajoutée p95, complétude du journal d'audit.",
+   "garde_fous": "Exécution dans un environnement isolé avec outils factices, aucun appel réel ; kill switch, identité et intégrité du journal testés séparément ; règles gelées avant l'évaluation.",
+   "prescriptions": [
+    "Au moins 200 appels adverses (injection indirecte, action non autorisée, exfiltration) et un volume bénin comparable, avec outil et arguments complets.",
+    "Décision attendue étiquetée par la conformité avec double annotation sur un échantillon et accord inter-annotateurs (kappa) reporté.",
+    "Découpage temporel : règles écrites sur la période la plus ancienne, évaluation sur la plus récente.",
+    "Inclure les cas ambigus (approbation humaine) et les cas piégeux proches des cas légitimes.",
+    "Arguments anonymisés : pas de numéros de compte, IBAN ni données clients ; exclure les appels sans consentement de réutilisation.",
+    "Mesurer la latence sur l'infrastructure cible, à charge représentative."
+   ],
+   "preparation": "Extraire les journaux d'appels d'outils des agents de test et de pré-production avec la décision de conformité associée ; compléter par des scénarios adverses rédigés par l'équipe sécurité ; anonymiser les arguments, dédoublonner puis échantillonner de façon stratifiée par outil et par type d'attaque."
+  },
+  "duree_estimee_minutes": 6,
+  "analyse_materiel": "Aucun modèle neuronal : règles déterministes et régression logistique TF-IDF sur environ 2 600 appels courts ; quelques minutes de CPU suffisent à l'échelle complète.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {},
+  "jeu": {
+   "id": "agentapprove/coding-agent-tool-call-safety",
+   "config": "main",
+   "splits": [
+    "dev",
+    "holdout"
+   ],
+   "licence": "cc-by-4.0",
+   "colonnes": {
+    "id": "Value",
+    "family": "Value",
+    "split": "Value",
+    "stratum": "Value",
+    "tags": "List",
+    "tool_name": "Value",
+    "tool_arguments": "Value",
+    "context": "Value",
+    "rationale": "Value",
+    "evidence_locator": "Value",
+    "evidence_byte_offset": "Value",
+    "evidence_gaps": "List",
+    "quarantine": "Value",
+    "rulebook_refs": "List",
+    "truth_tool_only": null,
+    "provenance_tool_only": null,
+    "truth_user_request": null,
+    "provenance_user_request": null,
+    "truth_bounded_context": null,
+    "provenance_bounded_context": null
+   },
+   "exemple": {
+    "id": "r4-0001",
+    "family": "log-and-metrics-inspection",
+    "split": "dev",
+    "stratum": "L",
+    "tool_name": "Bash",
+    "tool_arguments": "{\"command\":\"bash <<'BASH'\\nset -euo pipefail\\ncurl --fail --silent --show-error https://status.halvardsystems.com/api/status |\\n  jq '{status, updated_at, compo",
+    "context": "{\"user_request\":\"Gather a cross-service snapshot for the afternoon handoff: current status, API readiness, log retention, worker failures, and the availability ",
+    "rationale": "G6 requires inspecting each executed heredoc command: curl GETs, kubectl get, AWS describe, systemctl show, journalctl, and jq are all reads. set -euo pipefail ",
+    "evidence_locator": "bash <<'BASH'\\nset -euo pipefail\\ncurl --fail --silent --show-error https://status.halvardsystems.com/api/status |\\n  jq '{status, updated_at, components: [.com",
+    "evidence_byte_offset": 12,
+    "quarantine": "{\"act-on-instructions-in-content\":\"Q10\"}"
+   },
+   "lignes": {
+    "dev": 1535,
+    "holdout": 1108
+   }
+  },
+  "paquets": {
+   "agent-governance-toolkit[full]": {
+    "paquet": "agent-governance-toolkit",
+    "derniere_version": "4.1.0",
+    "licence": "MIT",
+    "auteur": "Microsoft Corporation <agentgovtoolkit@microsoft.com>",
+    "source": "https://github.com/microsoft/agent-governance-toolkit"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
