@@ -5,10 +5,10 @@
  "depot": "20261213_agent_governance_toolkit_tool_call_policy",
  "titre": "Un moteur de règles déclaratives par appel d'outil bloque-t-il mieux les appels à risque qu'un classifieur appris, et à quelle latence ?",
  "debut": "2026-12-13T02:00:31Z",
- "maj": "2026-12-13T02:29:46Z",
- "statut": "en_cours",
+ "maj": "2026-12-13T02:29:52Z",
+ "statut": "valide",
  "etape": "publication",
- "detail": "dépôt public créé seulement si l'expérience est validée",
+ "detail": "",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -51,12 +51,56 @@
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-13T02:29:46Z",
-   "fin": null
+   "fin": "2026-12-13T02:29:52Z"
   }
  ],
- "progression": 0.967,
- "estimation_fin": "2026-12-13T02:31:46Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261213_agent_governance_toolkit_tool_call_policy",
+  "depot": "20261213_agent_governance_toolkit_tool_call_policy",
+  "en_bref": "Les règles écrites à la main font nettement moins bien que le classifieur appris et laissent passer beaucoup d'appels à risque. Le toolkit n'a pas été testé lui-même, car son moteur a refusé la politique. Aucune des deux approches n'est satisfaisante.",
+  "synthese": "macro_f1 : Politique YAML déterministe (Agent Governance Toolkit) 0,577 contre 0,156 pour Plancher « tout autoriser » (1021 exemples, CPU, 4 cœurs).",
+  "metrique_principale": "macro_f1",
+  "libelle_metrique": "macro-F1",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "Classifieur TF-IDF + régression logistique",
+    "role": "reference",
+    "valeur": 0.7877862326498979,
+    "ic95": [
+     0.7537456706511148,
+     0.8227282829124649
+    ]
+   },
+   {
+    "nom": "Politique YAML déterministe (Agent Governance Toolkit)",
+    "role": "nouvelle",
+    "valeur": 0.5774085235411203,
+    "ic95": [
+     0.5452284183502881,
+     0.612589946502128
+    ]
+   },
+   {
+    "nom": "Plancher « tout autoriser »",
+    "role": "reference",
+    "valeur": 0.15619834710743802,
+    "ic95": [
+     0.1391231028667791,
+     0.1739482200647249
+    ]
+   }
+  ],
+  "n_exemples": 1021,
+  "jeu": "agentapprove/coding-agent-tool-call-safety",
+  "materiel": "CPU, 4 cœurs",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
