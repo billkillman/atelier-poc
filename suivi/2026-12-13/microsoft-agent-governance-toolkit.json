@@ -5,10 +5,10 @@
  "depot": "20261213_agent_governance_toolkit_tool_call_policy",
  "titre": "Un moteur de règles déclaratives par appel d'outil bloque-t-il mieux les appels à risque qu'un classifieur appris, et à quelle latence ?",
  "debut": "2026-12-13T02:00:31Z",
- "maj": "2026-12-13T02:29:01Z",
+ "maj": "2026-12-13T02:29:46Z",
  "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "etape": "publication",
+ "detail": "dépôt public créé seulement si l'expérience est validée",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,19 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-13T02:29:01Z",
-   "fin": null
+   "fin": "2026-12-13T02:29:46Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-13T02:29:46Z",
    "fin": null
   }
  ],
- "progression": 0.951,
- "estimation_fin": "2026-12-13T02:32:01Z",
+ "progression": 0.967,
+ "estimation_fin": "2026-12-13T02:31:46Z",
  "resultat": null
 }
