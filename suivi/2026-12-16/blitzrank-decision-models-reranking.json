@@ -5,11 +5,11 @@
  "depot": "20261216_decision_model_reranking_french",
  "titre": "Un modèle de décision ouvert de 2 Md reranke-t-il le français aussi bien qu'un cross-encoder dédié ?",
  "debut": "2026-12-16T00:13:25Z",
- "maj": "2026-12-16T00:51:51Z",
+ "maj": "2026-12-16T00:56:37Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
- "iteration": 1,
+ "detail": "itération 2 sur 3 : correction du notebook faite",
+ "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
  "etapes": [
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.102,
- "estimation_fin": "2026-12-16T06:10:36Z",
+ "progression": 0.108,
+ "estimation_fin": "2026-12-16T06:36:36Z",
  "resultat": null
 }
