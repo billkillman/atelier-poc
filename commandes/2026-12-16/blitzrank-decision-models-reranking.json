@@ -1,0 +1,390 @@
+{
+ "version": 1,
+ "jour": "2026-12-16",
+ "sujet_id": "blitzrank-decision-models-reranking",
+ "depot": "20261216_decision_model_reranking_french",
+ "fiche": {
+  "sujet_id": "blitzrank-decision-models-reranking",
+  "titre": "Des modèles de décision par API reranquent aussi bien que Cohere et Voyage, pour environ moitié moins cher",
+  "en_une_phrase": "Utilisés sans fine-tuning, des modèles de décision hébergés égalent ou dépassent deux rerankers commerciaux à 52–59 % de leur coût d'API. Évaluation hors français, avec un candidat plus lent.",
+  "probleme": "Un reranker réordonne les documents retournés par une première recherche. Les rerankers hébergés coûtent cher, et les LLM génératifs qui produisent un classement sont lents et coûteux. Les auteurs testent si des modèles de décision font mieux, sans entraînement spécifique.",
+  "comment_ca_marche": "Un **modèle de décision** ne génère pas de texte : il renvoie des probabilités sur des options imposées (ici, des niveaux de pertinence).\n\n1. Une recherche classique (BM25, tri par mots-clés) remonte 100 candidats.\n2. Le planificateur **BlitzRank++** découpe ces candidats en fenêtres de 10 ou 20 documents. Les premières fenêtres, disjointes, sont envoyées en parallèle.\n3. Pour chaque candidat de la fenêtre, le modèle donne une probabilité sur quatre niveaux, de 0 (non pertinent) à 3 (parfait). Leur espérance donne un score.\n4. Chaque comparaison crée des préférences « A avant B ». Si elles se contredisent (cycle), BlitzRank++ écarte la préférence la plus faible, seulement si l'écart de score dépasse une marge propre au modèle ; sinon, les candidats restent à égalité.\n5. Des fenêtres supplémentaires, choisies selon les résultats déjà obtenus, affinent le top 10.",
+  "demarche_experimentale": "Six modèles de décision, deux LLM génératifs et quatre rerankers pointwise (qui notent chaque document isolément) rerankent le top 100 de BM25 sur 24 jeux de données (3 381 requêtes). Réglages choisis sur TREC DL, puis figés ailleurs.",
+  "resultats": [
+   {
+    "metrique": "nDCG@10 moyen sur 4 benchmarks (plus haut = mieux)",
+    "valeur": "pplx-decider 54,4",
+    "comparaison": "Cohere Rerank 5 Pro 52,6 ; Voyage rerank-3 53,8 ; BM25 33,7",
+    "conditions": "Moyenne de TREC DL, BEIR, BRIGHT, Mr. TyDi ; une exécution par modèle ; Drex Max meilleur à 54,9",
+    "citation": "the cheapest tested decision model, pplx-decider, exceeds Cohere Rerank 5 Pro and Voyage rerank-3, two hosted pointwise rerankers from fall 2026, by 1.8 and 0.6 points in four-benchmark average nDCG@10, respectively, at only 59% and 52% of their API cost."
+   },
+   {
+    "metrique": "nDCG@10 moyen face aux LLM génératifs",
+    "valeur": "Décision 53,0–54,9",
+    "comparaison": "GPT-6 Luna 53,6 ; Claude Haiku 5.5 51,4",
+    "conditions": "Même planificateur BlitzRank++ ; tous les modèles de décision coûtent moins cher que ces deux baselines",
+    "citation": "All six decision models cost less per query than either generative baseline, and five also achieve higher average effectiveness."
+   },
+   {
+    "metrique": "Gain de la marge anti-cycle (nDCG@10 sur TREC DL)",
+    "valeur": "+0,2 à +0,5 pt",
+    "comparaison": "Politique d'origine de BlitzRank (cycles traités comme égalités)",
+    "conditions": "512 tokens par texte ; écart-type sur cinq exécutions de 0,0 à 0,1 pt pour les modèles de décision",
+    "citation": "The selected margins (bold in Table 3b) improve mean nDCG@10 by 0.2–0.5 points, modest gains that exceed the decision models' five-run standard deviations"
+   }
+  ],
+  "limites": [
+   "Les auteurs signalent que les données d'entraînement non divulguées empêchent de garantir que les exemples d'évaluation étaient inconnus des modèles (contamination possible).",
+   "Aucun test en français : Mr. TyDi couvre arabe, russe, coréen, thaï, télougou et swahili. Les écarts sont faibles (0,6 point face à Voyage) ; une seule exécution par modèle et par jeu.",
+   "Les rerankers hébergés restent plus rapides (une seule étape). Les auteurs n'ont pas mesuré la latence sous limites de débit réalistes ; le coût est celui d'API tierces."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "+1,8 pt",
+    "libelle": "nDCG@10 moyen de pplx-decider face à Cohere Rerank 5 Pro (plus haut = mieux)"
+   },
+   {
+    "valeur": "52–59 %",
+    "libelle": "coût d'API de pplx-decider rapporté à Voyage rerank-3 (52 %) et Cohere (59 %)"
+   },
+   {
+    "valeur": "2,4–2,6 étapes",
+    "libelle": "étapes séquentielles moyennes avec fenêtres de 20 candidats, contre 1 pour les rerankers classiques"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "pplx-decider dépasse Cohere Rerank 5 Pro de 1,8 point et Voyage rerank-3 de 0,6 point en nDCG@10 moyen, à 59 % et 52 % de leur coût d'API.",
+    "citation": "exceeds Cohere Rerank 5 Pro and Voyage rerank-3, two hosted pointwise rerankers from fall 2026, by 1.8 and 0.6 points in four-benchmark average nDCG@10, respectively, at only 59% and 52% of their API cost."
+   },
+   {
+    "affirmation": "Les rerankers hébergés pointwise restent plus rapides que toute configuration de décision planifiée.",
+    "citation": "Figure 1b shows that both hosted pointwise rerankers are faster than every scheduled decision configuration."
+   },
+   {
+    "affirmation": "Le scoring par grades en contexte partagé est la formulation recommandée, avec des fenêtres de 10 à 20 candidats.",
+    "citation": "Shared-context graded scoring is our recommended formulation: ten-candidate windows maximize DL effectiveness for all six decision models, while cost-aware selection favors ten or twenty."
+   },
+   {
+    "affirmation": "Les données d'entraînement non divulguées empêchent de confirmer que les exemples d'évaluation étaient inconnus des modèles.",
+    "citation": "undisclosed training data prevent confirming that all evaluation examples were unseen."
+   },
+   {
+    "affirmation": "Mr. TyDi couvre six langues, dont aucune n'est le français.",
+    "citation": "Mr. TyDi v1.1 contributes 200 test queries from each of six languages: Arabic, Russian, Korean, Thai, Telugu, and Swahili"
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Modèle de décision",
+    "definition": "Modèle qui ne génère pas de texte mais renvoie des probabilités sur des options imposées (choix, grades, oui/non). Aussi appelé modèle « System One »."
+   },
+   {
+    "terme": "Reranker",
+    "definition": "Second étage d'une recherche : réordonne les documents remontés par une première recherche rapide pour mettre les plus pertinents en tête."
+   },
+   {
+    "terme": "nDCG@10",
+    "definition": "Mesure de qualité du classement des 10 premiers résultats, qui récompense les documents pertinents placés haut. Entre 0 et 100 ici ; plus haut = mieux."
+   },
+   {
+    "terme": "BM25",
+    "definition": "Méthode classique de recherche par mots-clés, rapide et sans apprentissage, utilisée ici comme première recherche et comme repère de base."
+   },
+   {
+    "terme": "Reranker pointwise",
+    "definition": "Reranker qui note chaque document indépendamment, sans voir les autres ; parallélisable donc rapide."
+   },
+   {
+    "terme": "Reranking listwise",
+    "definition": "Les documents sont jugés ensemble, par fenêtres, pour mieux les comparer ; demande un planificateur pour combiner les fenêtres."
+   },
+   {
+    "terme": "BlitzRank++",
+    "definition": "Version améliorée par les auteurs d'un planificateur de comparaisons : choisit les fenêtres, lance les premières en parallèle et résout les contradictions avec une marge de score."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "BlitzRank++ with Decision Models: Effective Reranking at Lower Cost",
+    "url": "https://arxiv.org/abs/2612.22833",
+    "type": "primaire",
+    "date": "2026-12-14"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-14",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un modèle de décision ouvert de 2 Md reranke-t-il le français aussi bien qu'un cross-encoder dédié ?",
+  "hypothese": "En scorant par grades 0–3 des fenêtres de 10 candidats, le modèle de décision de 2 Md obtient un nDCG@10 supérieur d'au moins 2 points à l'ordre initial et à moins de 3 points de BAAI/bge-reranker-v2-m3, à la fois sur MIRACL-FR-Reranking et sur FiQA français.",
+  "reference": {
+   "nom": "Cross-encoder bge-reranker-v2-m3 et bi-encoder Solon",
+   "description": "Reranker pointwise multilingue qui note chaque paire requête-passage, et bi-encoder français par similarité cosinus. L'ordre initial du pool sert de plancher.",
+   "implementation": "sentence-transformers : CrossEncoder(\"BAAI/bge-reranker-v2-m3\", max_length=512) ; SentenceTransformer(\"OrdalieTech/Solon-embeddings-large-0.1\") avec les préfixes de requête de sa fiche ; BM25 (rank-bm25) pour produire le pool FiQA.",
+   "modeles_hf": [
+    "BAAI/bge-reranker-v2-m3",
+    "OrdalieTech/Solon-embeddings-large-0.1"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Scoring par grades en fenêtres avec un modèle de décision",
+   "description": "Chaque fenêtre de 10 candidats est donnée au modèle de décision dans le même contexte. Une question de type score à 4 niveaux de pertinence (0 à 3) par candidat renvoie des probabilités, dont l'espérance donne le score. Les fenêtres sont fusionnées par moyenne, sans résolution de cycles.",
+   "implementation": "Échelle complète : paquet PyPI decider-ai (>=1.4.0) avec torch, transformers>=5 et flash-linear-attention ; `from decider.infer import Decider; Decider(\"Mapika/decider-2b\").decide(state, questions)`. State = requête + candidats numérotés tronqués à 256 tokens ; une question de score par candidat avec la légende des 4 niveaux ; espérance = somme des grades pondérés par leur probabilité. Un pool de 14 candidats ou moins forme une fenêtre ; sinon fenêtres de 10 avec chevauchement de 5 et moyenne des scores. Sandbox : paquet bev-decider, `from bev_decider import load; load().decide(state, questions)` (questions de type score avec liste criteria), même fenêtrage.",
+   "modeles_hf": [
+    "Mapika/decider-2b"
+   ],
+   "modeles_hf_sandbox": [
+    "avbiswas/bev-decider-0.4B"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "OrdalieTech/MIRACL-FR-Reranking-benchmark",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "",
+   "colonnes_utiles": "query, positive, negative (MIRACL-FR). Second jeu : tomaarsen/NanoBEIR-fr, configs queries, corpus et qrels, split NanoFiQA2018 (_id, text, query-id, corpus-id).",
+   "representativite": "Reranking de passages français avec pools de positifs et de négatifs. NanoFiQA2018 en français ajoute un domaine financier, avec un top-20 BM25 produit sur le corpus réduit.",
+   "ecarts_donnees_reelles": "Pools de 3 à 14 candidats (MIRACL) au lieu de 100. Qrels binaires, sans grades. Wikipédia et BEIR probablement vus par les modèles. FiQA traduit automatiquement, avec seulement 50 requêtes. Aucun document réglementaire de services financiers.",
+   "jeux_explores": [
+    {
+     "nom": "OrdalieTech/MIRACL-FR-Reranking-benchmark",
+     "url": "https://huggingface.co/datasets/OrdalieTech/MIRACL-FR-Reranking-benchmark",
+     "acces": "hub_libre",
+     "adequation": "343 requêtes françaises avec positifs et négatifs prêts pour le reranking.",
+     "decision": "retenu",
+     "raison": "Chargeable, assez de requêtes pour voir un écart de quelques points ; domaine encyclopédique."
+    },
+    {
+     "nom": "tomaarsen/NanoBEIR-fr",
+     "url": "https://huggingface.co/datasets/tomaarsen/NanoBEIR-fr",
+     "acces": "hub_libre",
+     "adequation": "Corpus réduit permettant un top-k BM25 ; le sous-jeu FiQA est financier.",
+     "decision": "retenu",
+     "raison": "Seul jeu financier français libre avec qrels ; 50 requêtes et traduction automatique."
+    },
+    {
+     "nom": "lyon-nlp/mteb-fr-reranking-syntec-s2p",
+     "url": "https://huggingface.co/datasets/lyon-nlp/mteb-fr-reranking-syntec-s2p",
+     "acces": "hub_libre",
+     "adequation": "Reranking sur texte contractuel français.",
+     "decision": "ecarte",
+     "raison": "Très petit, droit du travail."
+    },
+    {
+     "nom": "mteb/MIRACLRetrieval",
+     "url": "https://huggingface.co/datasets/mteb/MIRACLRetrieval",
+     "acces": "hub_libre",
+     "adequation": "Corpus Wikipédia complet pour un vrai top-100.",
+     "decision": "ecarte",
+     "raison": "Indexation trop lourde pour le budget."
+    },
+    {
+     "nom": "vidore/vidore_v3_finance_fr",
+     "url": "https://huggingface.co/datasets/vidore/vidore_v3_finance_fr",
+     "acces": "hub_libre",
+     "adequation": "Pages de rapports financiers français avec jugements.",
+     "decision": "ecarte",
+     "raison": "Conçu pour la recherche visuelle ; jugements par page, parsing markdown non vérifié."
+    },
+    {
+     "nom": "mteb/BSARDRetrieval",
+     "url": "https://huggingface.co/datasets/mteb/BSARDRetrieval",
+     "acces": "hub_libre",
+     "adequation": "Articles de loi, jugements d'experts.",
+     "decision": "ecarte",
+     "raison": "Licence non commerciale, droit belge, BM25 faible."
+    },
+    {
+     "nom": "Sowmipriya/french-reranking-hard-negatives",
+     "url": "https://huggingface.co/datasets/Sowmipriya/french-reranking-hard-negatives",
+     "acces": "hub_libre",
+     "adequation": "Données d'entraînement de rerankers.",
+     "decision": "ecarte",
+     "raison": "Licence de recherche non commerciale, recoupe mMARCO."
+    }
+   ]
+  },
+  "metriques": [
+   "ndcg_at_10",
+   "mrr_at_10",
+   "recall_at_1",
+   "latency_s_per_query"
+  ],
+  "metrique_principale": "ndcg_at_10",
+  "sens": "max",
+  "protocole": "MIRACL-FR (split test) : 200 requêtes à l'échelle complète, 100 en réduit ; pool positifs + négatifs mélangé aléatoirement (plancher = ordre aléatoire moyenné sur 20 tirages). NanoFiQA2018 français : 50 requêtes (20 en réduit), top-20 BM25 sur le corpus puis reranking. nDCG@10 et MRR@10 avec qrels binaires. Une passe par requête avec ordre de présentation tiré au hasard, puis un second ordre inversé sur 60 requêtes pour mesurer le biais de position. Intervalles bootstrap à 1 000 rééchantillonnages et test apparié entre méthodes ; latence par requête mesurée. Marge d'équivalence : 3 points.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Mapika/decider-2b (2 Md) est remplacé par avbiswas/bev-decider-0.4B (licence CC-BY-NC, validation seulement ; API bev_decider, même fenêtrage), avec fenêtres de 5 candidats tronqués à 100 tokens. Calcul GPU à l'échelle complète : une fenêtre ≈ 14 candidats × 130 tokens + questions ≈ 2 200 tokens, × 200 requêtes = 440 k tokens ; FiQA 2 fenêtres × 2 300 tokens × 50 requêtes = 230 k ; total 670 k ÷ 700 tok/s ≈ 16 min. S'y ajoutent cross-encoder et Solon ≈ 4 min et chargements ≈ 4 min, soit ≈ 24 min < 45. Un seul ordre de présentation sauf sur 60 requêtes.",
+  "dependances": [
+   "decider-ai>=1.4.0",
+   "flash-linear-attention",
+   "rank-bm25",
+   "bev-decider"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "query",
+     "type": "string",
+     "description": "Requête réelle ou question de conseiller, anonymisée"
+    },
+    {
+     "colonne": "passage_id",
+     "type": "string",
+     "description": "Identifiant du passage candidat"
+    },
+    {
+     "colonne": "passage_text",
+     "type": "string",
+     "description": "Texte du passage (procédure, modèle de réponse, article)"
+    },
+    {
+     "colonne": "relevance",
+     "type": "int",
+     "description": "Pertinence jugée par un expert, de 0 à 3"
+    },
+    {
+     "colonne": "first_stage_rank",
+     "type": "int",
+     "description": "Rang du passage dans la recherche initiale"
+    }
+   ],
+   "volume_conseille": "300 à 1 000 requêtes avec 20 à 100 passages candidats jugés chacune.",
+   "metriques_metier": "nDCG@10, taux de réponse correcte dans le top 3, latence p95 par requête, coût de calcul par 1 000 requêtes, gain face à la recherche initiale seule.",
+   "garde_fous": "Modèle exécuté sur site uniquement ; aucune requête client réelle envoyée à une API tierce ; jugements d'experts conservés avec traçabilité ; pas de document confidentiel dans les exemples publiés.",
+   "prescriptions": [
+    "Au moins 300 requêtes jugées pour détecter un écart de 2 points de nDCG@10.",
+    "Jugements gradués 0–3 par deux experts sur un échantillon de 100 requêtes, accord mesuré (kappa pondéré ≥ 0,6).",
+    "Candidats issus de la recherche initiale réellement utilisée (hybride si applicable), avec négatifs difficiles et au moins un positif retrouvé par requête.",
+    "Requêtes tirées sur au moins six mois, sans doublon entre requêtes de développement et de test.",
+    "Passages découpés comme en production, textes en UTF-8, 512 tokens au plus.",
+    "Retirer tout identifiant client des requêtes et passages avant évaluation."
+   ],
+   "preparation": "Prélever des requêtes réelles de conseillers ou de clients, rejouer la recherche initiale pour obtenir le top 50, faire juger les candidats par des experts métier sur une échelle de 0 à 3, puis anonymiser et exporter requêtes, passages et jugements."
+  },
+  "duree_estimee_minutes": 300,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "BAAI/bge-reranker-v2-m3": {
+    "id": "BAAI/bge-reranker-v2-m3",
+    "sha": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "tache": "text-classification",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 567755777,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "OrdalieTech/Solon-embeddings-large-0.1": {
+    "id": "OrdalieTech/Solon-embeddings-large-0.1",
+    "sha": "9f6465f6ea2f6d10c6294bc15d84edf87d47cdef",
+    "tache": "feature-extraction",
+    "bibliotheque": "transformers",
+    "parametres": 559890432,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "Mapika/decider-2b": {
+    "id": "Mapika/decider-2b",
+    "sha": "7614a6c7ea5a047aa7d7bcfb1a0015469381c3e3",
+    "tache": "text-classification",
+    "bibliotheque": null,
+    "parametres": 1881825088,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   },
+   "avbiswas/bev-decider-0.4B": {
+    "id": "avbiswas/bev-decider-0.4B",
+    "sha": "cf5138b5b465343d09c3b4fbd71eaca36d989d34",
+    "tache": "text-classification",
+    "bibliotheque": "bev-decider",
+    "parametres": 477566976,
+    "licence": "cc-by-nc-4.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "OrdalieTech/MIRACL-FR-Reranking-benchmark",
+   "config": "default",
+   "splits": [
+    "test"
+   ],
+   "licence": null,
+   "colonnes": {
+    "query": "Value",
+    "positive": "List",
+    "negative": "List"
+   },
+   "exemple": {
+    "query": "Qu'est-ce que c'est une famille patricienne?"
+   },
+   "lignes": {
+    "test": 343
+   }
+  },
+  "paquets": {
+   "decider-ai>=1.4.0": {
+    "paquet": "decider-ai",
+    "derniere_version": "1.10.0",
+    "licence": "",
+    "auteur": "Mark Marosi",
+    "source": "https://github.com/Mapika/decider"
+   },
+   "flash-linear-attention": {
+    "paquet": "flash-linear-attention",
+    "derniere_version": "0.6.1",
+    "licence": "",
+    "auteur": "Songlin Yang <yangsl66@mit.edu>, Yu Zhang <yzhang.cs@outlook",
+    "source": "https://github.com/fla-org/flash-linear-attention"
+   },
+   "rank-bm25": {
+    "paquet": "rank-bm25",
+    "derniere_version": "0.2.2",
+    "licence": "Apache2.0",
+    "auteur": "D. Brown",
+    "source": "https://github.com/dorianbrown/rank_bm25"
+   },
+   "bev-decider": {
+    "paquet": "bev-decider",
+    "derniere_version": "0.2.1",
+    "licence": "",
+    "auteur": "Avishek Biswas",
+    "source": "https://github.com/avbiswas/bev-decider"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}

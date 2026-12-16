@@ -1,0 +1,416 @@
+{
+ "version": 1,
+ "jour": "2026-12-16",
+ "sujet_id": "decision-models-benchmark-som-ouverts-locaux",
+ "depot": "20261216_decision_model_camembert_intents_fr",
+ "fiche": {
+  "sujet_id": "decision-models-benchmark-som-ouverts-locaux",
+  "titre": "Deux modèles de décision ouverts de 27 Md égalent Jev hébergé sur textes réglementés, en anglais et en oui/non",
+  "en_une_phrase": "Deux modèles de décision ouverts de 27 Md de paramètres, exécutés en local, égalent Jev (API) en qualité de classement sur 13 jeux réglementés. Tout est en anglais, en oui/non, sans test sur le français.",
+  "probleme": "Un modèle de décision répond à une question sur un texte par une réponse typée (oui/non avec probabilité) en un appel. Jev est hébergé par TypeSafe. Sur des textes sensibles, qui ne peuvent pas quitter l'entreprise, un équivalent ouvert et local peut-il le remplacer ?",
+  "comment_ca_marche": "Un « System One model » (SOM, modèle de décision) part d'un LLM généraliste, puis est fine-tuné sur des questions avec réponses connues.\n\n1. On donne au modèle une question avec des critères explicites pour « oui » et « non », plus le texte à juger.\n2. En une seule passe, il lit les scores qu'il attribue à chaque option. Il ne génère pas de texte.\n3. Il renvoie la probabilité de « oui », entre 0 et 1.\n4. Pour obtenir une réponse oui/non, on compare cette probabilité à un seuil. 0,5 par défaut.\n\nCertains SOM sont distillés : un LLM plus gros fournit une partie des réponses d'entraînement. Les plus petits (moins de 1 Md) reposent sur des encodeurs, des modèles qui lisent le texte sans en générer.",
+  "demarche_experimentale": "Un auteur seul compare huit modèles (Jev et sept ouverts de 0,3 à 27 Md) sur 13 jeux publics (27 740 items). Les questions sont figées et chaque item est posé deux fois. Des articles postérieurs aux modèles servent de contrôle de mémorisation.",
+  "resultats": [
+   {
+    "metrique": "AUROC moyen sur 13 jeux (0,5 = hasard, 1 = parfait)",
+    "valeur": "Decider 0,930 ; InnerJev 0,924 ; Jev 0,928",
+    "comparaison": "Écart poolé vs Jev : +0,001 (IC95 −0,012 à +0,013) pour Decider, −0,005 (−0,016 à +0,006) pour InnerJev",
+    "conditions": "Modèles ouverts de 27 Md, questions oui/non figées, marge d'équivalence ±0,05",
+    "citation": "Two open 27B SOMs matched Jev on the pooled area under the ROC curve (AUROC), with a difference of +0.001 (95% CI -0.012 to +0.013) for Decider and -0.005 (-0.016 to +0.006) for InnerJev."
+   },
+   {
+    "metrique": "AUROC moyen, modèles plus petits",
+    "valeur": "9 Md : 0,896 et 0,894 ; moins de 1 Md : 0,691 et 0,629",
+    "comparaison": "Jev : 0,928",
+    "conditions": "13 jeux principaux, première passe",
+    "citation": "the open 9B SOMs reached 0.896 (Nimble-9B) and 0.894 (Clef-flash"
+   },
+   {
+    "metrique": "Répétabilité et coût pour 1 000 items",
+    "valeur": "Jev : 1,06 % de labels changés, 0,017 $ ; ouverts : 0 %, 0,05 à 0,12 $",
+    "comparaison": "Jev est 3 à 7 fois moins cher que le local",
+    "conditions": "A100 80 Go à 3,43 $/h, batch 1, hors coût d'installation et de maintenance",
+    "citation": "This gives USD 0.05 to 0.12 per 1,000 items for a locally hosted open SOM and USD 0.017 for Jev, which is therefore 3 to 7 times cheaper."
+   }
+  ],
+  "limites": [
+   "Oui/non uniquement, textes anglais, 13 jeux publics probablement mémorisés. Les auteurs signalent que les résultats peuvent ne pas valoir pour des classes multiples ; rien sur le français ni sur ~300 classes.",
+   "Un seul jeu postérieur à tous les modèles (66 items, clés écrites par un LLM sans relecture humaine). Tous les modèles ≥ 9 Md atteignent 0,99 : le test ne discrimine pas (aveu des auteurs).",
+   "Le seuil 0,5 est peu fiable : un seuil calé sur un autre jeu fait perdre en médiane 2,6 à 7,7 points d'exactitude. Les erreurs sont aussi très corrélées : enchaîner deux SOM apporte peu."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "+0,001",
+    "libelle": "écart d'AUROC entre Decider (27 Md, local) et Jev (API), sur 13 jeux ; 0 = égalité"
+   },
+   {
+    "valeur": "1,06 %",
+    "libelle": "réponses oui/non de Jev qui changent entre deux appels identiques ; 0 % pour les modèles locaux"
+   },
+   {
+    "valeur": "46 à 98 %",
+    "libelle": "erreurs de Jev que les modèles ouverts de 9 Md ou plus répètent aussi"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Decider et InnerJev (27 Md) égalent Jev en AUROC poolé sur 13 jeux, avec des écarts de +0,001 et −0,005.",
+    "citation": "Two open 27B SOMs matched Jev on the pooled area under the ROC curve (AUROC), with a difference of +0.001 (95% CI -0.012 to +0.013) for Decider and -0.005 (-0.016 to +0.006) for InnerJev."
+   },
+   {
+    "affirmation": "Jev change son label oui/non sur 1,06 % des requêtes identiques répétées ; les SOM locaux gardent tous leurs réponses.",
+    "citation": "Jev changed its yes or no answer on 314 items (1.06%, 95% CI 0.95% to 1.18%)"
+   },
+   {
+    "affirmation": "Les modèles ouverts de 9 Md ou plus répètent 46 à 98 % des erreurs de Jev, donc les enchaîner apporte peu.",
+    "citation": "Each open SOM above 9B parameters was also wrong on 46 to 98% of the items that Jev answered incorrectly"
+   },
+   {
+    "affirmation": "Un seuil calé sur un autre jeu de données dégrade l'exactitude, jusqu'à 67 points.",
+    "citation": "a threshold fitted on a different dataset reduced the accuracy by a median of 2.6 to 7.7%, and by up to 67%"
+   },
+   {
+    "affirmation": "Jev est 3 à 7 fois moins cher par item que le local, hors installation et maintenance.",
+    "citation": "USD 0.05 to 0.12 per 1,000 items for a locally hosted open SOM and USD 0.017 for Jev, which is therefore 3 to 7 times cheaper."
+   },
+   {
+    "affirmation": "L'étude ne porte que sur des questions oui/non ; les résultats peuvent ne pas valoir pour des classes multiples.",
+    "citation": "I evaluated yes/no questions only, hence my results may not hold for questions with several possible answers (e.g. class labels)."
+   },
+   {
+    "affirmation": "Les deux SOM de moins de 1 Md ne séparent pas fiablement oui et non.",
+    "citation": "the two SOMs under 1B parameters could not reliably separate yes from no, with a mean AUROC of 0.691 for laya-mlx and 0.629 for GLiNER2.5-Decide"
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "SOM (System One model)",
+    "definition": "Modèle qui répond à une question sur un texte par une réponse typée (oui/non, classe) avec probabilité, en un seul appel, sans générer de texte."
+   },
+   {
+    "terme": "Jev",
+    "definition": "SOM hébergé de TypeSafe AI, accessible par API, publié le 15 septembre 2026. Taille et base non divulguées."
+   },
+   {
+    "terme": "AUROC",
+    "definition": "Qualité de classement des probabilités : 0,5 = hasard, 1 = parfait. Indépendante du seuil de décision. Plus haut = mieux."
+   },
+   {
+    "terme": "Distillation",
+    "definition": "Entraîner un modèle à reproduire les réponses ou probabilités d'un modèle plus gros, le professeur."
+   },
+   {
+    "terme": "Encodeur",
+    "definition": "Petit modèle qui lit un texte et en produit une représentation, sans générer de texte. BERT et CamemBERT en sont."
+   },
+   {
+    "terme": "Platt scaling",
+    "definition": "Méthode qui recale des probabilités avec une régression logistique, pour qu'elles reflètent mieux la fréquence réelle de « oui »."
+   },
+   {
+    "terme": "Mémorisation",
+    "definition": "Le modèle a vu l'item pendant son entraînement et répond de mémoire plutôt que par raisonnement. On la contrôle avec des textes postérieurs au modèle."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Benchmarking hosted and local System One models on regulated and sensitive text",
+    "url": "https://arxiv.org/abs/2612.22646",
+    "type": "primaire",
+    "date": "2026-12-14"
+   },
+   {
+    "titre": "Dépôt du code d'évaluation system-one-eval",
+    "url": "https://github.com/shaman-narayanasamy/system-one-eval",
+    "type": "primaire",
+    "date": "2026-12-15"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-14",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un modèle de décision ouvert de 2 Md (choix parmi options) rivalise-t-il avec un CamemBERT fine-tuné sur des intentions françaises à classes proches ?",
+  "hypothese": "Sans aucun entraînement, le modèle de décision atteint une macro-F1 d'au moins 0,85 fois celle d'un CamemBERT fine-tuné sur 5 exemples par classe, reste à moins de 5 points de F1 d'un CamemBERT à 20 exemples par classe, et classe correctement au moins 50 % des intentions retirées de l'entraînement de l'encodeur (ajout de classe sans réentraîner) ; son ECE après recalibrage par température reste inférieur à 0,05.",
+  "reference": {
+   "nom": "CamemBERT / CamemBERTa fine-tunés",
+   "description": "Encodeurs français avec tête de classification, fine-tunés par supervision complète à plusieurs budgets d'étiquettes (5 et 20 par classe, puis tout le train).",
+   "implementation": "transformers AutoModelForSequenceClassification, max_length 64, lr 3e-5, 8 époques à 5 et 20 par classe, 4 époques sur tout le train, batch 32, bf16/fp16. Calibration par mise à l'échelle de température ajustée sur un lot de validation disjoint tiré du train. CamemBERT-base à tous les budgets, CamemBERTa v2 sur banking77_fr à plein budget.",
+   "modeles_hf": [
+    "almanach/camembert-base",
+    "almanach/camembertav2-base"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Modèle de décision ouvert à options dans la requête (Decider 2B)",
+   "description": "Modèle qui ne génère pas de texte : il lit le texte et la liste des classes dans la requête et renvoie une probabilité par option en une seule passe. Utilisé sans entraînement (zéro exemple), classes nommées de façon lisible.",
+   "implementation": "Paquet PyPI decider-ai (import decider) : Decider(\"Mapika/decider-2b\").decide(state, [{question, options}]) ; une question « choice » avec toutes les classes (77 ou 60 options) par texte. Les noms de classes viennent de mteb/banking77 (label_text) et de label_text de MASSIVE, mis en clair (underscores remplacés) ; description de tâche en français dans la question. Les probabilités servent à la macro-F1, à l'ECE (brute puis recalibrée par température sur le même lot de validation que l'encodeur) et au top-k. Le LoRA n'est pas évalué ici. Pour le substitut de sandbox, paquet bev-decider (même interface state/questions) via un adaptateur.",
+   "modeles_hf": [
+    "Mapika/decider-2b"
+   ],
+   "modeles_hf_sandbox": [
+    "avbiswas/bev-decider-0.4B"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "utterance, label (banking77_fr) ; noms de classes via mteb/banking77 (label_text). Second jeu : mteb/amazon_massive_intent config fr (text, label, label_text ; scénario = préfixe de label_text), splits train/validation/test.",
+   "representativite": "Requêtes de clients de services financiers en français, 77 intentions proches : bon proxy du routage à nombreuses classes proches. MASSIVE fr apporte l'arbre scénario → intention (60 classes, 18 parents) pour la cohérence parent/feuille et la simulation d'ajout de classes.",
+   "ecarts_donnees_reelles": "Traduction automatique donc français propre ; textes très courts, pas d'e-mails ni de pièces jointes ; 77 ou 60 classes au lieu de ~300 ; pas d'arbre dans banking77 ; noms de classes en anglais ; jeux probablement vus par les LLM (zéro-exemple optimiste) ; MASSIVE hors domaine financier.",
+   "jeux_explores": [
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "77 intentions de services financiers proches en français, 10 003 train / 3 080 test.",
+     "decision": "retenu",
+     "raison": "Le plus proche du routage visé ; traduit, plat et sans licence explicite."
+    },
+    {
+     "nom": "mteb/amazon_massive_intent",
+     "url": "https://huggingface.co/datasets/mteb/amazon_massive_intent",
+     "acces": "hub_libre",
+     "adequation": "60 intentions en arbre à 2 niveaux, noms de classes fournis, français.",
+     "decision": "retenu",
+     "raison": "Seul arbre français chargeable : cohérence parent/feuille et ajout de classe."
+    },
+    {
+     "nom": "mteb/banking77",
+     "url": "https://huggingface.co/datasets/mteb/banking77",
+     "acces": "hub_libre",
+     "adequation": "Noms de classes lisibles de Banking77.",
+     "decision": "retenu",
+     "raison": "Fournit les libellés des options à banking77_fr."
+    },
+    {
+     "nom": "mteb/MTOPIntentClassification",
+     "url": "https://huggingface.co/datasets/mteb/MTOPIntentClassification",
+     "acces": "hub_libre",
+     "adequation": "~113 intentions déséquilibrées, étiquettes entières sans nom.",
+     "decision": "ecarte",
+     "raison": "Pas de noms d'intentions ni alignement domaine/intention vérifié ; licence inconnue."
+    },
+    {
+     "nom": "davidheineman/consumer-finance-complaints-large",
+     "url": "https://huggingface.co/datasets/davidheineman/consumer-finance-complaints-large",
+     "acces": "hub_libre",
+     "adequation": "Réclamations financières réelles avec arbre à 4 niveaux, mais en anglais.",
+     "decision": "ecarte",
+     "raison": "Anglais, 7 M de lignes, un seul split ; hors sujet français."
+    },
+    {
+     "nom": "Benchmark hiérarchique de service client logistique (arXiv 2603.23172)",
+     "url": "https://arxiv.org/abs/2603.23172",
+     "acces": "sur_demande",
+     "adequation": "Hiérarchie 13 parents / 17 feuilles, multilingue sans français.",
+     "decision": "ecarte",
+     "raison": "Aucun dépôt de données identifié."
+    },
+    {
+     "nom": "RATP-DECODA",
+     "url": "https://gitlab.lis-lab.fr/decoda/decoda-public",
+     "acces": "telechargement_libre",
+     "adequation": "Appels réels de service client avec thèmes, transcriptions CC BY-NC-SA.",
+     "decision": "ecarte",
+     "raison": "Hors Hub et licence non commerciale."
+    }
+   ]
+  },
+  "metriques": [
+   "macro_f1",
+   "accuracy",
+   "expected_calibration_error",
+   "top3_accuracy",
+   "scenario_accuracy",
+   "unseen_class_accuracy",
+   "latency_ms_per_item"
+  ],
+  "metrique_principale": "macro_f1",
+  "sens": "max",
+  "protocole": "Deux jeux. (1) DeepPavlov/banking77_fr : 77 classes. Évaluation sur le split « test », sous-échantillonné de façon stratifiée à 600 requêtes à l'échelle complète (120 en réduit). Entraînement tiré du split « train » : sous-échantillons de 5 et 20 exemples par classe, puis tout le train ; 1 000 exemples du train, disjoints de l'entraînement, mis de côté pour la calibration. Le modèle de décision est évalué une fois (zéro exemple, 77 options) ; ses résultats sont tracés comme ligne horizontale sur la courbe macro-F1 selon le nombre d'exemples par classe. (2) MASSIVE fr : 60 classes, test de 500 énoncés ; scenario_accuracy = parent correct ; cohérence = part des prédictions dont le parent est juste parmi celles dont la feuille est fausse ; simulation d'ajout de classes : 6 intentions retirées de l'entraînement d'un CamemBERT (plein train sur les 54 autres) alors que le modèle de décision reçoit les 60 options ; accuracy sur les énoncés des 6 classes retirées (unseen_class_accuracy). ECE à 15 intervalles avant et après mise à l'échelle de température (lot de calibration de 1 000 exemples disjoints du train). Intervalles de confiance par bootstrap (1 000 rééchantillonnages) sur le test, test apparié entre méthodes. Latence par item mesurée à batch 1 puis en lots. Effet de la langue des libellés : libellés anglais contre libellés français rédigés à la main pour MASSIVE (20 classes rédigées). Limites : tests plafonnés à 600 et 500 exemples, pas de réglage fin du modèle de décision.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Decider 2B (>1 Md) remplacé par avbiswas/bev-decider-0.4B (licence CC-BY-NC, usage de validation seulement), 120 requêtes de test banking77_fr et 100 MASSIVE, 1 époque d'encodeur sur 5 par classe, sans CamemBERTa v2, un seul libellé. Calcul GPU à l'échelle complète : banking77_fr ~550 tokens par passe (40 texte + 77 options × ~6 + consigne) × 600 = 330 k tokens ; MASSIVE ~420 tokens × 500 = 210 k ; total ~540 k tokens ÷ 700 tok/s ≈ 13 min. Entraînements d'encodeurs ≈ 15 min, chargements et calibration ≈ 5 min : ≈ 33 min < 45. Le test est donc limité à 600 et 500 exemples, sans réglage fin du modèle de décision.",
+  "dependances": [
+   "decider-ai>=1.4.0",
+   "transformers>=5",
+   "flash-linear-attention",
+   "bev-decider"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Texte à router (e-mail nettoyé ou message), anonymisé"
+    },
+    {
+     "colonne": "reason",
+     "type": "string",
+     "description": "Motif (niveau parent) lisible"
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "string",
+     "description": "Sous-motif (feuille) lisible, utilisé comme option"
+    },
+    {
+     "colonne": "sub_reason_description",
+     "type": "string",
+     "description": "Description courte du sous-motif (facultatif)"
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception pour le découpage temporel"
+    },
+    {
+     "colonne": "has_attachment",
+     "type": "bool",
+     "description": "Présence d'une pièce jointe (information, non utilisée par les modèles)"
+    }
+   ],
+   "volume_conseille": "8 000 à 30 000 textes étiquetés sur ~300 sous-motifs, au moins 20 par sous-motif pour 80 % des classes, plus 1 000 textes de calibration et 1 500 de test.",
+   "metriques_metier": "Macro-F1 sous-motif, exactitude du motif, cohérence motif/sous-motif, taux de routage automatique à précision cible de 95 % (risque/couverture), ECE, latence p95 sur le matériel cible, coût par 1 000 textes.",
+   "garde_fous": "Aucune donnée client hors de l'environnement cible ; textes anonymisés ; pas d'API externe ; le modèle de décision ne sert pas seul à une décision à effet juridique sans validation humaine ; revue juridique de la licence du modèle.",
+   "prescriptions": [
+    "Au moins 20 textes par sous-motif sur 80 % des classes et au moins 10 pour les classes rares, annotés par des conseillers avec règle écrite et double annotation d'un échantillon de 500 (kappa ≥ 0,7).",
+    "Découpage temporel : entraînement sur les périodes anciennes, calibration et test sur les plus récentes, sans doublon ni fil d'e-mail commun.",
+    "Libellés de sous-motifs rédigés en français clair et descriptions courtes : la qualité des libellés conditionne le modèle de décision.",
+    "Inclure 5 à 10 sous-motifs créés récemment ou retirés de l'entraînement pour mesurer l'ajout de classe sans réentraînement.",
+    "Couvrir au moins douze mois pour la saisonnalité ; conserver le déséquilibre réel dans le test.",
+    "Texte seul en UTF-8, signatures et citations retirées ; pièces jointes exclues de cette comparaison ; supprimer noms, IBAN, numéros de carte avant tout traitement."
+   ],
+   "preparation": "Extraire les e-mails ou messages déjà qualifiés par les conseillers avec motif et sous-motif, joindre à la taxonomie en vigueur, retirer les doublons, citations et signatures, anonymiser, puis échantillonner par sous-motif avec plafond par classe en conservant un test à distribution réelle. Prévoir un lot non étiqueté de la même période pour une suite."
+  },
+  "duree_estimee_minutes": 600,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "almanach/camembert-base": {
+    "id": "almanach/camembert-base",
+    "sha": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+    "tache": "fill-mask",
+    "bibliotheque": "transformers",
+    "parametres": 111246085,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "almanach/camembertav2-base": {
+    "id": "almanach/camembertav2-base",
+    "sha": "06970974a61a41233b4614d24de35e96b11e2f99",
+    "tache": "feature-extraction",
+    "bibliotheque": "transformers",
+    "parametres": 110617600,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "Mapika/decider-2b": {
+    "id": "Mapika/decider-2b",
+    "sha": "7614a6c7ea5a047aa7d7bcfb1a0015469381c3e3",
+    "tache": "text-classification",
+    "bibliotheque": null,
+    "parametres": 1881825088,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   },
+   "avbiswas/bev-decider-0.4B": {
+    "id": "avbiswas/bev-decider-0.4B",
+    "sha": "cf5138b5b465343d09c3b4fbd71eaca36d989d34",
+    "tache": "text-classification",
+    "bibliotheque": "bev-decider",
+    "parametres": 477566976,
+    "licence": "cc-by-nc-4.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "splits": [
+    "train",
+    "test"
+   ],
+   "licence": null,
+   "colonnes": {
+    "label": "Value",
+    "utterance": "Value"
+   },
+   "exemple": {
+    "label": 0,
+    "utterance": "S'il vous plaît, aidez-moi avec ma carte.  Il ne s'activera pas."
+   },
+   "lignes": {
+    "train": 10003,
+    "test": 3080
+   }
+  },
+  "paquets": {
+   "decider-ai>=1.4.0": {
+    "paquet": "decider-ai",
+    "derniere_version": "1.10.0",
+    "licence": "",
+    "auteur": "Mark Marosi",
+    "source": "https://github.com/Mapika/decider"
+   },
+   "transformers>=5": {
+    "paquet": "transformers",
+    "derniere_version": "5.27.1",
+    "licence": "Apache 2.0 License",
+    "auteur": "The Hugging Face team (past and future) with the help of all",
+    "source": "https://github.com/huggingface/transformers"
+   },
+   "flash-linear-attention": {
+    "paquet": "flash-linear-attention",
+    "derniere_version": "0.6.1",
+    "licence": "",
+    "auteur": "Songlin Yang <yangsl66@mit.edu>, Yu Zhang <yzhang.cs@outlook",
+    "source": "https://github.com/fla-org/flash-linear-attention"
+   },
+   "bev-decider": {
+    "paquet": "bev-decider",
+    "derniere_version": "0.2.1",
+    "licence": "",
+    "auteur": "Avishek Biswas",
+    "source": "https://github.com/avbiswas/bev-decider"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
