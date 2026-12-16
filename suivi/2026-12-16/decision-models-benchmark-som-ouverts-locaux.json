@@ -5,10 +5,10 @@
  "depot": "20261216_decision_model_camembert_intents_fr",
  "titre": "Un modèle de décision ouvert de 2 Md (choix parmi options) rivalise-t-il avec un CamemBERT fine-tuné sur des intentions françaises à classes proches ?",
  "debut": "2026-12-16T01:25:27Z",
- "maj": "2026-12-16T02:09:19Z",
- "statut": "en_cours",
- "etape": "essai",
- "detail": "itération 3 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "maj": "2026-12-16T02:11:43Z",
+ "statut": "echec",
+ "etape": "publication",
+ "detail": "",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -23,40 +23,46 @@
   {
    "code": "essai",
    "libelle": "Exécution à échelle réduite",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-16T01:52:34Z",
-   "fin": null
+   "fin": "2026-12-16T02:11:42Z"
   },
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "echec",
+   "debut": "2026-12-16T02:11:42Z",
+   "fin": "2026-12-16T02:11:43Z"
   }
  ],
- "progression": 0.059,
- "estimation_fin": "2026-12-16T13:14:34Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "echec",
+  "depot": "20261216_decision_model_camembert_intents_fr",
+  "raison": "la phase publique a échoué",
+  "cause": "methode",
+  "tentatives": 1
+ }
 }
