@@ -3,6 +3,34 @@
  "pocs": [
   {
    "jour": "2026-12-16",
+   "sujet_id": "decision-models-benchmark-som-ouverts-locaux",
+   "depot": "20261216_decision_model_camembert_intents_fr",
+   "titre": "Un modèle de décision ouvert de 2 Md (choix parmi options) rivalise-t-il avec un CamemBERT fine-tuné sur des intentions françaises à classes proches ?",
+   "statut": "echec",
+   "iterations": 3,
+   "raison": "la phase publique a échoué",
+   "cause": "methode",
+   "duree_minutes": 46.3,
+   "consommation": {
+    "claude:poc_code:decision-models-benchmark-som-ouverts-locaux": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 1626.4,
+     "cout_equivalent_usd": 4.4183,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:decision-models-benchmark-som-ouverts-locaux": {
+     "appels": 3,
+     "echecs": 0,
+     "secondes": 870.9,
+     "cout_equivalent_usd": 3.9441,
+     "recherches_web": 0
+    }
+   },
+   "tentatives": 1
+  },
+  {
+   "jour": "2026-12-16",
    "sujet_id": "blitzrank-decision-models-reranking",
    "depot": "20261216_decision_model_reranking_french",
    "titre": "Un modèle de décision ouvert de 2 Md reranke-t-il le français aussi bien qu'un cross-encoder dédié ?",
