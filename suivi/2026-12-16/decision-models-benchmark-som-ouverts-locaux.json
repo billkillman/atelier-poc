@@ -5,11 +5,11 @@
  "depot": "20261216_decision_model_camembert_intents_fr",
  "titre": "Un modèle de décision ouvert de 2 Md (choix parmi options) rivalise-t-il avec un CamemBERT fine-tuné sur des intentions françaises à classes proches ?",
  "debut": "2026-12-16T01:25:27Z",
- "maj": "2026-12-16T02:04:42Z",
+ "maj": "2026-12-16T02:09:19Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 2 : correction du notebook (il ne respecte pas les règles de l'atelier (contrôle avant exécution))",
- "iteration": 2,
+ "detail": "itération 3 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
  "etapes": [
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.055,
- "estimation_fin": "2026-12-16T12:48:34Z",
+ "progression": 0.059,
+ "estimation_fin": "2026-12-16T13:14:34Z",
  "resultat": null
 }
