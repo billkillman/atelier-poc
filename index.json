@@ -2,6 +2,34 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-16",
+   "sujet_id": "blitzrank-decision-models-reranking",
+   "depot": "20261216_decision_model_reranking_french",
+   "titre": "Un modèle de décision ouvert de 2 Md reranke-t-il le français aussi bien qu'un cross-encoder dédié ?",
+   "statut": "echec",
+   "iterations": 3,
+   "raison": "la phase publique a échoué",
+   "cause": "methode",
+   "duree_minutes": 68.2,
+   "consommation": {
+    "claude:poc_code:blitzrank-decision-models-reranking": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 1631.0,
+     "cout_equivalent_usd": 4.4898,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:blitzrank-decision-models-reranking": {
+     "appels": 4,
+     "echecs": 0,
+     "secondes": 1032.9,
+     "cout_equivalent_usd": 4.6493,
+     "recherches_web": 0
+    }
+   },
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-13",
    "sujet_id": "microsoft-agent-governance-toolkit",
    "depot": "20261213_agent_governance_toolkit_tool_call_policy",
