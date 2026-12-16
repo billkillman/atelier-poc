@@ -5,10 +5,10 @@
  "depot": "20261216_decision_model_reranking_french",
  "titre": "Un modèle de décision ouvert de 2 Md reranke-t-il le français aussi bien qu'un cross-encoder dédié ?",
  "debut": "2026-12-16T00:13:25Z",
- "maj": "2026-12-16T01:16:23Z",
- "statut": "en_cours",
- "etape": "essai",
- "detail": "itération 3 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "maj": "2026-12-16T01:21:35Z",
+ "statut": "echec",
+ "etape": "publication",
+ "detail": "",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -23,40 +23,46 @@
   {
    "code": "essai",
    "libelle": "Exécution à échelle réduite",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-16T00:40:36Z",
-   "fin": null
+   "fin": "2026-12-16T01:21:34Z"
   },
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "echec",
+   "debut": "2026-12-16T01:21:34Z",
+   "fin": "2026-12-16T01:21:35Z"
   }
  ],
- "progression": 0.149,
- "estimation_fin": "2026-12-16T07:02:36Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "echec",
+  "depot": "20261216_decision_model_reranking_french",
+  "raison": "la phase publique a échoué",
+  "cause": "methode",
+  "tentatives": 1
+ }
 }
