@@ -5,10 +5,10 @@
  "depot": "20261217_llm_judge_error_correction_calibration",
  "titre": "La correction d'erreur d'un juge LLM rapproche-t-elle le taux de réussite estimé du taux humain, avec un intervalle qui couvre vraiment ?",
  "debut": "2026-12-17T02:05:17Z",
- "maj": "2026-12-17T02:11:14Z",
+ "maj": "2026-12-17T02:14:13Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 sur 3",
+ "detail": "itération 1 : phase privée sur données factices, contre le faux service",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.431,
+ "progression": 0.483,
  "estimation_fin": "2026-12-17T02:44:14Z",
  "resultat": null
 }
