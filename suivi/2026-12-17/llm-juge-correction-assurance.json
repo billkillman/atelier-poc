@@ -5,10 +5,10 @@
  "depot": "20261217_llm_judge_error_correction_calibration",
  "titre": "La correction d'erreur d'un juge LLM rapproche-t-elle le taux de réussite estimé du taux humain, avec un intervalle qui couvre vraiment ?",
  "debut": "2026-12-17T02:05:17Z",
- "maj": "2026-12-17T02:14:13Z",
+ "maj": "2026-12-17T02:14:54Z",
  "statut": "en_cours",
- "etape": "essai",
- "detail": "itération 1 : phase privée sur données factices, contre le faux service",
+ "etape": "complete",
+ "detail": "sur CPU du sandbox",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -23,22 +23,22 @@
   {
    "code": "essai",
    "libelle": "Exécution à échelle réduite",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-17T02:11:14Z",
-   "fin": null
+   "fin": "2026-12-17T02:14:19Z"
   },
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-17T02:14:19Z",
+   "fin": "2026-12-17T02:14:54Z"
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-17T02:14:54Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.483,
- "estimation_fin": "2026-12-17T02:44:14Z",
+ "progression": 0.897,
+ "estimation_fin": "2026-12-17T02:20:54Z",
  "resultat": null
 }
