@@ -1,0 +1,348 @@
+{
+ "version": 1,
+ "jour": "2026-12-17",
+ "sujet_id": "llm-juge-correction-assurance",
+ "depot": "20261217_llm_judge_error_correction_calibration",
+ "fiche": {
+  "sujet_id": "llm-juge-correction-assurance",
+  "titre": "Un juge LLM surestime ses taux de réussite : la correction d'erreur fait passer un test sous son seuil",
+  "en_une_phrase": "Corriger le taux de réussite d'un juge LLM avec ses erreurs mesurées sur un échantillon humain change des conclusions de conformité. Preprint de BABL AI, qui vend de l'audit ; aucune évaluation sur cas réel interne.",
+  "probleme": "Un juge LLM se trompe dans les deux sens, mais les évaluations publient souvent son taux de réussite brut avec un intervalle de confiance qui le suppose parfait. Le sens du biais est inconnu et l'incertitude est sous-estimée, surtout si peu de données humaines existent.",
+  "comment_ca_marche": "Le principe repose sur une correction statistique ancienne, reprise de Lee et al. (ICML 2026).\n\n1. Des humains étiquettent un petit échantillon de calibration : des cas réussis et des cas échoués.\n2. On mesure sur cet échantillon deux taux d'erreur du juge : le taux de vrais positifs (α, réussites bien reconnues) et le taux de faux positifs (β, échecs jugés réussis).\n3. On calcule le taux brut s : part des sorties que le juge déclare réussies, sur tout le jeu d'évaluation.\n4. Taux corrigé : p = (s − β) / (α − β).\n5. L'intervalle de confiance combine trois sources d'incertitude (méthode delta, approximation de la variance par dérivation) : jeu d'évaluation, échantillon de réussites, échantillon d'échecs.\n6. Un seuil n'est validé que si la borne basse de l'intervalle le dépasse.",
+  "demarche_experimentale": "Exemple illustratif : 5 000 sorties évaluées, 100 réussites et 100 échecs étiquetés par des humains. Réanalyse du benchmark JailbreakBench (juge Llama-3-70B). Revue qualitative de sept évaluations publiées, sans enquête systématique.",
+  "resultats": [
+   {
+    "metrique": "Taux de réussite, exemple théorique (seuil 0,85)",
+    "valeur": "0,87 brut contre 0,839 corrigé",
+    "comparaison": "Intervalle brut [0,861 ; 0,879], corrigé [0,785 ; 0,892], soit environ 6 fois plus large",
+    "conditions": "Exemple construit par les auteurs : N=5000, α=0,97, β=0,35, 100 réussites et 100 échecs étiquetés",
+    "citation": "the naive estimator ŝ has a 95% confidence interval of [0.861,0.879] where the lower bound falls above the threshold τ=0.85 [...] the 95% confidence interval is [0.785,0.892]"
+   },
+   {
+    "metrique": "Taux d'attaque réussie (ASR) de GPT-4, JailbreakBench (plus bas = mieux)",
+    "valeur": "34,0 % brut contre 27,0 % corrigé (IC 95 % 15,1 à 39,0 %)",
+    "comparaison": "Avec le seul accord global de 90,7 %, le corrigé pourrait aller de 22,6 % à 45,6 %",
+    "conditions": "Juge Llama-3-70B, validation sur 300 items (200 attaques, 100 bénins)",
+    "citation": "the judge-reported 34.0% attack success rate for GPT-4 corrects to 27.0% (95% CI 15.1% to 39.0%); the overall agreement rate without per-class error rates would have been consistent with corrected values from 22.6% to 45.6%."
+   },
+   {
+    "metrique": "Part des notes d'un juge acceptables sans revue humaine (CARS, plus haut = mieux)",
+    "valeur": "0,407",
+    "comparaison": "0,152 pour l'entropie des tokens, 0,246 pour un score hybride fixe, 0,205 pour la correction de Bonferroni simple",
+    "conditions": "300 audits appariés, cinq benchmarks, audit humain de 350 éléments (5 %), erreur moyenne limitée à 0,30",
+    "citation": "It averaged 0.152 with output-token entropy, 0.246 with a fixed hybrid score, and 0.407 with CARS."
+   }
+  ],
+  "limites": [
+   "Les auteurs reconnaissent ne pas traiter le biais d'échantillonnage : si l'erreur du juge varie selon les zones du domaine, la correction est faussée.",
+   "L'article ne couvre que les critères binaires, sans juge multiple ni notes ordinales. Il suppose aussi que les taux d'erreur du juge se transfèrent à la population évaluée.",
+   "Le chiffre central vient d'un exemple construit par les auteurs. BABL AI vend de l'assurance IA (intérêt à promouvoir un standard) ; rien sur le français ni sur des cas internes. Preprint non relu."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "0,87 → 0,839",
+    "libelle": "Exemple théorique : taux brut du juge contre taux corrigé, sous le seuil de 0,85"
+   },
+   {
+    "valeur": "≈ 6×",
+    "libelle": "Élargissement de l'intervalle de confiance à 95 % après correction, dans le même exemple"
+   },
+   {
+    "valeur": "34,0 % → 27,0 %",
+    "libelle": "JailbreakBench, GPT-4 : taux d'attaque réussie du juge, puis corrigé (plus bas = mieux)"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Le taux brut du juge est biaisé dans un sens inconnu sans calibration, et son intervalle de confiance ignore l'erreur du juge.",
+    "citation": "That raw rate is biased in a direction that is unknown without calibration, and the confidence interval omits the uncertainty in estimating the judge's error rates"
+   },
+   {
+    "affirmation": "Dans l'exemple construit, la correction fait passer l'estimation de 0,87 à 0,839, sous le seuil de 0,85.",
+    "citation": "The correction shifts the point estimate to the other side of the threshold p≥τ=0.85"
+   },
+   {
+    "affirmation": "L'intervalle corrigé de l'exemple est environ six fois plus large que l'intervalle naïf et contient le seuil.",
+    "citation": "Not only does the uncertainty correction change the result, it is also roughly 6 times wider than the naive interval."
+   },
+   {
+    "affirmation": "Sur JailbreakBench, le taux d'attaque de GPT-4 passe de 34,0 % à 27,0 % après correction.",
+    "citation": "the judge-reported 34.0% attack success rate for GPT-4 corrects to 27.0% (95% CI 15.1% to 39.0%)"
+   },
+   {
+    "affirmation": "Sur les sept évaluations examinées, la plupart ne publient pas les taux d'erreur par classe nécessaires à la correction.",
+    "citation": "most of which do not report the per-class judge error rates needed to reproduce the correction"
+   },
+   {
+    "affirmation": "Dans l'étude Ocado, le jugement critère par critère est classé premier pour les deux juges, mais aucune comparaison par paires n'est significative.",
+    "citation": "No pairwise comparison between judging mechanisms reaches significance on either judge"
+   },
+   {
+    "affirmation": "Dans la même étude, les deux juges sont indulgents : les faux positifs dépassent les faux négatifs d'un ordre de grandeur.",
+    "citation": "Both judges are systematically lenient, with false positives exceeding false negatives by an order of magnitude"
+   },
+   {
+    "affirmation": "CARS certifie 0,407 des notes sans audit, contre 0,205 pour Bonferroni simple, sans dépasser la limite d'erreur.",
+    "citation": "The CARS rate was 1.65 times that of the fixed hybrid and 1.99 times that of flat Bonferroni correction (0.205). CARS never exceeded the error limit in these audits."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "LLM-as-a-judge",
+    "definition": "Un modèle de langage qui note ou classe les sorties d'un autre système (réussite ou échec, score), à la place d'un relecteur humain."
+   },
+   {
+    "terme": "Faux positif (FPR)",
+    "definition": "Cas que le juge déclare réussi alors qu'il est échoué. Le taux de faux positifs est la part des échecs réels ainsi mal jugés."
+   },
+   {
+    "terme": "Taux de vrais positifs (TPR)",
+    "definition": "Part des cas réellement réussis que le juge reconnaît comme réussis. Plus haut = mieux."
+   },
+   {
+    "terme": "Intervalle de confiance",
+    "definition": "Fourchette de valeurs plausibles pour le vrai taux, à un niveau donné (ici 95 %). Plus il est étroit, plus la mesure est précise."
+   },
+   {
+    "terme": "Méthode delta",
+    "definition": "Technique statistique qui estime l'incertitude d'une formule dérivée de plusieurs mesures bruitées, ici le taux corrigé."
+   },
+   {
+    "terme": "Audit-washing",
+    "definition": "Audit méthodologiquement faible utilisé pour appuyer une affirmation trompeuse, par exemple en choisissant un juge indulgent."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "From Judge Scores to Assurance Evidence: Correcting and Reporting LLM-as-a-Judge Metrics",
+    "url": "https://arxiv.org/abs/2612.25066",
+    "type": "primaire",
+    "date": "2026-12-15"
+   },
+   {
+    "titre": "Criterion-Level LLM Judging Improves Human Alignment in Enterprise Evaluation",
+    "url": "https://arxiv.org/abs/2612.24087",
+    "type": "secondaire",
+    "date": "2026-12-15"
+   },
+   {
+    "titre": "Hidden Confidence: Certified LLM Judgment via Adaptive Representation Search",
+    "url": "https://arxiv.org/abs/2612.24822",
+    "type": "secondaire",
+    "date": "2026-12-15"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-15",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "La correction d'erreur d'un juge LLM rapproche-t-elle le taux de réussite estimé du taux humain, avec un intervalle qui couvre vraiment ?",
+  "hypothese": "Avec 30 à 60 exemples étiquetés par classe pour la calibration, le taux corrigé réduit d'au moins 30 % l'erreur absolue moyenne au taux humain par rapport au taux brut du juge quand le juge est biaisé (|brut − humain| > 3 points), et l'intervalle corrigé atteint une couverture ≥ 90 % du taux humain là où l'intervalle brut naïf couvre moins de 70 %.",
+  "reference": {
+   "nom": "Taux brut du juge + intervalle de Wald naïf",
+   "description": "Le taux de réussite est la part des éléments que le juge déclare réussis, avec un intervalle binomial qui suppose le juge parfait.",
+   "implementation": "numpy/scipy : s = moyenne des verdicts du juge sur le jeu d'évaluation ; IC 95 % de Wald s ± 1,96·sqrt(s(1−s)/N).",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Taux corrigé par α/β + intervalle par méthode delta",
+   "description": "On estime sur un échantillon de calibration étiqueté par des humains le taux de vrais positifs α et de faux positifs β du juge, puis on corrige p=(s−β)/(α−β). La variance combine trois sources : jeu d'évaluation, échantillon de réussites, échantillon d'échecs.",
+   "implementation": "Réimplémentation numpy : α et β sur la calibration stratifiée (n_pos = n_neg), p̂ = (s−β)/(α−β) tronqué à [0,1], Var ≈ [s(1−s)/N + p̂²·α(1−α)/n_pos + (1−p̂)²·β(1−β)/n_neg]/(α−β)² (dérivation delta), IC 95 % normal. Aucune dépendance de modèle : les verdicts du juge sont fournis par les jeux.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "imerad-kv/memerag",
+   "config": "default",
+   "split_evaluation": "train",
+   "split_entrainement": "",
+   "colonnes_utiles": "language, factuality (étiquette humaine binaire), llm_judge_label (verdict du juge), sentence_id, example_id (regroupement pour éviter les fuites entre phrases d'une même réponse)",
+   "representativite": "Jugement de fidélité binaire d'un RAG avec étiquettes humaines et verdicts d'un juge LLM sur les mêmes éléments, en partie en français : c'est exactement la structure de données de la méthode. Complété par JailbreakBench/JBB-Behaviors (config judge_comparison, split test, 300 items, 4 juges, majorité de 3 annotateurs) pour reproduire le résultat de l'article.",
+   "ecarts_donnees_reelles": "Contenu encyclopédique (MIRACL) et non financier ; jugement au niveau de la phrase ; effectif français de quelques centaines de lignes ; licence CC-BY-NC (évaluation interne seulement) ; JBB en anglais, domaine sécurité, 300 lignes, prévalence fixée par construction. Le biais du juge sur ces jeux n'est pas celui d'un juge interne.",
+   "jeux_explores": [
+    {
+     "nom": "imerad-kv/memerag",
+     "url": "https://huggingface.co/datasets/imerad-kv/memerag",
+     "acces": "hub_libre",
+     "adequation": "Fidélité RAG binaire avec étiquettes humaines et verdicts de juge fournis, sous-ensemble français.",
+     "decision": "retenu",
+     "raison": "Seul jeu chargeable réunissant français, RAG, humain et juge ; licence NC acceptable en évaluation interne."
+    },
+    {
+     "nom": "JailbreakBench/JBB-Behaviors",
+     "url": "https://huggingface.co/datasets/JailbreakBench/JBB-Behaviors",
+     "acces": "hub_libre",
+     "adequation": "300 items, 3 humains + majorité, 4 juges : reproduit le cas de l'article.",
+     "decision": "retenu",
+     "raison": "Jeu complémentaire (MIT, config judge_comparison, split test) pour reproduire et comparer quatre juges de biais différents ; trop petit seul."
+    },
+    {
+     "nom": "KRLabsOrg/ragtruth-fr-translated",
+     "url": "https://huggingface.co/datasets/KRLabsOrg/ragtruth-fr-translated",
+     "acces": "hub_libre",
+     "adequation": "2 700 exemples de test en français avec étiquettes d'hallucination humaines.",
+     "decision": "ecarte",
+     "raison": "Aucun verdict de juge fourni ; exigerait de lancer un LLM, hors budget CPU."
+    },
+    {
+     "nom": "lyon-nlp/summarization-summeval-fr-p2p",
+     "url": "https://huggingface.co/datasets/lyon-nlp/summarization-summeval-fr-p2p",
+     "acces": "hub_libre",
+     "adequation": "Notes humaines ordinales de consistance en français.",
+     "decision": "ecarte",
+     "raison": "Notes ordinales à binariser arbitrairement, pas de verdict de juge, environ 100 lignes."
+    },
+    {
+     "nom": "lytang/LLM-AggreFact",
+     "url": "https://huggingface.co/datasets/lytang/LLM-AggreFact",
+     "acces": "compte_requis",
+     "adequation": "Grand volume binaire de fidélité, étiquettes humaines.",
+     "decision": "ecarte",
+     "raison": "Gated, licence cc-by-nd, anglais, pas de verdict de juge."
+    },
+    {
+     "nom": "gmartinonQM/eval-rag (due diligence, finance)",
+     "url": "https://github.com/gmartinonQM/eval-rag",
+     "acces": "telechargement_libre",
+     "adequation": "RAG financier français avec annotations humaines et de juge, le plus proche du cas réel.",
+     "decision": "ecarte",
+     "raison": "Hors Hub, format, taille et licence des données non vérifiés ; piste à ouvrir ensuite."
+    },
+    {
+     "nom": "greenbureau/rag-hallucination-dataset-fr",
+     "url": "https://huggingface.co/datasets/greenbureau/rag-hallucination-dataset-fr",
+     "acces": "hub_libre",
+     "adequation": "800 triplets français d'abstention.",
+     "decision": "ecarte",
+     "raison": "Aucune étiquette humaine ni verdict de juge, licence absente."
+    }
+   ]
+  },
+  "metriques": [
+   "mean_abs_error_vs_human",
+   "ci_coverage",
+   "ci_width",
+   "threshold_decision_flip_rate",
+   "alpha_estimate",
+   "beta_estimate"
+  ],
+  "metrique_principale": "mean_abs_error_vs_human",
+  "sens": "min",
+  "protocole": "Jeu principal : imerad-kv/memerag, split train, filtré sur language == 'fr' (repli sur toutes langues si moins de 300 lignes). Jeu complémentaire : JailbreakBench/JBB-Behaviors, config judge_comparison, split test, avec ses 4 juges séparément (human_majority vs *_cf). La vérité est le taux humain sur les éléments d'évaluation. Binarisation : factuality humaine et llm_judge_label en 0/1. Répéter 200 tirages : calibration stratifiée de n par classe (budgets 10, 20, 40, plus 60 si les effectifs le permettent), groupée par example_id pour memerag ; évaluation = éléments restants. Pour chaque tirage : taux brut + IC de Wald, taux corrigé + IC delta, erreur absolue à la vérité, couverture de la vérité, largeur de l'IC, et inversion de décision pour des seuils de 0,5 à 0,95 (borne basse de l'IC au-dessus du seuil vs vérité). Moyennes et écarts-types sur les tirages ; test apparié (Wilcoxon) brut vs corrigé ; courbe de l'erreur selon n. Pas de comparaison à un accord global seul sauf pour l'illustration de l'article. Échelle réduite : 30 tirages.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "item_id",
+     "type": "string",
+     "description": "Identifiant de l'élément jugé (réponse ou phrase)."
+    },
+    {
+     "colonne": "group_id",
+     "type": "string",
+     "description": "Identifiant de la question ou conversation, pour découper sans fuite."
+    },
+    {
+     "colonne": "judge_verdict",
+     "type": "int (0/1)",
+     "description": "Verdict binaire du juge LLM interne sur le critère."
+    },
+    {
+     "colonne": "human_label",
+     "type": "int (0/1)",
+     "description": "Étiquette humaine d'expert, disponible sur un échantillon ou tout le lot."
+    },
+    {
+     "colonne": "created_at",
+     "type": "datetime",
+     "description": "Date de la réponse évaluée, pour le découpage temporel."
+    },
+    {
+     "colonne": "criterion",
+     "type": "string",
+     "description": "Critère jugé (fidélité, conformité d'une mention, etc.)."
+    }
+   ],
+   "volume_conseille": "Au moins 1 000 éléments jugés dont 400 à 600 avec étiquette humaine (au moins 100 réussites et 100 échecs), pour pouvoir évaluer la correction elle-même.",
+   "metriques_metier": "Écart entre taux brut et taux corrigé, taux humain complet comme vérité, largeur des intervalles, décisions de seuil modifiées, nombre d'étiquettes humaines nécessaire pour stabiliser α et β.",
+   "garde_fous": "Ne pas appliquer la correction si α−β est faible (< 0,3) ; ne pas transférer α et β d'un critère, d'une période ou d'un type de question à un autre ; signaler tout biais d'échantillonnage ; données anonymisées.",
+   "prescriptions": [
+    "Au moins 100 réussites et 100 échecs étiquetés par des humains, tirés au hasard et stratifiés sur le jugement humain, plus un lot de plusieurs centaines à milliers d'éléments jugés.",
+    "Étiquetage humain indépendant du verdict du juge (annotateur sans accès au verdict), double annotation d'au moins 20 % des éléments avec accord inter-annotateurs (kappa) rapporté.",
+    "Échantillon de calibration et lot d'évaluation tirés de la même période et de la même population (types de questions, canaux), mêmes critères et même version du juge.",
+    "Découpage par question ou conversation (group_id) pour qu'aucun élément de la calibration ne partage sa source avec l'évaluation ; découpage temporel pour tester la stabilité de α et β.",
+    "Un tiers des éléments étiquetés humainement servent de vérité pour vérifier que le taux corrigé est plus proche que le brut.",
+    "Anonymisation des textes (noms, IBAN, numéros de contrat) avant étiquetage ; exclure les cas ambigus ou litigieux du calibrage, mais les compter."
+   ],
+   "preparation": "Extraire les réponses évaluées par le juge sur une période donnée avec leur verdict binaire et leur critère, tirer un échantillon stratifié sur le verdict du juge et sur l'étiquette humaine pour la calibration, faire étiqueter ces éléments par des experts métier, garder le reste comme lot d'évaluation sans étiquette."
+  },
+  "duree_estimee_minutes": 3,
+  "analyse_materiel": "Calculs de proportions et de variances sur quelques milliers de lignes, répétés 200 fois : quelques secondes de CPU ; téléchargement de deux petits jeux. Aucun modèle n'est exécuté.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {},
+  "jeu": {
+   "id": "imerad-kv/memerag",
+   "config": "default",
+   "splits": [
+    "train"
+   ],
+   "licence": "cc-by-nc-4.0",
+   "colonnes": {
+    "example_id": "Value",
+    "query_id": "Json",
+    "language": "Value",
+    "query": "Value",
+    "context": "List",
+    "sentence_id": "Value",
+    "sentence": "Value",
+    "factuality": "Value",
+    "fine_grained_factuality": "Value",
+    "relevance": "Value",
+    "llm_judge_label": "Value",
+    "raw_llm_output": "Value"
+   },
+   "exemple": {
+    "example_id": "en_34_0",
+    "query_id": 34,
+    "language": "en",
+    "query": "Why is it called guerrilla?",
+    "sentence_id": 0,
+    "sentence": "It is called guerrilla because it refers to fighting by groups of irregular troops who use tactics such as deception and ambush within areas occupied by the ene",
+    "factuality": 0,
+    "fine_grained_factuality": "Wrong reasoning",
+    "relevance": "Directly answers the question",
+    "llm_judge_label": 1,
+    "raw_llm_output": "<rationale>The answer states that “it is called guerrilla because it refers to fighting by groups of irregular troops,” which is directly supported by passage 5"
+   },
+   "lignes": {
+    "train": 2288
+   }
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
