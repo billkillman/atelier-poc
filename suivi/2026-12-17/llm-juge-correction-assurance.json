@@ -5,10 +5,10 @@
  "depot": "20261217_llm_judge_error_correction_calibration",
  "titre": "La correction d'erreur d'un juge LLM rapproche-t-elle le taux de réussite estimé du taux humain, avec un intervalle qui couvre vraiment ?",
  "debut": "2026-12-17T02:05:17Z",
- "maj": "2026-12-17T02:15:05Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-17T02:15:59Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,54 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-17T02:15:05Z",
-   "fin": null
+   "fin": "2026-12-17T02:15:53Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-17T02:15:53Z",
+   "fin": "2026-12-17T02:15:59Z"
   }
  ],
- "progression": 0.948,
- "estimation_fin": "2026-12-17T02:18:05Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261217_llm_judge_error_correction_calibration",
+  "depot": "20261217_llm_judge_error_correction_calibration",
+  "en_bref": "La correction rend l'intervalle honnête, mais sur ce jeu elle éloigne l'estimation du taux humain au lieu de la rapprocher. Le gain n'apparaît que pour un juge très biaisé, et la conclusion repose sur un seul petit jeu.",
+  "synthese": "mean_abs_error_vs_human : Taux corrigé α/β + IC méthode delta 0,0876 contre 0,0511 pour Taux brut du juge + IC de Wald (539 exemples, CPU, 4 cœurs).",
+  "metrique_principale": "mean_abs_error_vs_human",
+  "libelle_metrique": "Erreur absolue moyenne au taux humain",
+  "sens": "min",
+  "approches": [
+   {
+    "nom": "Taux brut du juge + IC de Wald",
+    "role": "reference",
+    "valeur": 0.05110021786492371,
+    "ic95": [
+     0.050119825708060964,
+     0.05210239651416119
+    ]
+   },
+   {
+    "nom": "Taux corrigé α/β + IC méthode delta",
+    "role": "nouvelle",
+    "valeur": 0.08763727958941757,
+    "ic95": [
+     0.07808138941315772,
+     0.09772450729011521
+    ]
+   }
+  ],
+  "n_exemples": 539,
+  "jeu": "imerad-kv/memerag (fr)",
+  "materiel": "CPU, 4 cœurs",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
