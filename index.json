@@ -2,6 +2,83 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-17",
+   "sujet_id": "llm-juge-correction-assurance",
+   "depot": "20261217_llm_judge_error_correction_calibration",
+   "titre": "La correction d'erreur d'un juge LLM rapproche-t-elle le taux de réussite estimé du taux humain, avec un intervalle qui couvre vraiment ?",
+   "statut": "valide",
+   "niveau_sandbox": "complet",
+   "echelle": "complete",
+   "materiel": "CPU, 4 cœurs",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "cpu",
+    "raison_materiel": "Calculs de proportions et de variances sur quelques milliers de lignes, répétés 200 fois : quelques secondes de CPU ; téléchargement de deux petits jeux. Aucun modèle n'est exécuté.",
+    "raison": ""
+   },
+   "iterations": 1,
+   "metrique_principale": "mean_abs_error_vs_human",
+   "sens": "min",
+   "approches": [
+    {
+     "nom": "Taux brut du juge + IC de Wald",
+     "role": "reference",
+     "valeur": 0.05110021786492371,
+     "ic95": [
+      0.050119825708060964,
+      0.05210239651416119
+     ]
+    },
+    {
+     "nom": "Taux corrigé α/β + IC méthode delta",
+     "role": "nouvelle",
+     "valeur": 0.08763727958941757,
+     "ic95": [
+      0.07808138941315772,
+      0.09772450729011521
+     ]
+    }
+   ],
+   "n_exemples": 539,
+   "jeu": "imerad-kv/memerag (fr)",
+   "synthese": "mean_abs_error_vs_human : Taux corrigé α/β + IC méthode delta 0,0876 contre 0,0511 pour Taux brut du juge + IC de Wald (539 exemples, CPU, 4 cœurs).",
+   "conclusion": "À l'échelle complète (539 phrases en français, 200 tirages, 40 étiquettes par classe), la correction α/β ne rapproche pas l'estimation du taux humain : l'erreur absolue moyenne passe de 0,051 (brut) à 0,088 (corrigé), et les décisions de seuil erronées de 0,171 à 0,287. Son intervalle couvre le taux humain dans 97,5 % des cas contre 16,5 % pour l'intervalle de Wald naïf, mais il est environ cinq fois plus large (0,47 contre 0,09). L'échelle réduite donne la même image (0,052 contre 0,095). Sur JailbreakBench, le gain dépend du juge : fort pour le juge très indulgent, nul ou négatif pour les juges presque exacts. Le principe de l'article (intervalle brut trop optimiste) est confirmé, mais pas l'hypothèse d'un gain d'erreur d'au moins 30 %. Cette conclusion repose sur un seul petit jeu.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "partiellement",
+   "en_bref": "La correction rend l'intervalle honnête, mais sur ce jeu elle éloigne l'estimation du taux humain au lieu de la rapprocher. Le gain n'apparaît que pour un juge très biaisé, et la conclusion repose sur un seul petit jeu.",
+   "libelle_metrique": "Erreur absolue moyenne au taux humain",
+   "reserves": [
+    "La dégradation observée est nette sur ce jeu et ce juge, mais elle ne prouve pas que la correction dégrade toujours la mesure. La précision affichée des moyennes est exagérée.",
+    "La couverture élevée de l'intervalle corrigé est en partie un artefact du petit jeu. Avec une calibration prélevée dans un grand lot, l'écart d'erreur et la couverture pourraient différer."
+   ],
+   "duree_minutes": 10.7,
+   "consommation": {
+    "claude:poc_code:llm-juge-correction-assurance": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 357.4,
+     "cout_equivalent_usd": 1.0671,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:llm-juge-correction-assurance": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 167.2,
+     "cout_equivalent_usd": 0.8149,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:llm-juge-correction-assurance": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 84.2,
+     "cout_equivalent_usd": 0.4352,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261217_llm_judge_error_correction_calibration",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-16",
    "sujet_id": "decision-models-benchmark-som-ouverts-locaux",
    "depot": "20261216_decision_model_camembert_intents_fr",
