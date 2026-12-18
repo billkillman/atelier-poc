@@ -1,0 +1,371 @@
+{
+ "version": 1,
+ "jour": "2026-12-18",
+ "sujet_id": "tfm-regimes-donnees-comparaison",
+ "depot": "20261218_tabpfn_vs_gbdt_data_regimes",
+ "fiche": {
+  "sujet_id": "tfm-regimes-donnees-comparaison",
+  "titre": "TabPFN-v2 devance XGBoost surtout avec peu d'étiquettes ; l'écart fond de 75 % avec les données",
+  "en_une_phrase": "Sur 8 jeux binaires, le modèle tabulaire pré-entraîné TabPFN-v2 mène partout, mais son avance en AUC passe de 0,035 à 0,009 quand les données croissent, avec plus de mémoire et de latence. Preprint.",
+  "probleme": "Les benchmarks tabulaires comparent souvent les modèles à une seule taille de données et sur un seul score. Les auteurs veulent savoir où un modèle pré-entraîné aide vraiment quand les étiquettes s'accumulent, et ce que cela coûte en calibration, mémoire et latence.",
+  "comment_ca_marche": "Un modèle de fondation tabulaire (TFM) est un réseau pré-entraîné sur de nombreuses tâches de tables. Le protocole de l'étude :\n1. Étape I : 6 modèles sur 15 jeux binaires. TabPFN-v2 sort premier en ROC-AUC (probabilité qu'un cas positif soit classé au-dessus d'un négatif ; plus haut = mieux). 2. Étape II : TabPFN-v2 contre XGBoost, LightGBM, CatBoost (trois modèles à arbres boostés, « GBDT ») et un MLP (réseau classique), sur 8 jeux. 3. Neuf tailles d'entraînement, de 25 lignes au jeu complet, 5 tirages, mêmes lignes pour tous. 4. Les GBDT sont réglés (Optuna), pas TabPFN-v2. 5. Contrôle : on mélange les étiquettes.",
+  "demarche_experimentale": "Étape I : 15 jeux binaires OpenML-CC18, 6 modèles. Étape II : 8 jeux (1 000 à 6 700 lignes d'entraînement), 9 tailles, 5 tirages, test fixe. TabPFN-v2 sans réglage contre baselines réglées avec Optuna. Tests de Wilcoxon appariés.",
+  "resultats": [
+   {
+    "metrique": "ROC-AUC moyen, TabPFN-v2 vs meilleure baseline (plus haut = mieux)",
+    "valeur": "0,8469 vs 0,8123 à N=25 ; 0,9539 vs 0,9452 au jeu complet",
+    "comparaison": "Écart de 0,0346 à 0,0087, soit −74,8 %",
+    "conditions": "Étape II, 8 jeux, 5 tirages ; TabPFN-v2 sans réglage, baselines réglées",
+    "citation": "At N = 25, TabPFN-v2 achieves 0.8469 mean ROC-AUC compared with 0.8123 for the strongest baseline, a difference of 0.0346."
+   },
+   {
+    "metrique": "Croisement par jeu (GBDT rattrape TabPFN-v2)",
+    "valeur": "Sick N=25, Banknote N=750, Australian au jeu complet ; 5 jeux sans croisement",
+    "comparaison": "Pas de seuil de taille universel",
+    "conditions": "Moyenne sur 5 tirages ; absence de croisement = borné par la grille",
+    "citation": "The best GBDT reaches or exceeds TabPFN-v2 at N = 25 for Sick, at N = 750 for Banknote Authentication, and at the full training size for Australian."
+   },
+   {
+    "metrique": "Mémoire, latence et ECE-10 (erreur de calibration : plus bas = mieux)",
+    "valeur": "930 Mo et 5,6 ms/ligne vs 217 Mo et 0,031 ms (XGBoost) ; ECE 0,0168 vs 0,0233 au jeu complet",
+    "comparaison": "Calibration : XGBoost meilleur à N=25 (0,0467 vs 0,0568), TabPFN-v2 dès N=50",
+    "conditions": "Valeurs médianes, Stage I ; probabilités brutes, matériel non précisé ici",
+    "citation": "TabPFN-v2 has a median peak memory of 930.50 MB and median inference latency of 5.598 ms per test row"
+   }
+  ],
+  "limites": [
+   "Seulement 8 jeux binaires, au plus 6 702 lignes d'entraînement ; ni multiclasse, ni régression, ni dérive (aveu des auteurs). Peu représentatif des volumes internes.",
+   "Comparaison asymétrique : TabPFN-v2 sans réglage, baselines réglées. Un autre budget de réglage peut changer les résultats ; un seul split de test par jeu (aveu des auteurs).",
+   "Le dépôt associé est celui de l'auteure principale (0 étoile, version 0.1.0). Mémoire et latence dépendent du matériel, non détaillé dans le texte lu. Préprint non relu."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "−75 %",
+    "libelle": "Contraction de l'avance en ROC-AUC de TabPFN-v2 sur le meilleur concurrent, de 25 lignes au jeu complet"
+   },
+   {
+    "valeur": "+0,035",
+    "libelle": "Avance en ROC-AUC (plus haut = mieux) à 25 exemples : 0,847 contre 0,812"
+   },
+   {
+    "valeur": "≈ 180×",
+    "libelle": "Latence par ligne de TabPFN-v2 (5,6 ms) vs XGBoost (0,031 ms), Stage I"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "TabPFN-v2 a le ROC-AUC moyen le plus élevé à chacune des neuf tailles d'entraînement, avec 0,0346 d'avance sur la meilleure baseline à N=25.",
+    "citation": "At N = 25, TabPFN-v2 achieves 0.8469 mean ROC-AUC compared with 0.8123 for the strongest baseline, a difference of 0.0346."
+   },
+   {
+    "affirmation": "L'avance se contracte d'environ 74,8 % entre 25 lignes et le jeu complet (0,0087).",
+    "citation": "Overall, the aggregate predictive gap narrows by approximately 74.8% from the smallest to the full-data condition."
+   },
+   {
+    "affirmation": "TabPFN-v2 est sans réglage alors que les baselines sont réglées avec Optuna ; cette asymétrie est assumée par les auteurs.",
+    "citation": "TabPFN-v2 is evaluated zero-shot, without task-specific HPO, while the conventional baselines undergo model-specific hyperparameter optimization using Optuna [14]."
+   },
+   {
+    "affirmation": "Sur Australian (finance), le meilleur GBDT rattrape TabPFN-v2 au jeu complet ; le seuil de croisement dépend du jeu.",
+    "citation": "Australian XGBoost (0.8881) −0.0197 Full"
+   },
+   {
+    "affirmation": "Le contrôle par mélange d'étiquettes ramène l'AUC près du hasard.",
+    "citation": "TabPFN-v2 mean ROC-AUC falls from 0.9219 in the clean condition to 0.5202 after shuffling"
+   },
+   {
+    "affirmation": "Mémoire et latence de TabPFN-v2 sont nettement supérieures à celles de XGBoost (Stage I).",
+    "citation": "TabPFN-v2 has a median peak memory of 930.50 MB and median inference latency of 5.598 ms per test row"
+   },
+   {
+    "affirmation": "La calibration dépend de la taille : XGBoost est meilleur à N=25, TabPFN-v2 dès N=50.",
+    "citation": "At N = 25, XGBoost has the lowest mean ECE-10, while TabPFN-v2 records a higher value. From N = 50 onward, TabPFN-v2 has the lowest mean ECE-10"
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "TFM",
+    "definition": "Tabular foundation model : réseau pré-entraîné sur de nombreuses tables, qui prédit sur une nouvelle table à partir de quelques lignes étiquetées, sans ré-entraînement."
+   },
+   {
+    "terme": "GBDT",
+    "definition": "Gradient-boosted decision trees : ensembles d'arbres de décision construits l'un après l'autre. XGBoost, LightGBM et CatBoost en sont des implémentations."
+   },
+   {
+    "terme": "ROC-AUC",
+    "definition": "Probabilité qu'un cas positif reçoive un score plus élevé qu'un cas négatif. 0,5 = hasard, 1 = parfait."
+   },
+   {
+    "terme": "ECE-10",
+    "definition": "Erreur de calibration attendue sur 10 tranches : écart entre probabilité annoncée et fréquence réelle. Plus bas = mieux."
+   },
+   {
+    "terme": "Optuna",
+    "definition": "Bibliothèque de réglage automatique d'hyperparamètres, utilisée ici pour régler XGBoost, LightGBM, CatBoost et le MLP."
+   },
+   {
+    "terme": "Label-permutation",
+    "definition": "Contrôle négatif : on mélange les étiquettes pour vérifier que le modèle s'appuie bien sur le lien entre variables et étiquette."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Tabular Foundation Models Across Data Regimes: A Multi-Dimensional Comparison with Traditional Learners",
+    "url": "https://arxiv.org/abs/2612.25964",
+    "type": "primaire",
+    "date": "2026-12-16"
+   },
+   {
+    "titre": "Tabular-Gauge-Benchmark (dépôt GitHub)",
+    "url": "https://github.com/Siri1702/Tabular-Gauge-Benchmark",
+    "type": "primaire",
+    "date": "2026-11-03"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-16",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "TabPFN-v2 sans réglage ou gradient boosting réglé : où l'écart se referme-t-il quand le nombre de lignes d'entraînement croît ?",
+  "hypothese": "TabPFN-v2 sans réglage dépasse XGBoost et LightGBM réglés en ROC-AUC d'au moins 0,02 à 25-100 lignes d'entraînement, l'écart passe sous 0,01 au-delà de 2 500 lignes sur au moins 3 jeux sur 4, et son ECE n'est pas pire que celui de XGBoost à partir de 100 lignes ; en contrepartie, sa latence par ligne est au moins 50 fois supérieure.",
+  "reference": {
+   "nom": "XGBoost et LightGBM réglés",
+   "description": "Gradient boosting avec recherche aléatoire d'hyperparamètres validée en validation croisée sur chaque sous-échantillon d'entraînement.",
+   "implementation": "xgboost.XGBClassifier (API scikit-learn) et lightgbm.LGBMClassifier ; sklearn RandomizedSearchCV (12 tirages, validation croisée stratifiée à 3 plis, ROC-AUC) sur max_depth, learning_rate, n_estimators, subsample, colsample_bytree, min_child_weight ; variables catégorielles encodées en ordinal ; early stopping désactivé ; n_jobs=2. Le meilleur des deux est reporté séparément.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "TabPFN-v2 sans réglage",
+   "description": "Modèle de fondation tabulaire pré-entraîné qui reçoit les lignes d'entraînement comme contexte et prédit en une passe, sans optimisation d'hyperparamètres.",
+   "implementation": "Paquet PyPI tabpfn (Prior Labs) ; TabPFNClassifier instancié avec le point de contrôle v2 téléchargé par huggingface_hub (Prior-Labs/TabPFN-v2-clf, fichier tabpfn-v2-classifier.ckpt) passé en model_path, pour éviter les poids d'une version ultérieure ; paramètres par défaut, n_estimators=4 ; device cuda si disponible. Licence priorlabs-1-1 à faire valider pour usage commercial.",
+   "modeles_hf": [
+    "Prior-Labs/TabPFN-v2-clf"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "scikit-learn/credit-card-clients",
+   "config": "default",
+   "split_evaluation": "train",
+   "split_entrainement": "train",
+   "colonnes_utiles": "scikit-learn/credit-card-clients : 23 variables (colonne ID retirée), cible default.payment.next.month. inria-soda/tabular-benchmark (configs clf_num_credit, cible SeriousDlqin2yrs, et clf_num_heloc, cible RiskPerformance ; split train). cestwc/bank-marketing : variables sauf duration (fuite), cible y (split train).",
+   "representativite": "Quatre jeux de défaut de crédit, de score de risque et d'appétence pour un dépôt à terme, de 10 000 à 45 000 lignes, avec variables mixtes et taux de positifs variés : ils couvrent les régimes de données où un modèle pré-entraîné peut ou non battre le boosting, et permettent de mesurer calibration et coût.",
+   "ecarts_donnees_reelles": "Jeux anglophones, anciens (Taïwan 2005, HELOC, Portugal), sans dérive temporelle, sans graphe ; inria-soda/tabular-benchmark est possiblement rééquilibré (ECE biaisé) ; peu de variables sensibles exploitables pour l'équité ; volumes inférieurs à ceux des portefeuilles réels ; licences hétérogènes.",
+   "jeux_explores": [
+    {
+     "nom": "scikit-learn/credit-card-clients",
+     "url": "https://huggingface.co/datasets/scikit-learn/credit-card-clients",
+     "acces": "hub_libre",
+     "adequation": "30 000 lignes de défaut de paiement, 23 variables, variables sensibles pour audit d'équité.",
+     "decision": "retenu",
+     "raison": "Licence cc0, volume suffisant pour atteindre 10 000 lignes d'entraînement, chargeable."
+    },
+    {
+     "nom": "inria-soda/tabular-benchmark",
+     "url": "https://huggingface.co/datasets/inria-soda/tabular-benchmark",
+     "acces": "hub_libre",
+     "adequation": "Give Me Some Credit (16 714 lignes) et HELOC (10 000 lignes), variables numériques interprétables.",
+     "decision": "retenu",
+     "raison": "Scoring crédit dans la plage de TabPFN ; licence absente et rééquilibrage possible, à signaler."
+    },
+    {
+     "nom": "cestwc/bank-marketing",
+     "url": "https://huggingface.co/datasets/cestwc/bank-marketing",
+     "acces": "hub_libre",
+     "adequation": "45 211 lignes, cible déséquilibrée, variables mixtes ; substitut d'appétence produit.",
+     "decision": "retenu",
+     "raison": "Seul jeu d'appétence ; duration retirée pour éviter la fuite."
+    },
+    {
+     "nom": "TabArena/BeyondArena",
+     "url": "https://huggingface.co/datasets/TabArena/BeyondArena",
+     "acces": "hub_libre",
+     "adequation": "Plus de 100 configs dont credit_g et amex_non_iid (1,2 M lignes).",
+     "decision": "ecarte",
+     "raison": "Licences par jeu à trier, configs lourdes ; réserve pour une suite sur les volumes élevés."
+    },
+    {
+     "nom": "mstz/australian_credit",
+     "url": "https://huggingface.co/datasets/mstz/australian_credit",
+     "acces": "hub_libre",
+     "adequation": "690 lignes, variables anonymes.",
+     "decision": "ecarte",
+     "raison": "Trop petit pour la zone des milliers de lignes, métadonnées contradictoires."
+    },
+    {
+     "nom": "flwrlabs/fed-fraud-paysim-banks",
+     "url": "https://huggingface.co/datasets/flwrlabs/fed-fraud-paysim-banks",
+     "acces": "hub_libre",
+     "adequation": "Fraude très rare, 6,4 M de lignes synthétiques.",
+     "decision": "ecarte",
+     "raison": "Synthétique, fuites par soldes, sous-échantillonnage délicat ; hors du périmètre binaire équilibré."
+    }
+   ]
+  },
+  "metriques": [
+   "roc_auc",
+   "expected_calibration_error",
+   "brier_score",
+   "fit_predict_seconds_per_row",
+   "peak_memory_mb",
+   "auc_gap_to_best_gbdt"
+  ],
+  "metrique_principale": "roc_auc",
+  "sens": "max",
+  "protocole": "Chaque jeu n'a qu'un split « train » : le code y tire d'abord, une fois par jeu, un test fixe de 5 000 lignes stratifiées, puis tire dans le reste des sous-échantillons d'entraînement stratifiés. 4 jeux binaires ; 9 tailles d'entraînement (25, 50, 100, 250, 500, 1 000, 2 500, 5 000, 10 000 lignes, plafond de TabPFN-v2, au moins 2 positifs garantis) ; 3 tirages par taille ; mêmes lignes pour tous les modèles ; recherche d'hyperparamètres des boostings uniquement dans le sous-échantillon (validation croisée interne) ; TabPFN-v2 sans réglage ; probabilités brutes sans recalibration ; ECE à 10 intervalles ; test de Wilcoxon apparié sur les tirages et taille de croisement estimée par jeu ; contrôle par mélange des étiquettes (AUC attendue ≈ 0,5) ; latence et mémoire mesurées sur le matériel d'exécution, noté dans le notebook.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Échelle réduite : 1 jeu (scikit-learn/credit-card-clients), tailles 25 à 500, 2 tirages, test de 1 000 lignes, recherche à 4 tirages et 2 plis, TabPFN avec n_estimators=1 ; les modèles sont les mêmes qu'à l'échelle complète.",
+  "dependances": [
+   "tabpfn"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "customer_id",
+     "type": "string",
+     "description": "Identifiant pseudonymisé du client, utilisé seulement pour le découpage par client."
+    },
+    {
+     "colonne": "snapshot_date",
+     "type": "date",
+     "description": "Date d'observation des variables, pour le découpage temporel."
+    },
+    {
+     "colonne": "features",
+     "type": "numérique/catégoriel",
+     "description": "Variables explicatives (colonnes séparées, noms explicites en snake_case)."
+    },
+    {
+     "colonne": "target",
+     "type": "int (0/1)",
+     "description": "Cible binaire observée après la date d'observation (défaut, souscription, fraude confirmée)."
+    }
+   ],
+   "volume_conseille": "Au moins 50 000 lignes et 500 positifs par tâche, plus un lot de 20 000 lignes pour le test ; idéalement 3 tâches de taux de positifs différents (dont une rare).",
+   "metriques_metier": "ROC-AUC et PR-AUC, lift dans les 10 % meilleurs scores, ECE, coût par ligne en inférence et mémoire, stabilité du classement des clients entre tirages.",
+   "garde_fous": "Pas de variables sensibles (RGPD) hors audit d'équité séparé ; aucun résultat TabPFN ne se substitue à un modèle de décision sans explicabilité validée (SHAP ou équivalent) ; scoring de crédit des particuliers classé à haut risque : usage limité à l'exploration.",
+   "prescriptions": [
+    "Au moins 500 positifs et 500 négatifs dans le lot d'entraînement complet, pour échantillonner les 9 tailles avec au moins 2 positifs.",
+    "Découpage temporel : test sur la période la plus récente, entraînement sur les périodes antérieures, sans client commun entre les deux.",
+    "Cible définie par la même règle métier que pour le modèle en production, avec un horizon d'observation fixé et noté.",
+    "Exclure les variables disponibles seulement après l'événement (fuite), comme la durée d'un appel.",
+    "Conserver les variables telles qu'en production (même encodage), sans normalisation propre à un modèle.",
+    "Anonymiser ou pseudonymiser les identifiants et retirer les données personnelles directes ; vérifier la limite de 500 variables de TabPFN.",
+    "Rejouer 3 tirages par taille au minimum et rapporter les intervalles."
+   ],
+   "preparation": "Extraire d'un entrepôt de données clients un instantané par date d'observation, joindre la cible observée sur l'horizon retenu, filtrer les clients éligibles, puis tirer un lot de test récent fixe et un réservoir d'entraînement plus ancien dans lequel les sous-échantillons stratifiés sont tirés."
+  },
+  "duree_estimee_minutes": 45,
+  "analyse_materiel": "Aucun entraînement PyTorch : TabPFN-v2 (~11 M de paramètres) prédit en contexte, mais à 5 000-10 000 lignes d'entraînement et 5 000 lignes de test, 4 jeux × 3 tirages, l'inférence sur 2 cœurs prendrait nettement plus de 20 minutes (attention quadratique, ~15-60 s par ajustement), d'où une durée estimée de 45 minutes ; la recherche des boostings s'y ajoute.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "Prior-Labs/TabPFN-v2-clf": {
+    "id": "Prior-Labs/TabPFN-v2-clf",
+    "sha": "275f19d2add9c2c0de38f9ebaded3856599fa2e7",
+    "tache": "tabular-classification",
+    "bibliotheque": "tabpfn",
+    "parametres": null,
+    "licence": "other",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "scikit-learn/credit-card-clients",
+   "config": "default",
+   "splits": [
+    "train"
+   ],
+   "licence": "cc0-1.0",
+   "colonnes": {
+    "ID": "Value",
+    "LIMIT_BAL": "Value",
+    "SEX": "Value",
+    "EDUCATION": "Value",
+    "MARRIAGE": "Value",
+    "AGE": "Value",
+    "PAY_0": "Value",
+    "PAY_2": "Value",
+    "PAY_3": "Value",
+    "PAY_4": "Value",
+    "PAY_5": "Value",
+    "PAY_6": "Value",
+    "BILL_AMT1": "Value",
+    "BILL_AMT2": "Value",
+    "BILL_AMT3": "Value",
+    "BILL_AMT4": "Value",
+    "BILL_AMT5": "Value",
+    "BILL_AMT6": "Value",
+    "PAY_AMT1": "Value",
+    "PAY_AMT2": "Value",
+    "PAY_AMT3": "Value",
+    "PAY_AMT4": "Value",
+    "PAY_AMT5": "Value",
+    "PAY_AMT6": "Value",
+    "default.payment.next.month": "Value"
+   },
+   "exemple": {
+    "ID": 1,
+    "LIMIT_BAL": 20000.0,
+    "SEX": 2,
+    "EDUCATION": 2,
+    "MARRIAGE": 1,
+    "AGE": 24,
+    "PAY_0": 2,
+    "PAY_2": 2,
+    "PAY_3": -1,
+    "PAY_4": -1,
+    "PAY_5": -2,
+    "PAY_6": -2,
+    "BILL_AMT1": 3913,
+    "BILL_AMT2": 3102.0,
+    "BILL_AMT3": 689.0,
+    "BILL_AMT4": 0,
+    "BILL_AMT5": 0.0,
+    "BILL_AMT6": 0.0,
+    "PAY_AMT1": 0.0,
+    "PAY_AMT2": 689.0,
+    "PAY_AMT3": 0.0,
+    "PAY_AMT4": 0.0,
+    "PAY_AMT5": 0.0,
+    "PAY_AMT6": 0.0,
+    "default.payment.next.month": 1
+   },
+   "lignes": {
+    "train": 30000
+   }
+  },
+  "paquets": {
+   "tabpfn": {
+    "paquet": "tabpfn",
+    "derniere_version": "10.5.0",
+    "licence": "",
+    "auteur": "Prior Labs <opensource@priorlabs.ai>",
+    "source": ""
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}

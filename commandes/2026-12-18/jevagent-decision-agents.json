@@ -1,0 +1,359 @@
+{
+ "version": 1,
+ "jour": "2026-12-18",
+ "sujet_id": "jevagent-decision-agents",
+ "depot": "20261218_typed_decision_head_vs_generative",
+ "fiche": {
+  "sujet_id": "jevagent-decision-agents",
+  "titre": "Un agent qui choisit son action en un seul calcul : 4 à 4,5 fois plus rapide, mais testé sur des jeux et des mobiles",
+  "en_une_phrase": "JevAgent choisit la prochaine action parmi une liste, sans raisonner à voix haute : latence divisée par 4 à 4,5 dans des jeux et sur Android, mais rien de prouvé hors de ces environnements.",
+  "probleme": "Un agent LLM classique écrit un raisonnement (chaîne de pensée) avant chaque action. Générer ces mots un à un coûte de la latence, ce qui gêne les tâches qui exigent des réponses rapides. Les auteurs testent si un choix direct, en une passe, suffit.",
+  "comment_ca_marche": "Un modèle de décision (« Jev ») ne génère pas de texte : il note des options.\n\n1. Les auteurs prennent un modèle vision-langage (Qwen3.8-27B) et remplacent sa couche de sortie, qui prédit des mots, par une couche linéaire qui donne un score par option.\n2. À chaque pas, un programme d'enveloppe (le « harness ») assemble la consigne, l'observation, l'historique et la liste des actions possibles.\n3. Le modèle note toutes les options en un seul calcul. Une fonction softmax (qui transforme les scores en probabilités) donne la décision.\n4. Le harness exécute l'action et recommence.\n\nEntraînement : fine-tuning supervisé sur des tâches générales, puis sur des trajectoires d'experts. Vient ensuite l'apprentissage par renforcement (RL) : une récompense de fin d'épisode, et seuls 25 % des actions, choisies par importance, servent à la mise à jour.",
+  "demarche_experimentale": "Évaluation sur six jeux (BALROG, 440 épisodes), AndroidControl (8 444 pas) et AndroidWorld (116 types de tâches). Comparaison de latence avec un agent génératif de même base, entraîné par les auteurs, sur Crafter et TextWorld, GPU A800.",
+  "resultats": [
+   {
+    "metrique": "Progression moyenne et latence par décision, Crafter",
+    "valeur": "78,64 % et 0,69 s",
+    "comparaison": "Agent génératif : 55,00 % et 3,12 s (soit 4,52 fois plus rapide)",
+    "conditions": "Même base Qwen3.8-27B, mêmes données, RL séparé ; GPU A800, batch 1",
+    "citation": "On Crafter, mean progress increases from 55.00% to 78.64%, while decision latency decreases from 3.12 s to 0.69 s, yielding a 4.52× speedup."
+   },
+   {
+    "metrique": "Taux de tâches réussies, AndroidWorld (plus haut = mieux)",
+    "valeur": "82,76 %",
+    "comparaison": "MobileRL (+RL) : 80,20 % ; Jev-Mobile : 79,00 %",
+    "conditions": "116 types de tâches, modèle 27B, après RL",
+    "citation": "JevAgent-RL also achieves a higher task success rate than MobileRL (80.20%), an RL-trained generative GUI agent, and Jev-Mobile (79.00%)"
+   },
+   {
+    "metrique": "Coût de mise à jour RL avec 25 % des actions retenues",
+    "valeur": "−76,4 % (Crafter), −77,9 % (TextWorld)",
+    "comparaison": "Mise à jour complète ; progression −1,36 et −0,59 point",
+    "conditions": "Ablations, batch réduit à 4, 50 mises à jour, 16 GPU A800",
+    "citation": "Relative to full updates, it reduces update costs by 76.4% and 77.9%, while progress decreases by only 1.36 and 0.59 points, respectively."
+   }
+  ],
+  "limites": [
+   "Les auteurs reconnaissent que JevAgent dépend de candidats propres à chaque environnement et reste faible sur l'exploration très longue : NetHack, 1,69 % de progression.",
+   "Tests limités à des jeux et à l'interface Android. L'agent génératif comparé est entraîné par les auteurs. Preprint non relu, sans évaluation en français ni sur données internes.",
+   ""
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "3,12 s → 0,69 s",
+    "libelle": "Latence par décision sur Crafter, agent génératif vs JevAgent, même modèle de base 27B"
+   },
+   {
+    "valeur": "55,0 → 78,6 %",
+    "libelle": "Progression moyenne sur Crafter, agent génératif vs JevAgent (plus haut = mieux)"
+   },
+   {
+    "valeur": "82,76 %",
+    "libelle": "Tâches réussies sur AndroidWorld après RL, contre 80,20 % pour MobileRL"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "JevAgent remplace la couche de sortie de vocabulaire d'un modèle vision-langage par une couche linéaire de décision.",
+    "citation": "We construct the decision model from a pretrained vision–language model by replacing its vocabulary prediction head with a bias-free linear decision head"
+   },
+   {
+    "affirmation": "Sur Crafter, JevAgent passe de 3,12 s à 0,69 s par décision et de 55,00 % à 78,64 % de progression face à un agent génératif de même base.",
+    "citation": "On Crafter, mean progress increases from 55.00% to 78.64%, while decision latency decreases from 3.12 s to 0.69 s, yielding a 4.52× speedup."
+   },
+   {
+    "affirmation": "Sur AndroidWorld, JevAgent-RL atteint 82,76 % de réussite, contre 80,20 % pour MobileRL.",
+    "citation": "decision-level RL further raises it to 82.76% (+12.93 percentage points)"
+   },
+   {
+    "affirmation": "L'échantillonnage d'importance à 25 % réduit le coût de mise à jour RL d'environ 76 à 78 % pour une perte de progression de moins de 1,4 point.",
+    "citation": "Relative to full updates, it reduces update costs by 76.4% and 77.9%, while progress decreases by only 1.36 and 0.59 points, respectively."
+   },
+   {
+    "affirmation": "Les auteurs admettent la dépendance à des candidats propres à l'environnement et la difficulté sur les horizons très longs.",
+    "citation": "JevAgent still relies on environment-specific candidates and faces challenges in very long-horizon exploration."
+   },
+   {
+    "affirmation": "Le modèle est construit sur Qwen3.8-27B ; la couche de décision gère jusqu'à 255 candidats.",
+    "citation": "Its linear decision head supports 255 candidates and is initialized from the rows of the vocabulary prediction head corresponding to the option tokens."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Modèle de décision (Jev)",
+    "definition": "Modèle qui ne génère pas de texte : il note des options données en entrée et rend des probabilités sur elles, en une seule passe."
+   },
+   {
+    "terme": "Chaîne de pensée (CoT)",
+    "definition": "Raisonnement écrit mot à mot par un LLM avant sa réponse. Utile pour la précision, mais il allonge la latence."
+   },
+   {
+    "terme": "Harness",
+    "definition": "Programme autour du modèle : il prépare la requête, exécute l'action choisie dans l'environnement et met à jour l'historique."
+   },
+   {
+    "terme": "GRPO",
+    "definition": "Méthode de RL qui compare plusieurs épisodes d'un même groupe : la récompense de chacun est centrée sur la moyenne du groupe."
+   },
+   {
+    "terme": "Échantillonnage d'importance",
+    "definition": "Ne mettre à jour que certaines actions, choisies selon leur utilité, avec une pondération qui évite de biaiser le gradient."
+   },
+   {
+    "terme": "BALROG",
+    "definition": "Banc d'essai d'agents sur six jeux (BabyAI, Baba Is AI, MiniHack, TextWorld, Crafter, NetHack)."
+   },
+   {
+    "terme": "AndroidWorld",
+    "definition": "Banc d'essai où un agent accomplit des tâches sur un téléphone Android simulé. Mesure : taux de tâches réussies."
+   },
+   {
+    "terme": "Softmax",
+    "definition": "Fonction qui transforme des scores en probabilités positives dont la somme vaut 1."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "JevAgent: Bringing Decision Models into Agent Systems",
+    "url": "https://arxiv.org/abs/2612.26255",
+    "type": "primaire",
+    "date": "2026-12-16"
+   },
+   {
+    "titre": "LingDT-Decision-Extract: Unified Multi-granularity Learning for Direct Decision Models",
+    "url": "https://arxiv.org/abs/2612.26357",
+    "type": "secondaire",
+    "date": "2026-12-16"
+   },
+   {
+    "titre": "apolinario/decision-index (benchmark Jev, MIT)",
+    "url": "https://github.com/apolinario/decision-index",
+    "type": "secondaire",
+    "date": "2026-10-20"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-16",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Tête de décision typée ou génération de texte : exactitude, calibration et latence d'un choix parmi des options en français",
+  "hypothese": "Avec le même modèle de base Qwen (1,7 Md) et les mêmes exemples d'entraînement LoRA, une tête de décision linéaire (un score par option, softmax en une passe) atteint une exactitude à moins de 1 point d'un modèle fine-tuné qui génère le libellé de l'option, avec une latence par décision au moins 3 fois plus faible et une ECE inférieure à 0,05.",
+  "reference": {
+   "nom": "LLM génératif fine-tuné (LoRA) qui écrit le libellé de l'option",
+   "description": "Le modèle reçoit l'énoncé et la liste d'options et génère en décodage glouton le libellé de l'option choisie ; fine-tuné en supervisé par LoRA sur les mêmes exemples.",
+   "implementation": "transformers AutoModelForCausalLM (Qwen/Qwen3-1.7B) + peft LoRA (r=16, alpha=32, modules q,k,v,o), fp16 autocast, 1 époque, lr 2e-4, perte sur les jetons du libellé uniquement ; options tirées au hasard et ordre mélangé ; inférence model.generate (max_new_tokens=16, batch 1 pour la latence et batch 16 pour le débit) ; libellé mis en correspondance exacte avec les options, sinon réponse invalide comptée fausse ; confiance = probabilité du premier jeton du libellé.",
+   "modeles_hf": [
+    "Qwen/Qwen3-1.7B"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen3-0.6B"
+   ],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Tête de décision linéaire sur options (style Jev)",
+   "description": "Les options sont repérées par des lettres A à J dans le prompt ; la couche de sortie de vocabulaire est remplacée par une couche linéaire sans biais à 10 sorties, initialisée avec les lignes de lm_head des jetons des lettres ; une seule passe, softmax sur les options.",
+   "implementation": "Même base Qwen/Qwen3-1.7B, même LoRA et mêmes données ; AutoModel (sans lm_head) puis nn.Linear(hidden, 10, bias=False) initialisée depuis les lignes de lm_head.weight des jetons ' A'…' J' (modèle à embeddings liés : copie explicite) ; état caché du dernier jeton ; perte d'entropie croisée sur les 10 options ; têtes entraînées avec la LoRA ; décision = argmax du softmax, confiance = probabilité maximale ; latence mesurée sur une seule passe avant.",
+   "modeles_hf": [
+    "Qwen/Qwen3-1.7B"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen3-0.6B"
+   ],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "utterance (texte), label (entier) ; noms des intentions via la colonne label_text de mteb/banking77 (même ordre d'indices)",
+   "representativite": "Requêtes de clients de services financiers en français avec 77 intentions proches : un choix parmi des options, vérifiable automatiquement, proche du routage ; le sous-ensemble de 10 candidats (gold + 9 négatifs tirés au hasard, ordre mélangé) reproduit la forme « décision parmi une liste fermée » d'un agent.",
+   "ecarts_donnees_reelles": "Traduction automatique, énoncés courts de type chatbot ; un seul pas, sans boucle d'agent, sans historique ni observation ; 10 options tirées au hasard donc moins difficiles que les 77 classes ; liste d'options non hiérarchique ; pas d'options manquantes (refus non testé) ; licence de la traduction non précisée.",
+   "jeux_explores": [
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "77 intentions de services financiers en français, 10 003 + 3 080 exemples.",
+     "decision": "retenu",
+     "raison": "Seul jeu français financier chargeable avec options explicites et réponse vérifiable sans juge."
+    },
+    {
+     "nom": "abdelstark/sommelier-xlam-single-call-splits-fr",
+     "url": "https://huggingface.co/datasets/abdelstark/sommelier-xlam-single-call-splits-fr",
+     "acces": "hub_libre",
+     "adequation": "14 936 requêtes en français avec liste d'outils et appel attendu.",
+     "decision": "ecarte",
+     "raison": "Outils anglais génériques, requêtes traduites, schémas longs qui alourdissent le calcul ; suite possible sur le choix d'outil."
+    },
+    {
+     "nom": "nvidia/When2Call",
+     "url": "https://huggingface.co/datasets/nvidia/When2Call",
+     "acces": "hub_libre",
+     "adequation": "Décision appeler un outil, demander ou refuser, quatre options.",
+     "decision": "ecarte",
+     "raison": "Anglais seulement, déséquilibré, configuration non chargeable telle quelle ; utile pour tester le refus plus tard."
+    },
+    {
+     "nom": "mteb/amazon_massive_intent",
+     "url": "https://huggingface.co/datasets/mteb/amazon_massive_intent",
+     "acces": "hub_libre",
+     "adequation": "60 intentions en français sur 18 scénarios.",
+     "decision": "ecarte",
+     "raison": "Domaine assistant domestique, sans rapport avec les services financiers."
+    },
+    {
+     "nom": "robsol/tau2-loan-servicing-trajectories",
+     "url": "https://huggingface.co/datasets/robsol/tau2-loan-servicing-trajectories",
+     "acces": "hub_libre",
+     "adequation": "Trajectoires multi-étapes de gestion de prêts, anglais et français québécois.",
+     "decision": "ecarte",
+     "raison": "Seulement 48 scénarios, trajectoires de LLM génératifs, domaine hors du dépôt."
+    },
+    {
+     "nom": "apolinario/decision-index",
+     "url": "https://github.com/apolinario/decision-index",
+     "acces": "telechargement_libre",
+     "adequation": "Protocole de réponse typée avec BANKING77, BFCL, CLINC.",
+     "decision": "ecarte",
+     "raison": "Anglais, ~7 Go à reconstruire, licences de sources mêlées, hors Hub parquet."
+    }
+   ]
+  },
+  "metriques": [
+   "accuracy",
+   "macro_f1",
+   "expected_calibration_error",
+   "decision_latency_ms_p50",
+   "decision_latency_ms_p95",
+   "invalid_output_rate",
+   "negative_log_likelihood"
+  ],
+  "metrique_principale": "accuracy",
+  "sens": "max",
+  "protocole": "Échelle complète : 4 000 énoncés tirés du split train (stratifiés), dont 10 % réservés à la validation pour calibrer par température ; 2 000 énoncés tirés du split test (stratifiés). Échelle réduite : 300 énoncés d'entraînement et 100 de test. Pour chaque énoncé, 10 options (gold + 9 négatifs tirés au hasard des 76 autres, ordre mélangé, tirage identique pour les deux approches). Trois modèles comparés sur le même test : base sans entraînement (génération zéro-shot), génératif fine-tuné, tête de décision ; mêmes exemples, 1 époque, même LoRA, batch effectif 16. Macro-F1 sur les 77 intentions ; ECE à 10 intervalles avant et après mise à l'échelle par température ajustée sur la validation ; latence en batch 1 sur 200 énoncés après échauffement (p50, p95) ; test de McNemar apparié sur l'exactitude ; courbe d'exactitude pour 500, 1 000 et 4 000 exemples d'entraînement ; contrôle de régression : taux de réponses invalides du génératif.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Échelle réduite avec Qwen/Qwen3-0.6B : 300 exemples d'entraînement, 100 de test, 1 époque, latence sur 20 énoncés. Calcul GPU à l'échelle complète : entraînement 4 000 × ~180 jetons = 0,72 M de jetons par bras, 2 bras ≈ 1,5 M de jetons à ~1 500 jetons/s en LoRA sur T4 ≈ 17 min, plus ~4 min pour les budgets de 500 et 1 000 exemples ; évaluation 2 000 énoncés × 180 jetons × 3 modèles ≈ 1,1 M de jetons, soit ~26 min en inférence brute à 700 jetons/s mais ~8 min par lots de 16 ; génération de 8 jetons × 2 000 en lots de 16 ≈ 3 min ; latence batch 1 sur 200 énoncés ≈ 2 min ; total ≈ 35 min, sous le plafond de 45 min ; si dépassement, le test passe à 1 000 énoncés.",
+  "dependances": [
+   "peft"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Message ou e-mail du client, anonymisé."
+    },
+    {
+     "colonne": "reason",
+     "type": "string",
+     "description": "Motif de niveau 1 (étiquette de référence)."
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "string",
+     "description": "Sous-motif de niveau 2 (étiquette de référence)."
+    },
+    {
+     "colonne": "options",
+     "type": "json list[string]",
+     "description": "Liste des sous-motifs candidats présentés au modèle (peut être reconstituée automatiquement)."
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception, pour le découpage temporel."
+    }
+   ],
+   "volume_conseille": "Au moins 5 000 textes étiquetés, avec au moins 20 textes par sous-motif pour les classes retenues, plus 1 500 textes de test.",
+   "metriques_metier": "Exactitude et macro-F1 par sous-motif, cohérence motif/sous-motif, ECE, taux de décisions automatisables à seuil de confiance donné pour 95 % d'exactitude, latence p95 et coût GPU par million de décisions.",
+   "garde_fous": "Conclure seulement si la tête de décision ne dégrade pas les classes rares ; la décision typée ne produit aucune explication textuelle, donc la traçabilité repose sur les probabilités et les journaux ; ne pas généraliser aux agents (boucles d'outils, détournement d'outils non testés).",
+   "prescriptions": [
+    "Au moins 20 textes par sous-motif retenu ; regrouper ou exclure les sous-motifs plus rares, en les rapportant à part.",
+    "Étiquettes issues d'une annotation humaine avec double annotation sur 10 % et accord inter-annotateurs (kappa) rapporté.",
+    "Découpage temporel : test sur les mois les plus récents, sans doublons ni quasi-doublons avec l'entraînement.",
+    "Taxonomie figée sur la période, en notant les évolutions de libellés.",
+    "Texte brut sans pièces jointes ; si e-mail, retirer signatures, citations de fils et en-têtes.",
+    "Anonymiser noms, numéros de compte, IBAN, adresses et montants identifiants ; exclure les textes sensibles non nécessaires.",
+    "Fournir les libellés exacts des options, car le modèle les lit dans le prompt."
+   ],
+   "preparation": "Extraire les textes entrants d'une période continue depuis l'outil de gestion de la relation client, joindre le motif et le sous-motif saisis ou corrigés par les conseillers, filtrer les étiquettes vérifiées, anonymiser, puis tirer un échantillon stratifié par sous-motif en réservant les derniers mois au test."
+  },
+  "duree_estimee_minutes": 35,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "Qwen/Qwen3-1.7B": {
+    "id": "Qwen/Qwen3-1.7B",
+    "sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 2031739904,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "splits": [
+    "train",
+    "test"
+   ],
+   "licence": null,
+   "colonnes": {
+    "label": "Value",
+    "utterance": "Value"
+   },
+   "exemple": {
+    "label": 0,
+    "utterance": "S'il vous plaît, aidez-moi avec ma carte.  Il ne s'activera pas."
+   },
+   "lignes": {
+    "train": 10003,
+    "test": 3080
+   }
+  },
+  "paquets": {
+   "peft": {
+    "paquet": "peft",
+    "derniere_version": "0.22.0",
+    "licence": "Apache",
+    "auteur": "The HuggingFace team",
+    "source": "https://github.com/huggingface/peft"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
