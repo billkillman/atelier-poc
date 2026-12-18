@@ -5,10 +5,10 @@
  "depot": "20261218_typed_decision_head_vs_generative",
  "titre": "Tête de décision typée ou génération de texte : exactitude, calibration et latence d'un choix parmi des options en français",
  "debut": "2026-12-18T02:10:11Z",
- "maj": "2026-12-18T02:40:00Z",
+ "maj": "2026-12-18T02:43:41Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 sur 3",
+ "detail": "itération 1 : phase publique sur le jeu public (échelle réduite, CPU)",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.278,
+ "progression": 0.319,
  "estimation_fin": "2026-12-18T03:45:00Z",
  "resultat": null
 }
