@@ -5,10 +5,10 @@
  "depot": "20261218_tabpfn_vs_gbdt_data_regimes",
  "titre": "TabPFN-v2 sans réglage ou gradient boosting réglé : où l'écart se referme-t-il quand le nombre de lignes d'entraînement croît ?",
  "debut": "2026-12-18T03:36:18Z",
- "maj": "2026-12-18T04:26:53Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-18T04:27:51Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,54 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-18T04:26:53Z",
-   "fin": null
+   "fin": "2026-12-18T04:27:43Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-18T04:27:43Z",
+   "fin": "2026-12-18T04:27:51Z"
   }
  ],
- "progression": 0.976,
- "estimation_fin": "2026-12-18T04:29:53Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261218_tabpfn_vs_gbdt_data_regimes",
+  "depot": "20261218_tabpfn_vs_gbdt_data_regimes",
+  "en_bref": "TabPFN-v2 sans réglage devance les boostings réglés à effectif moyen (environ 100 à 250 lignes), mais pas à 25 ou 50, et l'écart disparaît au-delà de quelques milliers de lignes. Contrôle négatif et incertitudes à consolider.",
+  "synthese": "roc_auc : TabPFN-v2 sans réglage 0,712 contre 0,637 pour GBDT réglé (XGBoost ou LightGBM) (5000 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "roc_auc",
+  "libelle_metrique": "ROC-AUC à N=100",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "GBDT réglé (XGBoost ou LightGBM)",
+    "role": "reference",
+    "valeur": 0.6370187686160653,
+    "ic95": [
+     0.6241452229350369,
+     0.6506659031545108
+    ]
+   },
+   {
+    "nom": "TabPFN-v2 sans réglage",
+    "role": "nouvelle",
+    "valeur": 0.7122568901693552,
+    "ic95": [
+     0.6961184038429526,
+     0.7285272367962085
+    ]
+   }
+  ],
+  "n_exemples": 5000,
+  "jeu": "scikit-learn/credit-card-clients",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
