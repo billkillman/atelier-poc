@@ -5,10 +5,10 @@
  "depot": "20261218_typed_decision_head_vs_generative",
  "titre": "Tête de décision typée ou génération de texte : exactitude, calibration et latence d'un choix parmi des options en français",
  "debut": "2026-12-18T02:10:11Z",
- "maj": "2026-12-18T03:30:44Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-18T03:32:16Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,63 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-18T03:30:44Z",
-   "fin": null
+   "fin": "2026-12-18T03:32:08Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-18T03:32:08Z",
+   "fin": "2026-12-18T03:32:16Z"
   }
  ],
- "progression": 0.967,
- "estimation_fin": "2026-12-18T03:33:44Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261218_typed_decision_head_vs_generative",
+  "depot": "20261218_typed_decision_head_vs_generative",
+  "en_bref": "À l'échelle réduite, les deux approches se valent en exactitude et la tête est un peu plus rapide, mais l'échantillon, le CPU et des confiances non comparables empêchent de conclure sur l'hypothèse.",
+  "synthese": "accuracy : Tête de décision linéaire (style Jev) 0,64 contre 0,64 pour LLM génératif fine-tuné (LoRA) (100 exemples, échelle réduite, CPU du sandbox).",
+  "metrique_principale": "accuracy",
+  "libelle_metrique": "exactitude",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "Base sans entraînement (zéro-shot)",
+    "role": "reference",
+    "valeur": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "nom": "LLM génératif fine-tuné (LoRA)",
+    "role": "reference",
+    "valeur": 0.64,
+    "ic95": [
+     0.54,
+     0.73
+    ]
+   },
+   {
+    "nom": "Tête de décision linéaire (style Jev)",
+    "role": "nouvelle",
+    "valeur": 0.64,
+    "ic95": [
+     0.54,
+     0.74
+    ]
+   }
+  ],
+  "n_exemples": 100,
+  "jeu": "DeepPavlov/banking77_fr",
+  "materiel": "CPU du sandbox",
+  "echelle": "reduite",
+  "confiance": "faible",
+  "tentatives": 1
+ }
 }
