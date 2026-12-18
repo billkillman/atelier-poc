@@ -5,10 +5,10 @@
  "depot": "20261218_tabpfn_vs_gbdt_data_regimes",
  "titre": "TabPFN-v2 sans réglage ou gradient boosting réglé : où l'écart se referme-t-il quand le nombre de lignes d'entraînement croît ?",
  "debut": "2026-12-18T03:36:18Z",
- "maj": "2026-12-18T03:57:40Z",
+ "maj": "2026-12-18T03:59:13Z",
  "statut": "en_cours",
- "etape": "revue_prealable",
- "detail": "relecture de la méthode sur l'échelle réduite",
+ "etape": "complete",
+ "detail": "sur GPU GPU T4 (Google Colab)",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -30,15 +30,15 @@
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-18T03:57:40Z",
-   "fin": null
+   "fin": "2026-12-18T03:59:13Z"
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-18T03:59:13Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.611,
- "estimation_fin": "2026-12-18T04:46:40Z",
+ "progression": 0.619,
+ "estimation_fin": "2026-12-18T04:47:13Z",
  "resultat": null
 }
