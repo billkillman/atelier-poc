@@ -5,11 +5,11 @@
  "depot": "20261218_tabpfn_vs_gbdt_data_regimes",
  "titre": "TabPFN-v2 sans réglage ou gradient boosting réglé : où l'écart se referme-t-il quand le nombre de lignes d'entraînement croît ?",
  "debut": "2026-12-18T03:36:18Z",
- "maj": "2026-12-18T03:49:42Z",
+ "maj": "2026-12-18T03:54:20Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : correction du notebook (il ne respecte pas les règles de l'atelier (contrôle avant exécution))",
- "iteration": 1,
+ "detail": "itération 2 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
  "etapes": [
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.25,
- "estimation_fin": "2026-12-18T05:04:41Z",
+ "progression": 0.235,
+ "estimation_fin": "2026-12-18T05:30:41Z",
  "resultat": null
 }
