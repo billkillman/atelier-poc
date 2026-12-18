@@ -5,10 +5,10 @@
  "depot": "20261218_typed_decision_head_vs_generative",
  "titre": "Tête de décision typée ou génération de texte : exactitude, calibration et latence d'un choix parmi des options en français",
  "debut": "2026-12-18T02:10:11Z",
- "maj": "2026-12-18T02:52:31Z",
+ "maj": "2026-12-18T03:00:59Z",
  "statut": "en_cours",
- "etape": "essai",
- "detail": "itération 1 : phase privée sur données factices, contre le faux service",
+ "etape": "revue_prealable",
+ "detail": "relecture de la méthode sur l'échelle réduite",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -23,15 +23,15 @@
   {
    "code": "essai",
    "libelle": "Exécution à échelle réduite",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-18T02:40:00Z",
-   "fin": null
+   "fin": "2026-12-18T03:00:59Z"
   },
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-18T03:00:59Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.417,
- "estimation_fin": "2026-12-18T03:45:00Z",
+ "progression": 0.567,
+ "estimation_fin": "2026-12-18T03:39:59Z",
  "resultat": null
 }
