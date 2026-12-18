@@ -2,6 +2,94 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-18",
+   "sujet_id": "jevagent-decision-agents",
+   "depot": "20261218_typed_decision_head_vs_generative",
+   "titre": "Tête de décision typée ou génération de texte : exactitude, calibration et latence d'un choix parmi des options en français",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "reduite",
+   "materiel": "CPU du sandbox",
+   "echelle_complete": {
+    "statut": "echec",
+    "materiel_requis": "gpu",
+    "raison_materiel": "entraînement PyTorch ou TensorFlow (approche référence : LLM génératif fine-tuné (LoRA) qui écrit le libellé de l'option)",
+    "raison": "noyau arrêté (mémoire saturée ou plantage natif) (cellule 69, section analysis)"
+   },
+   "iterations": 1,
+   "metrique_principale": "accuracy",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "Base sans entraînement (zéro-shot)",
+     "role": "reference",
+     "valeur": 0.0,
+     "ic95": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "nom": "LLM génératif fine-tuné (LoRA)",
+     "role": "reference",
+     "valeur": 0.64,
+     "ic95": [
+      0.54,
+      0.73
+     ]
+    },
+    {
+     "nom": "Tête de décision linéaire (style Jev)",
+     "role": "nouvelle",
+     "valeur": 0.64,
+     "ic95": [
+      0.54,
+      0.74
+     ]
+    }
+   ],
+   "n_exemples": 100,
+   "jeu": "DeepPavlov/banking77_fr",
+   "synthese": "accuracy : Tête de décision linéaire (style Jev) 0,64 contre 0,64 pour LLM génératif fine-tuné (LoRA) (100 exemples, échelle réduite, CPU du sandbox).",
+   "conclusion": "À l'échelle réduite (Qwen3-0.6B sur CPU, 32 exemples d'entraînement, 100 de test), la tête de décision et le génératif fine-tuné ont la même exactitude (64 %, IC95 environ 54 à 74 %). L'équivalence à un point près est donc invérifiable. La tête est plus rapide (p50 de 548 ms contre 938 ms, soit ×1,7, sous le ×3 visé) et son ECE (0,107) dépasse 0,05. Cette ECE et la latence sont toutefois mesurées dans des conditions faibles : confiances non comparables, 100 exemples, CPU, réponses courtes. Le verdict « hypothèse non soutenue » est indicatif et ne tranche pas. Rien ne reproduit ni ne contredit les ×4 à ×4,5 de la source (agent avec raisonnement, GPU, jeux).",
+   "confiance": "faible",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "À l'échelle réduite, les deux approches se valent en exactitude et la tête est un peu plus rapide, mais l'échantillon, le CPU et des confiances non comparables empêchent de conclure sur l'hypothèse.",
+   "libelle_metrique": "exactitude",
+   "reserves": [
+    "On ne peut pas dire si la tête de décision égale le génératif en exactitude : seule une égalité apparente (64 % des deux côtés) est observée, avec une marge d'erreur d'environ dix points.",
+    "Les écarts de calibration et de décisions automatisables entre les deux approches viennent en partie de la façon de calculer la confiance, et pas seulement du modèle. Il ne faut pas en conclure que l'une est mieux calibrée.",
+    "Le gain de vitesse observé (modeste) vaut pour un petit modèle sur processeur et des réponses très courtes. Il ne dit rien du gain attendu face à un agent qui raisonne à voix haute, ni sur GPU.",
+    "Le 0 % du modèle de base ne montre pas que le fine-tuning apporte beaucoup : le modèle n'a simplement pas respecté le format. Avec si peu d'exemples, la bonne exactitude de la tête vient sans doute surtout de ce que le modèle sait déjà."
+   ],
+   "duree_minutes": 82.0,
+   "consommation": {
+    "claude:poc_code:jevagent-decision-agents": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 1788.8,
+     "cout_equivalent_usd": 4.7331,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:jevagent-decision-agents": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 221.3,
+     "cout_equivalent_usd": 1.0518,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:jevagent-decision-agents": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 143.6,
+     "cout_equivalent_usd": 0.5913,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261218_typed_decision_head_vs_generative",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-17",
    "sujet_id": "llm-juge-correction-assurance",
    "depot": "20261217_llm_judge_error_correction_calibration",
