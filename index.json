@@ -3,6 +3,84 @@
  "pocs": [
   {
    "jour": "2026-12-18",
+   "sujet_id": "tfm-regimes-donnees-comparaison",
+   "depot": "20261218_tabpfn_vs_gbdt_data_regimes",
+   "titre": "TabPFN-v2 sans réglage ou gradient boosting réglé : où l'écart se referme-t-il quand le nombre de lignes d'entraînement croît ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "complete",
+   "materiel": "GPU T4 (Google Colab)",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "gpu",
+    "raison_materiel": "échelle complète estimée à 45 min sur CPU, au-delà du budget de 20 min",
+    "raison": ""
+   },
+   "iterations": 2,
+   "metrique_principale": "roc_auc",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "GBDT réglé (XGBoost ou LightGBM)",
+     "role": "reference",
+     "valeur": 0.6370187686160653,
+     "ic95": [
+      0.6241452229350369,
+      0.6506659031545108
+     ]
+    },
+    {
+     "nom": "TabPFN-v2 sans réglage",
+     "role": "nouvelle",
+     "valeur": 0.7122568901693552,
+     "ic95": [
+      0.6961184038429526,
+      0.7285272367962085
+     ]
+    }
+   ],
+   "n_exemples": 5000,
+   "jeu": "scikit-learn/credit-card-clients",
+   "synthese": "roc_auc : TabPFN-v2 sans réglage 0,712 contre 0,637 pour GBDT réglé (XGBoost ou LightGBM) (5000 exemples, GPU T4 (Google Colab)).",
+   "conclusion": "À l'échelle complète (3 jeux de crédit, 3 tirages, GPU T4), TabPFN-v2 sans réglage devance les boostings réglés d'environ +0,024 d'AUC à N=100 et jusqu'à +0,04 à N=100-250 sur le jeu principal (+0,044 pour IC 0,033-0,054, à N=100, un seul jeu). À N=25 et 50 l'avance est nulle ou négative. Au-delà de 2 500 lignes l'écart est inférieur à 0,01, et le GBDT est légèrement devant à 10 000 lignes (-0,005), sans différence nette. La calibration est équivalente (ECE 0,040 contre 0,041 à N=100) et la latence de prédiction est environ 950 fois supérieure, sur GPU face à CPU, avec un pic de mémoire d'environ 1,8 Go. La source (avance de 0,035 à N=25 qui fond de 75 %) n'est reproduite que dans sa tendance, avec d'autres jeux et peu de tirages. Le contrôle par mélange des étiquettes, mené une seule fois, reste à rejouer.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "partiellement",
+   "en_bref": "TabPFN-v2 sans réglage devance les boostings réglés à effectif moyen (environ 100 à 250 lignes), mais pas à 25 ou 50, et l'écart disparaît au-delà de quelques milliers de lignes. Contrôle négatif et incertitudes à consolider.",
+   "libelle_metrique": "ROC-AUC à N=100",
+   "reserves": [
+    "Le contrôle négatif n'est pas passé proprement : il n'a été fait qu'une fois et l'AUC obtenue est un peu sous 0,5. Une fuite de données est peu probable, car elle ferait monter l'AUC, mais le contrôle ne tranche pas.",
+    "L'avance de TabPFN-v2 n'apparaît nettement qu'autour de 100 à 250 lignes. À 25 et 50 lignes elle est absente sur ces jeux, et le +0,044 est le meilleur cas parmi les jeux testés.",
+    "Les intervalles et les p-valeurs affichés sont trop optimistes. Les écarts inférieurs à environ 0,01 d'AUC ne se distinguent pas du bruit de tirage."
+   ],
+   "duree_minutes": 51.5,
+   "consommation": {
+    "claude:poc_code:tfm-regimes-donnees-comparaison": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 803.7,
+     "cout_equivalent_usd": 2.1984,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:tfm-regimes-donnees-comparaison": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 278.5,
+     "cout_equivalent_usd": 1.2056,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:tfm-regimes-donnees-comparaison": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 142.8,
+     "cout_equivalent_usd": 0.5989,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261218_tabpfn_vs_gbdt_data_regimes",
+   "tentatives": 1
+  },
+  {
+   "jour": "2026-12-18",
    "sujet_id": "jevagent-decision-agents",
    "depot": "20261218_typed_decision_head_vs_generative",
    "titre": "Tête de décision typée ou génération de texte : exactitude, calibration et latence d'un choix parmi des options en français",
