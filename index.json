@@ -2,6 +2,84 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-19",
+   "sujet_id": "databricks-decisions-api-ga",
+   "depot": "20261219_typed_choice_llm_vs_camembert",
+   "titre": "Un petit LLM ouvert à choix typé et probabilités calibrées peut-il rivaliser avec un CamemBERT fine-tuné sur 77 intentions françaises proches, selon le nombre d'étiquettes par classe ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "reduite",
+   "materiel": "CPU du sandbox",
+   "echelle_complete": {
+    "statut": "echec",
+    "materiel_requis": "gpu",
+    "raison_materiel": "entraînement PyTorch ou TensorFlow (approche référence : Classifieur CamemBERT-base fine-tuné)",
+    "raison": "approches ou métriques différentes de celles de l'échelle réduite"
+   },
+   "iterations": 2,
+   "metrique_principale": "macro_f1",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "CamemBERT fine-tuné (5 ex./classe)",
+     "role": "reference",
+     "valeur": 0.024471824471824475,
+     "ic95": [
+      0.002363604822621216,
+      0.04619828259172522
+     ]
+    },
+    {
+     "nom": "Décision typée par petit LLM (zéro-shot)",
+     "role": "nouvelle",
+     "valeur": 0.1246106274677703,
+     "ic95": [
+      0.08652198614115843,
+      0.17403017617303332
+     ]
+    }
+   ],
+   "n_exemples": 120,
+   "jeu": "DeepPavlov/banking77_fr",
+   "synthese": "macro_f1 : Décision typée par petit LLM (zéro-shot) 0,125 contre 0,0245 pour CamemBERT fine-tuné (5 ex./classe) (120 exemples, échelle réduite, CPU du sandbox).",
+   "conclusion": "À l'échelle réduite (substitut de 0,6 Md sur CPU, 120 textes de test, encodeur entraîné 2 époques sur 5 exemples par classe), le LLM atteint un macro-F1 d'environ 0,12 contre 0,02 pour CamemBERT, avec une ECE de 0,10 et une latence d'environ 2,5 s contre 33 ms. Ces chiffres ne permettent pas de trancher : l'encodeur est quasi non entraîné, le contrôle positif du LLM a échoué (0 %), et les échantillons sont minuscules. L'hypothèse (LLM de 1,7 Md, plein jeu, ECE sous 0,05) n'est pas testée. La source, un benchmark éditeur sans comparaison à un encodeur fine-tuné, n'est pas reproduite.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Les chiffres ne permettent pas de trancher entre décision typée par petit LLM et encodeur fine-tuné : l'encodeur est à peine entraîné et le contrôle positif du LLM a échoué. Seule la mise en œuvre est exercée.",
+   "libelle_metrique": "macro-F1",
+   "reserves": [
+    "Le LLM a échoué à reconnaître des demandes évidentes : son niveau mesuré reflète au moins en partie un score de décision peu discriminant sur un petit modèle. Il ne dit presque rien de ce que ferait un LLM de 1,7 Md bien paramétré.",
+    "L'encodeur est loin de son niveau réel avec peu d'étiquettes. L'avantage apparent du LLM n'est pas fiable, et l'écart réel en faveur de l'encodeur est sans doute bien plus grand.",
+    "Les écarts de macro-F1, d'ECE et d'accord entre ordres ne sont pas distinguables du bruit. Ils ne permettent pas de conclure sur la calibration ni sur la sensibilité à l'ordre."
+   ],
+   "duree_minutes": 65.2,
+   "consommation": {
+    "claude:poc_code:databricks-decisions-api-ga": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 1769.0,
+     "cout_equivalent_usd": 4.6397,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:databricks-decisions-api-ga": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 554.0,
+     "cout_equivalent_usd": 2.4693,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:databricks-decisions-api-ga": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 98.4,
+     "cout_equivalent_usd": 0.5525,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261219_typed_choice_llm_vs_camembert",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-18",
    "sujet_id": "tfm-regimes-donnees-comparaison",
    "depot": "20261218_tabpfn_vs_gbdt_data_regimes",
