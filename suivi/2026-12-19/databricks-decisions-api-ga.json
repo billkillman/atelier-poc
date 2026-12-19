@@ -5,10 +5,10 @@
  "depot": "20261219_typed_choice_llm_vs_camembert",
  "titre": "Un petit LLM ouvert à choix typé et probabilités calibrées peut-il rivaliser avec un CamemBERT fine-tuné sur 77 intentions françaises proches, selon le nombre d'étiquettes par classe ?",
  "debut": "2026-12-19T02:07:43Z",
- "maj": "2026-12-19T03:11:52Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-19T03:12:55Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,54 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-19T03:11:52Z",
-   "fin": null
+   "fin": "2026-12-19T03:12:49Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-19T03:12:49Z",
+   "fin": "2026-12-19T03:12:55Z"
   }
  ],
- "progression": 0.987,
- "estimation_fin": "2026-12-19T03:14:52Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261219_typed_choice_llm_vs_camembert",
+  "depot": "20261219_typed_choice_llm_vs_camembert",
+  "en_bref": "Les chiffres ne permettent pas de trancher entre décision typée par petit LLM et encodeur fine-tuné : l'encodeur est à peine entraîné et le contrôle positif du LLM a échoué. Seule la mise en œuvre est exercée.",
+  "synthese": "macro_f1 : Décision typée par petit LLM (zéro-shot) 0,125 contre 0,0245 pour CamemBERT fine-tuné (5 ex./classe) (120 exemples, échelle réduite, CPU du sandbox).",
+  "metrique_principale": "macro_f1",
+  "libelle_metrique": "macro-F1",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "CamemBERT fine-tuné (5 ex./classe)",
+    "role": "reference",
+    "valeur": 0.024471824471824475,
+    "ic95": [
+     0.002363604822621216,
+     0.04619828259172522
+    ]
+   },
+   {
+    "nom": "Décision typée par petit LLM (zéro-shot)",
+    "role": "nouvelle",
+    "valeur": 0.1246106274677703,
+    "ic95": [
+     0.08652198614115843,
+     0.17403017617303332
+    ]
+   }
+  ],
+  "n_exemples": 120,
+  "jeu": "DeepPavlov/banking77_fr",
+  "materiel": "CPU du sandbox",
+  "echelle": "reduite",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
