@@ -1,0 +1,332 @@
+{
+ "version": 1,
+ "jour": "2026-12-19",
+ "sujet_id": "databricks-decisions-api-ga",
+ "depot": "20261219_typed_choice_llm_vs_camembert",
+ "fiche": {
+  "sujet_id": "databricks-decisions-api-ga",
+  "titre": "Databricks Decisions API en GA : un modèle de décision typé hébergé, 70 ms, mais chiffres éditeur et max 255 classes",
+  "en_une_phrase": "Databricks rend disponible une API hébergée qui renvoie choix, probabilité ou score, annoncée 28× plus rapide et 10× moins chère que les petits LLM frontière, selon un benchmark interne non vérifié.",
+  "probleme": "Appeler un LLM frontière pour classer, scorer ou router est lent et coûteux, et sa sortie en texte libre est peu fiable. Databricks propose un modèle spécialisé qui répond directement par un choix, une probabilité ou un score.",
+  "comment_ca_marche": "L'appel se fait en REST ou en SQL (`ai_decide`). Étapes :\n\n1. Le client envoie un **état** : texte, données JSON (par exemple pays de connexion) ou image.\n2. Il pose une ou plusieurs **questions**, avec instructions et critères.\n3. Trois types existent : oui/non (probabilité que l'énoncé soit vrai) ; choix (une étiquette parmi 255 maximum, avec probabilités par étiquette et score de confiance) ; score (échelle ordonnée de 2 à 10 critères, score pondéré par les probabilités).\n4. L'API renvoie une réponse typée, pas du texte généré.\n\nL'architecture interne du modèle n'est pas décrite par la source.",
+  "demarche_experimentale": "L'équipe de recherche de Databricks a construit un benchmark de 1 200 questions (jeux publics et scénarios synthétiques : risque, routage/classification, vérification de pertinence). Elle compare des modèles de décision (Microsoft, OpenAI, Cloudflare, TypeSafe AI, Databricks) sur accuracy contre latence.",
+  "resultats": [
+   {
+    "metrique": "Latence médiane",
+    "valeur": "70 ms",
+    "comparaison": "Plus haute accuracy du benchmark, selon l'éditeur",
+    "conditions": "Benchmark interne de 1 200 questions, applications d'entreprise",
+    "citation": "the Databricks Decisions API achieved the highest accuracy with a median latency of 70 ms."
+   },
+   {
+    "metrique": "Vitesse et coût moyens",
+    "valeur": "28× plus rapide, 10× moins cher",
+    "comparaison": "Gemini 3.8 Flash, Claude Haiku 5.5, GPT-6 Luna",
+    "conditions": "Moyenne sur le même benchmark interne ; accuracy chiffrée non publiée",
+    "citation": "the Decisions API is, on average, 28x faster and 10x lower cost."
+   }
+  ],
+  "limites": [
+   "Benchmark conçu par Databricks, 1 200 questions, en partie synthétiques ; aucun score d'accuracy publié ni évaluation indépendante.",
+   "Comparaison avec les plus petits LLM frontière seulement, pas avec un encodeur fine-tuné ; rien sur le français ni les classes hiérarchiques.",
+   ""
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "70 ms",
+    "libelle": "Latence médiane par requête, selon Databricks (benchmark interne)"
+   },
+   {
+    "valeur": "28× / 10×",
+    "libelle": "Plus rapide / moins cher que les plus petits LLM frontière, en moyenne (éditeur)"
+   },
+   {
+    "valeur": "255",
+    "libelle": "Nombre maximal de choix nommés par question de type choix"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "La latence médiane annoncée est de 70 ms avec la meilleure accuracy du benchmark interne.",
+    "citation": "the Databricks Decisions API achieved the highest accuracy with a median latency of 70 ms."
+   },
+   {
+    "affirmation": "L'éditeur annonce 28× plus rapide et 10× moins cher que les plus petits LLM frontière, en moyenne.",
+    "citation": "the Decisions API is, on average, 28x faster and 10x lower cost."
+   },
+   {
+    "affirmation": "Le benchmark compte 1 200 questions, issues de jeux publics et de scénarios synthétiques.",
+    "citation": "our research team built a 1,200-question benchmark derived from public datasets and synthetic scenarios"
+   },
+   {
+    "affirmation": "Le type choix accepte jusqu'à 255 étiquettes et renvoie probabilités et confiance.",
+    "citation": "picks one label from 255 named choices and returns probabilities for each label plus a confidence score."
+   },
+   {
+    "affirmation": "Databricks ne stocke pas les entrées ; la disponibilité varie selon la région.",
+    "citation": "Databricks doesn't store the inputs you pass to the function."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Modèle de décision typé",
+    "definition": "Modèle qui ne génère pas de texte libre mais renvoie une réponse structurée : choix parmi des options, score ou probabilité."
+   },
+   {
+    "terme": "Frontière de Pareto",
+    "definition": "Ensemble des modèles pour lesquels on ne peut gagner en précision sans perdre en latence, ou inversement."
+   },
+   {
+    "terme": "Latence médiane",
+    "definition": "Temps de réponse tel que la moitié des requêtes sont plus rapides. Plus bas = mieux."
+   },
+   {
+    "terme": "ai_decide",
+    "definition": "Fonction SQL de Databricks qui appelle l'API de décision sur une table ou une requête."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "The Databricks Decisions API is now generally available: 28x faster and 10x cheaper than frontier LLMs",
+    "url": "https://www.databricks.com/blog/databricks-decisions-api-now-generally-available-28x-faster-and-10x-cheaper-frontier-llms",
+    "type": "primaire",
+    "date": "2026-12-18"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-18",
+   "source": "databricks.com"
+  }
+ },
+ "plan": {
+  "titre": "Un petit LLM ouvert à choix typé et probabilités calibrées peut-il rivaliser avec un CamemBERT fine-tuné sur 77 intentions françaises proches, selon le nombre d'étiquettes par classe ?",
+  "hypothese": "Un LLM ouvert de 1,7 Md de paramètres, utilisé en décision typée zéro-shot (choix parmi 77 libellés, probabilités par libellé), atteint un macro-F1 supérieur à celui d'un CamemBERT-base fine-tuné avec 5 exemples par classe, mais reste au moins 5 points de macro-F1 sous CamemBERT entraîné sur toutes les étiquettes ; son ECE après calibration par température est inférieure à 0,05 ; sa latence par exemple est au moins 20 fois supérieure à celle de l'encodeur.",
+  "reference": {
+   "nom": "Classifieur CamemBERT-base fine-tuné",
+   "description": "Encodeur français avec tête de classification, fine-tuné en supervisé sur 5 puis 20 exemples par classe, puis sur tout le train.",
+   "implementation": "transformers AutoModelForSequenceClassification sur almanach/camembert-base, 77 classes, lr 5e-5 (3e-5 pour le plein jeu), batch 32, 10 époques à 5 et 20 exemples par classe, 4 au plein jeu, max_length 64, sélection du meilleur point sur un split validation prélevé dans le train ; calibration par température sur ce split ; sous-échantillons stratifiés tirés avec la graine du moteur.",
+   "modeles_hf": [
+    "almanach/camembert-base"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Décision typée à choix contraint par petit LLM",
+   "description": "Le LLM reçoit le texte et la liste fermée des libellés ; la sortie n'est pas du texte libre mais une distribution de probabilités sur les libellés, obtenue par log-vraisemblance de chaque libellé, puis calibrée. Aucun entraînement.",
+   "implementation": "Équivalent ouvert du principe « choice » : prompt (instruction + 77 libellés nommés issus de mteb/banking77 + énoncé français), préfixe de taxonomie mis en cache (past_key_values), score de chaque libellé par somme des log-probabilités de ses tokens (normalisée par la longueur), softmax sur les 77 libellés, température ajustée sur le split validation, confiance = probabilité max. bfloat16 sur GPU, float32 sur CPU. Mode zéro-shot, sans exemples. Libellés en anglais, énoncés en français (écart assumé).",
+   "modeles_hf": [
+    "Qwen/Qwen3-1.7B"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen3-0.6B"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "llmaas"
+  },
+  "jeu_public": {
+   "hub_id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "utterance (texte), label (entier) ; noms des classes depuis mteb/banking77, avec contrôle de l'ordre par comparaison des effectifs par classe train FR contre train EN",
+   "representativite": "Jeu français de services financiers à classes nombreuses et proches (77) avec assez d'exemples par classe (~130) pour tracer une courbe selon le budget d'étiquettes ; il permet de comparer encodeur fine-tuné et décision typée sur des classes voisines (carte, virement, frais).",
+   "ecarts_donnees_reelles": "Traduction automatique donc français plus propre ; énoncés courts, pas d'e-mails ni de pièces jointes ; 77 classes plates sans hiérarchie (cohérence motif/sous-motif non mesurée), contre ~300 classes en arbre ; libellés en anglais ; classes presque équilibrées ; licence à valider.",
+   "jeux_explores": [
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "Banking77 en français, 10 003 train et 3 080 test, 77 intentions proches.",
+     "decision": "retenu",
+     "raison": "Seul jeu français de services financiers chargeable avec des classes nombreuses et proches et assez d'exemples pour une courbe selon le budget."
+    },
+    {
+     "nom": "mteb/banking77",
+     "url": "https://huggingface.co/datasets/mteb/banking77",
+     "acces": "hub_libre",
+     "adequation": "Version anglaise, source des noms de classes.",
+     "decision": "ecarte",
+     "raison": "Anglais ; utilisé seulement pour les libellés, pas pour l'évaluation."
+    },
+    {
+     "nom": "mteb/amazon_massive_intent",
+     "url": "https://huggingface.co/datasets/mteb/amazon_massive_intent",
+     "acces": "hub_libre",
+     "adequation": "60 intentions en 2 niveaux (18 scénarios), français.",
+     "decision": "ecarte",
+     "raison": "Domaine assistant vocal, classes peu proches, tâche trop facile ; piste pour la cohérence parent/enfant dans une suite."
+    },
+    {
+     "nom": "mteb/MTOPIntentClassification",
+     "url": "https://huggingface.co/datasets/mteb/MTOPIntentClassification",
+     "acces": "hub_libre",
+     "adequation": "~113 intentions déséquilibrées en français.",
+     "decision": "ecarte",
+     "raison": "Étiquettes entières sans noms, licence inconnue, domaine assistant."
+    },
+    {
+     "nom": "timpearce/banking10",
+     "url": "https://huggingface.co/datasets/timpearce/banking10",
+     "acces": "hub_libre",
+     "adequation": "Macro-catégories de Banking77, en anglais.",
+     "decision": "ecarte",
+     "raison": "Appariement ligne à ligne avec la version française non vérifié, hiérarchie artificielle."
+    },
+    {
+     "nom": "DeepPavlov/clinc150",
+     "url": "https://huggingface.co/datasets/DeepPavlov/clinc150",
+     "acces": "hub_libre",
+     "adequation": "150 intentions, hors périmètre.",
+     "decision": "ecarte",
+     "raison": "Anglais seulement."
+    },
+    {
+     "nom": "BenGaia/avis-clients",
+     "url": "https://huggingface.co/datasets/BenGaia/avis-clients",
+     "acces": "hub_libre",
+     "adequation": "Avis clients français avec note.",
+     "decision": "ecarte",
+     "raison": "Pas d'intentions ni de classes proches."
+    }
+   ]
+  },
+  "metriques": [
+   "macro_f1",
+   "accuracy",
+   "expected_calibration_error",
+   "mean_latency_ms_per_example",
+   "top5_accuracy",
+   "rare_class_macro_f1"
+  ],
+  "metrique_principale": "macro_f1",
+  "sens": "max",
+  "protocole": "Évaluation : sous-échantillon stratifié du split test, le même pour toutes les méthodes (1000 énoncés à l'échelle complète, 300 à l'échelle réduite). Entraînement : sous-échantillons stratifiés du split train à 5 et 20 exemples par classe puis plein jeu (~130 par classe) pour CamemBERT (réduit : 5 par classe seulement, 1 à 2 époques) ; 10 % du train sont mis à part comme validation, utilisée pour la sélection et la calibration des deux approches. Le LLM n'utilise pas les étiquettes (sauf la température, ajustée sur cette validation). Rapport : courbe macro-F1 selon le budget avec le niveau zéro-shot du LLM en ligne horizontale, intervalles de confiance par bootstrap (1000 tirages), test apparié sur les erreurs, ECE à 15 intervalles avant et après calibration, latence par exemple en lot de 1 puis débit en lots, classes rares (10 % des classes les moins bien traitées) à part. Effet de l'ordre des libellés : seconde passe à ordre permuté sur 300 exemples.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Qwen/Qwen3-0.6B remplace Qwen3-1.7B, 300 énoncés de test, un seul budget (5 par classe) pour CamemBERT, 1 époque. Coût GPU à l'échelle complète : passes LLM = 1000 exemples × (~120 tokens d'énoncé et suffixe + 77 libellés × ~6 tokens avec préfixe de taxonomie en cache ≈ 600 tokens) ≈ 0,7 M tokens, à ~1500 tok/s pour un 1,7 Md ≈ 8 min, plus passe d'ordre permuté sur 300 exemples ≈ 2 min ; entraînement CamemBERT-base sur 3 budgets ≈ 8 min sur T4 ; total ≈ 25 min sous les 45 min. Le test complet (3 080) est donc réduit à 1000 énoncés.",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Texte du message ou de l'e-mail, anonymisé"
+    },
+    {
+     "colonne": "reason",
+     "type": "string",
+     "description": "Libellé du motif (niveau 1)"
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "string",
+     "description": "Libellé du sous-motif (niveau 2, feuille)"
+    },
+    {
+     "colonne": "sub_reason_description",
+     "type": "string",
+     "description": "Description courte du sous-motif donnée aux annotateurs"
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception, pour le découpage temporel"
+    },
+    {
+     "colonne": "channel",
+     "type": "string",
+     "description": "Canal (e-mail, chat, formulaire)"
+    }
+   ],
+   "volume_conseille": "Au moins 15 000 textes étiquetés, 30 par sous-motif au minimum pour les classes évaluées, jusqu'à 300 sous-motifs.",
+   "metriques_metier": "Macro-F1 sur les sous-motifs, exactitude du motif, taux d'incohérence motif/sous-motif, ECE, taux de routage correct à seuil de confiance, latence p95, coût par 1000 textes.",
+   "garde_fous": "Aucune donnée interne ne part vers un service tiers hors environnement validé ; le LLM tourne via le service interne ; les résultats zéro-shot ne valent pas pour une décision de production sans validation sur l'échantillon interne.",
+   "prescriptions": [
+    "Au moins 30 textes de test par sous-motif évalué, et regrouper ou signaler les classes plus rares.",
+    "Étiquetage par deux annotateurs sur au moins 10 % des textes avec accord inter-annotateurs (kappa) publié.",
+    "Découpage temporel : entraînement sur les périodes anciennes, test et calibration sur les périodes récentes.",
+    "Période d'au moins 6 mois pour couvrir la saisonnalité et le déséquilibre réel des classes.",
+    "Fournir libellés et descriptions des sous-motifs, indispensables au modèle de décision typé.",
+    "Supprimer ou pseudonymiser noms, IBAN, numéros de carte et signatures avant extraction ; exclure les messages contenant des données de santé.",
+    "Garder la distribution réelle des classes dans le test, sans rééquilibrage."
+   ],
+   "preparation": "Extraire les messages entrants déjà qualifiés par les conseillers depuis les sources de gestion de la relation client, joindre motif et sous-motif de la taxonomie en vigueur, filtrer les doublons et réponses automatiques, échantillonner par période en gardant la distribution réelle, puis anonymiser avant tout usage."
+  },
+  "duree_estimee_minutes": 150,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "almanach/camembert-base": {
+    "id": "almanach/camembert-base",
+    "sha": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+    "tache": "fill-mask",
+    "bibliotheque": "transformers",
+    "parametres": 111246085,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "Qwen/Qwen3-1.7B": {
+    "id": "Qwen/Qwen3-1.7B",
+    "sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 2031739904,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "splits": [
+    "train",
+    "test"
+   ],
+   "licence": null,
+   "colonnes": {
+    "label": "Value",
+    "utterance": "Value"
+   },
+   "exemple": {
+    "label": 0,
+    "utterance": "S'il vous plaît, aidez-moi avec ma carte.  Il ne s'activera pas."
+   },
+   "lignes": {
+    "train": 10003,
+    "test": 3080
+   }
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
