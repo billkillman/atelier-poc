@@ -5,10 +5,10 @@
  "depot": "20261219_typed_choice_llm_vs_camembert",
  "titre": "Un petit LLM ouvert à choix typé et probabilités calibrées peut-il rivaliser avec un CamemBERT fine-tuné sur 77 intentions françaises proches, selon le nombre d'étiquettes par classe ?",
  "debut": "2026-12-19T02:07:43Z",
- "maj": "2026-12-19T02:37:12Z",
+ "maj": "2026-12-19T02:41:19Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 sur 3",
+ "detail": "itération 1 : phase publique sur le jeu public (échelle réduite, CPU)",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.122,
+ "progression": 0.142,
  "estimation_fin": "2026-12-19T05:37:12Z",
  "resultat": null
 }
