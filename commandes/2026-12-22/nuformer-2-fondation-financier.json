@@ -1,0 +1,319 @@
+{
+ "version": 1,
+ "jour": "2026-12-22",
+ "sujet_id": "nuformer-2-fondation-financier",
+ "depot": "20261222_sequence_pretraining_late_fusion_xgboost",
+ "fiche": {
+  "sujet_id": "nuformer-2-fondation-financier",
+  "titre": "Nubank : un modèle de fondation de 2 Md de paramètres sur historiques clients améliore le risque de crédit, sans comparaison XGBoost publiée",
+  "en_une_phrase": "Nubank rapporte qu'un décodeur de 2 Md de paramètres, entraîné sur les historiques clients, gagne 0,65 à 4,36 points d'AUC sur ses modèles tabulaires internes. Rapport interne, ni code ni poids.",
+  "probleme": "Les modèles tabulaires classiques résument mal l'historique brut d'un client et se réentraînent produit par produit. Nubank cherche un modèle unique, entraîné sur les séquences d'événements, réutilisable entre produits et pays, et assez rapide à servir en production.",
+  "comment_ca_marche": "1. Les événements du client (transactions, prêts, remboursements, soldes, bureaux de crédit : 24 sources) sont transformés en jetons, c'est-à-dire en petites unités de texte, puis triés par date dans un historique jusqu'à 32 000 jetons.\n2. Un décodeur (réseau type LLM) est pré-entraîné à prédire le jeton suivant. Il mélange attention linéaire (Gated DeltaNet, coût linéaire avec la longueur) et attention classique (coût quadratique).\n3. Un prompt de tâche indique la cible parmi 40 (défaut, impayé, dépenses, soldes, perte). Les montants sont prédits chiffre par chiffre, en parallèle.\n4. Décodeur gelé, un petit réseau tabulaire combine son embedding (vecteur résumant l'historique) avec les variables tabulaires : c'est la « late fusion ».\n5. Un modèle plus petit est distillé de l'enseignant pour la production.",
+  "demarche_experimentale": "Évaluations sur données réelles de Nubank (Brésil, Colombie, Mexique), en AUC, c'est-à-dire la capacité à classer les clients à risque avant les autres. Ablations sur la taille, l'initialisation et l'architecture. Évaluation hors période d'entraînement : 7,65 M de décisions de crédit.",
+  "resultats": [
+   {
+    "metrique": "Gain d'AUC en points (plus haut = mieux)",
+    "valeur": "+0,65 à +4,36",
+    "comparaison": "baselines tabulaires propres à chaque tâche",
+    "conditions": "Tâches de production de Nubank ; baselines non détaillées ; détail du tableau non extrait",
+    "citation": "Across the production tasks summarized in Figure 2, our models improve on task-specific tabular baselines by 0.65–4.36 AUC percentage points."
+   },
+   {
+    "metrique": "Débit d'inférence sur séquences",
+    "valeur": "4,4× (928 contre 211 lignes/s)",
+    "comparaison": "Mini (0,13 Md) face à l'enseignant",
+    "conditions": "Carte de crédit, production ; AUC relatif hors période −0,03 % (système complet) sur 7,65 M de décisions",
+    "citation": "we measured approximately 928 rows per second for Mini versus 211 for the teacher, or 4.4× the throughput"
+   },
+   {
+    "metrique": "Compute d'entraînement à AUC de validation égal",
+    "valeur": "environ −82 %",
+    "comparaison": "hybride GDN face à l'attention complète",
+    "conditions": "Plus de 300 expériences de risque de crédit brésilien",
+    "citation": "used about 82% fewer estimated training FLOPs to match full attention at the same validation AUC"
+   }
+  ],
+  "limites": [
+   "Rapport technique de l'éditeur, non relu par des pairs : baselines tabulaires internes non détaillées, aucune comparaison à XGBoost ou LightGBM, tableau des gains non exploitable ici.",
+   "Données propriétaires Nubank (plus d'une décennie, ordre de 9 trillions de jetons) : rien ne dit que le gain tient avec les volumes d'un acteur des services financiers de détail française.",
+   "Les auteurs reconnaissent que les comparaisons de ranking sont rétrospectives et ne prouvent pas l'effet d'une politique de crédit. Explicabilité, équité et AI Act ne sont pas traités."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "+0,65 à +4,36 pts",
+    "libelle": "gain d'AUC (plus haut = mieux) sur les tâches de production, face aux baselines tabulaires de Nubank"
+   },
+   {
+    "valeur": "4,4×",
+    "libelle": "débit d'inférence du modèle distillé Mini face à son enseignant, pour 0,03 % d'AUC en moins"
+   },
+   {
+    "valeur": "40 cibles",
+    "libelle": "prédictions servies par un seul décodeur partagé, piloté par des prompts de tâche"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Gain de 0,65 à 4,36 points d'AUC sur les baselines tabulaires de production.",
+    "citation": "Across the production tasks summarized in Figure 2, our models improve on task-specific tabular baselines by 0.65–4.36 AUC percentage points."
+   },
+   {
+    "affirmation": "Un décodeur partagé couvre 40 cibles via des prompts de tâche.",
+    "citation": "A shared task-conditioned decoder supports 40 prediction targets across five categories (default, delinquency, spending, balances, and loss severity)"
+   },
+   {
+    "affirmation": "Le modèle distillé Mini offre 4,4× le débit pour 3,8× moins de paramètres.",
+    "citation": "Distilling the 2.0 teacher into NuFormer 2.0 Mini delivers 4.4× higher production sequence-inference throughput with 3.8× fewer sequence-model parameters and little change in predictive quality."
+   },
+   {
+    "affirmation": "L'AUC hors période du système Mini est inférieur de 0,03 % à celui de l'enseignant.",
+    "citation": "the deployed Mini late-fusion system’s ROC AUC was 0.03% lower than the teacher late-fusion system’s."
+   },
+   {
+    "affirmation": "L'hybride nécessite environ 82 % de FLOPs en moins à AUC égal.",
+    "citation": "used about 82% fewer estimated training FLOPs to match full attention at the same validation AUC"
+   },
+   {
+    "affirmation": "Le décodeur 2.1 est initialisé depuis des poids ouverts, avec un gain d'AUC avant fine-tuning.",
+    "citation": "starting from the open-source weights improved ROC AUC by 0.55 percentage points on validation and 0.96 points on the test set"
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "AUC (ROC AUC)",
+    "definition": "Probabilité qu'un client en défaut reçoive un score de risque plus élevé qu'un client sans défaut. 0,5 = hasard, 1 = parfait."
+   },
+   {
+    "terme": "Gated DeltaNet",
+    "definition": "Attention linéaire : l'historique est résumé dans un état de taille fixe, donc le coût croît linéairement avec la longueur."
+   },
+   {
+    "terme": "Late fusion",
+    "definition": "Le décodeur gelé produit un embedding ; un petit réseau le combine ensuite avec les variables tabulaires. Seul ce réseau est réentraîné."
+   },
+   {
+    "terme": "Distillation",
+    "definition": "Entraîner un petit modèle à reproduire les prédictions d'un grand modèle enseignant."
+   },
+   {
+    "terme": "Embedding",
+    "definition": "Vecteur de nombres résumant un historique client, utilisable comme variable d'entrée d'un autre modèle."
+   },
+   {
+    "terme": "MFU",
+    "definition": "Part de la puissance de calcul théorique du GPU réellement utilisée à l'entraînement. Plus haut = mieux."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "NuFormer 2.0: The next generation of finance foundation models",
+    "url": "https://arxiv.org/abs/2612.30145",
+    "type": "primaire",
+    "date": "2026-12-18"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-18",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un encodeur séquentiel pré-entraîné sur des historiques de transactions, fusionné à un modèle à arbres, améliore-t-il l'AUC de défaut par rapport à XGBoost seul ?",
+  "hypothese": "En fusion tardive (embedding gelé + agrégats) l'AUC de défaut dépasse celle de XGBoost sur agrégats seuls d'au moins 0,5 point de ROC AUC (intervalle bootstrap apparié excluant 0), et le pré-entraînement bat un encodeur de même taille entraîné de zéro sur la cible.",
+  "reference": {
+   "nom": "XGBoost sur agrégats",
+   "description": "Modèle à arbres sur des variables agrégées de l'historique et le produit.",
+   "implementation": "xgboost XGBClassifier (tree_method hist, 400 arbres, profondeur 6, learning_rate 0.05, early stopping sur la partition de validation) ; variables : moyenne, écart-type, min, max, dernière valeur et nombre d'événements pour chacune des 20 dimensions d'événement, plus product.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Encodeur séquentiel pré-entraîné + fusion tardive",
+   "description": "Un petit décodeur causal pré-entraîné à prédire l'événement suivant, sans la cible ; son embedding gelé s'ajoute aux agrégats dans le XGBoost (fusion tardive).",
+   "implementation": "PyTorch ; chaque dimension quantifiée en 64 classes par quantiles ; événement = somme d'embeddings par dimension ; transformeur causal 4 couches, d=256, 128 derniers événements ; perte = somme des entropies croisées sur les dimensions de l'événement suivant ; 3 époques de pré-entraînement sans cible sur la partition d'entraînement ; embedding = moyenne + dernier état (512 d), réduit par PCA à 64 ; XGBoost sur agrégats + embedding. Variantes : encodeur gelé seul (régression logistique), encodeur de même taille entraîné de zéro sur la cible.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "mllab/alfa_ct",
+   "config": "default",
+   "split_evaluation": "train",
+   "split_entrainement": "train",
+   "colonnes_utiles": "app_id, transactions (liste de vecteurs de 20 valeurs), product, flag",
+   "representativite": "Historiques de transactions de cartes par client avec cible de défaut de crédit : reproduit la comparaison séquence + tabulaire contre tabulaire seul sur des volumes de l'ordre de 100 000 clients.",
+   "ecarts_donnees_reelles": "Clients russes de 2019-2020, une seule source d'événements, sémantique des 20 valeurs non documentée (quantification générique), un seul split fourni et pas de date exploitable (partition faite dans le notebook par hachage d'app_id, sans découpage temporel), pas de variables tabulaires natives (agrégats construits), volume très inférieur aux milliards de jetons de l'article, aucun volet explicabilité ou équité.",
+   "jeux_explores": [
+    {
+     "nom": "mllab/alfa_ct",
+     "url": "https://huggingface.co/datasets/mllab/alfa_ct",
+     "acces": "hub_libre",
+     "adequation": "130 700 clients, transactions séquentielles et cible de défaut.",
+     "decision": "retenu",
+     "raison": "Seul jeu chargeable réunissant séquences, défaut et licence cc-by-4.0."
+    },
+    {
+     "nom": "pytorch-lifestream/alfa-scoring-trx",
+     "url": "https://huggingface.co/datasets/pytorch-lifestream/alfa-scoring-trx",
+     "acces": "hub_libre",
+     "adequation": "270 M de transactions, découpage train/test.",
+     "decision": "ecarte",
+     "raison": "Licence non précisée, cibles en CSV hors serveur de jeux, volume incompatible avec 45 min."
+    },
+    {
+     "nom": "pytorch-lifestream/rosbank-churn",
+     "url": "https://huggingface.co/datasets/pytorch-lifestream/rosbank-churn",
+     "acces": "hub_libre",
+     "adequation": "Transactions et churn, ~490 000 lignes.",
+     "decision": "ecarte",
+     "raison": "Cible de churn et licence non précisée ; piste de repli."
+    },
+    {
+     "nom": "jamirc/home_credit_default_risk",
+     "url": "https://huggingface.co/datasets/jamirc/home_credit_default_risk",
+     "acces": "hub_libre",
+     "adequation": "Scoring tabulaire riche avec tables d'historique.",
+     "decision": "ecarte",
+     "raison": "Table par défaut déjà agrégée, licence incertaine."
+    },
+    {
+     "nom": "vivekkopthsd/amex-data",
+     "url": "https://huggingface.co/datasets/vivekkopthsd/amex-data",
+     "acces": "hub_libre",
+     "adequation": "Probable copie Amex Default, 5,5 M lignes.",
+     "decision": "ecarte",
+     "raison": "Identité et licence non établies."
+    },
+    {
+     "nom": "Berka PKDD'99",
+     "url": "https://data.world/lpetrocelli/czech-financial-dataset-real-anonymized-transactions",
+     "acces": "telechargement_libre",
+     "adequation": "Transactions et prêts, ~680 prêts.",
+     "decision": "ecarte",
+     "raison": "Trop petit, licence non établie."
+    }
+   ]
+  },
+  "metriques": [
+   "roc_auc",
+   "pr_auc",
+   "ks_statistic",
+   "brier_score",
+   "auc_delta_vs_xgboost"
+  ],
+  "metrique_principale": "roc_auc",
+  "sens": "max",
+  "protocole": "Le jeu n'a qu'un split « train » : le notebook le partitionne lui-même, de façon déterministe, par hachage d'app_id, en 60 % entraînement (pré-entraînement sans cible + entraînement supervisé), 20 % validation (early stopping) et 20 % test, stratifié sur flag, le test n'étant jamais vu avant l'évaluation finale (pas de date disponible : limite signalée). Quatre systèmes comparés : XGBoost agrégats ; encodeur gelé + régression logistique ; fusion tardive (agrégats + embedding) ; encodeur de même taille entraîné de zéro sur la cible. Intervalle bootstrap apparié (1 000 tirages) de la différence d'AUC avec XGBoost. Courbe d'AUC selon la part de cibles disponibles (10, 30, 100 %). Contrôle : permutation de l'embedding pour vérifier l'absence de fuite.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Échelle réduite : 6 000 clients (premiers fichiers parquet), d=64, 2 couches, 64 événements, 1 époque de pré-entraînement, XGBoost 100 arbres. Échelle complète sur T4 : 100 000 clients (quelques fichiers parquet pour borner le téléchargement), ~12 M événements par époque, ~100 k événements/s en fp16 ≈ 2 min par époque ; 3 époques de pré-entraînement ≈ 6 min, encodeur de zéro 2 époques ≈ 5 min, extraction d'embeddings ≈ 2 min, XGBoost ≈ 4 min ; total ≈ 20 min, sous le budget de 45 min.",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "customer_id",
+     "type": "string",
+     "description": "Identifiant pseudonymisé du client"
+    },
+    {
+     "colonne": "event_time",
+     "type": "datetime",
+     "description": "Horodatage de l'événement (transaction, remboursement)"
+    },
+    {
+     "colonne": "amount",
+     "type": "float",
+     "description": "Montant de l'événement"
+    },
+    {
+     "colonne": "event_type",
+     "type": "string",
+     "description": "Type d'événement"
+    },
+    {
+     "colonne": "merchant_category",
+     "type": "string",
+     "description": "Catégorie du commerçant (MCC)"
+    },
+    {
+     "colonne": "channel",
+     "type": "string",
+     "description": "Canal (carte, virement, prélèvement)"
+    },
+    {
+     "colonne": "observation_date",
+     "type": "datetime",
+     "description": "Date de décision, aucun événement postérieur"
+    },
+    {
+     "colonne": "tabular_features",
+     "type": "json",
+     "description": "Variables tabulaires de la baseline en production"
+    },
+    {
+     "colonne": "default_flag",
+     "type": "int",
+     "description": "Défaut observé à 12 mois (0/1)"
+    }
+   ],
+   "volume_conseille": "Au moins 100 000 clients et 1 000 défauts en test ; 24 mois d'historique ; idéalement 1 million de clients pour le pré-entraînement.",
+   "metriques_metier": "Gain d'AUC et de KS, stabilité entre périodes, gain de pertes évitées à taux d'acceptation constant, contrôle d'équité par segment.",
+   "garde_fous": "Un embedding opaque en entrée d'un scoring de crédit relève de l'AI Act (haut risque) : explicabilité et traçabilité à documenter ; test d'équité par segment ; aucune variable sensible ; usage exploratoire seulement.",
+   "prescriptions": [
+    "Au moins 100 000 clients, dont 1 000 défauts dans le test.",
+    "Découpage temporel : pré-entraînement et entraînement sur les périodes anciennes, test sur la plus récente.",
+    "Aucun événement postérieur à la date d'observation ; cible mesurée à horizon fixe.",
+    "Baseline XGBoost de production avec ses variables réelles comme référence.",
+    "Historiques d'au moins 6 mois, mêmes sources pour tous les clients.",
+    "Pseudonymisation des identifiants ; exclure les variables sensibles (origine, santé, religion).",
+    "Inclure deux périodes de test pour mesurer la dérive."
+   ],
+   "preparation": "Extraire des entrepôts de transactions et de remboursements l'historique par client jusqu'à la date de décision, joindre le défaut observé à 12 mois et les variables tabulaires déjà utilisées, tirer un échantillon par période et pseudonymiser."
+  },
+  "duree_estimee_minutes": 240,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {},
+  "jeu": {
+   "id": "mllab/alfa_ct",
+   "config": "default",
+   "splits": [
+    "train"
+   ],
+   "licence": "cc-by-4.0",
+   "colonnes": {
+    "app_id": "Value",
+    "transactions": "Sequence",
+    "product": "Value",
+    "flag": "Value"
+   },
+   "exemple": {
+    "app_id": 0,
+    "product": 3,
+    "flag": 0
+   },
+   "lignes": {
+    "train": 130700
+   }
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}

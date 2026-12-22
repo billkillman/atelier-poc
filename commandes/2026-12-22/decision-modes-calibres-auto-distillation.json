@@ -1,0 +1,380 @@
+{
+ "version": 1,
+ "jour": "2026-12-22",
+ "sujet_id": "decision-modes-calibres-auto-distillation",
+ "depot": "20261222_self_distilled_decision_mode_french_intents",
+ "fiche": {
+  "sujet_id": "decision-modes-calibres-auto-distillation",
+  "titre": "Un même petit LLM raisonne ou décide en un passage, avec probabilités calibrées, sans label",
+  "en_une_phrase": "Amazon distille les réponses multiples d'un modèle Qwen3 « qui réfléchit » dans un mode rapide à probabilités calibrées. Preuve sur QCM anglais et petits modèles ; rien sur le français, code non annoncé.",
+  "probleme": "Un LLM qui raisonne est précis mais lent, coûteux, et ne donne pas de probabilité exploitable. Un modèle de décision calibré répond vite avec une probabilité, mais sans réfléchir. Les auteurs veulent les deux dans un seul modèle.",
+  "comment_ca_marche": "1. **Enseignant** : le modèle, en mode raisonnement, répond 16 fois à la même question à choix multiples (options mélangées). On compte les réponses : cet histogramme est la « marginale de raisonnement ».\n2. **Élève** : le même modèle, raisonnement coupé, lit en un seul passage les probabilités des lettres d'options. Un adaptateur LoRA (petites matrices ajoutées, poids de base gelés) est entraîné à reproduire l'histogramme (perte KL, qui mesure l'écart entre deux distributions). Aucun label humain.\n3. **Aiguillage** : à l'inférence, l'entropie de la distribution de l'élève (plus elle est haute, plus il hésite) décide d'envoyer la requête au mode raisonnement. L'adaptateur n'agit que sur les appels rapides.",
+  "demarche_experimentale": "Qwen3 0,6, 1,7 et 4 Md, chacun son propre enseignant (16 essais, LoRA, 8 A100). Tâches : ARC, CommonsenseQA, GSM8K et BBH en QCM, un graphe booléen synthétique, MMLU-Pro, SuperGPQA, puis le benchmark public typed-decisions.",
+  "resultats": [
+   {
+    "metrique": "Exactitude et calibration (ECE : erreur de calibration, plus bas = mieux), suite facile",
+    "valeur": "Exactitude +21,5 / +11,1 / +13,7 pts ; ECE 0,35-0,41 → 0,06-0,08",
+    "comparaison": "Mode rapide zero-shot (sans distillation), tailles 0,6 / 1,7 / 4 Md",
+    "conditions": "Cible souple ; la cible dure (étiquette majoritaire) donne une exactitude comparable mais une calibration moins bonne (ECE 0,23 contre 0,07 à 0,6 Md)",
+    "citation": "Across sizes, soft raises one-pass accuracy by 21.5, 11.1 and 13.7, reduces KL(G∥pD) by 1.1-2.6, and reduces ECE from 0.35-0.41 to 0.06-0.08."
+   },
+   {
+    "metrique": "Exactitude avec aiguillage par entropie, Qwen3-4B",
+    "valeur": "0,85 à 25 % routé ; 0,94 à 50 %",
+    "comparaison": "Jamais raisonner : 0,72 ; toujours raisonner : 0,96",
+    "conditions": "Un seul essai de raisonnement pour les requêtes routées, suite facile ; les auteurs en tirent « 94 % du gain » au plus",
+    "citation": "at 4B the soft student reaches 0.85 while routing 25% of queries and 0.94 at 50%, against never-think 0.72 and always-think 0.96"
+   },
+   {
+    "metrique": "typed-decisions, sans label (exactitude)",
+    "valeur": "0,63 (1,7 Md) et 0,65 (4 Md)",
+    "comparaison": "Modèles dédiés : meraGPT Decider 1 0,77, Liquid AI d1 0,74, TypeSafe Jev 0,73 ; zero-shot Qwen3 0,48-0,50",
+    "conditions": "Entraîné sur les 1 200 cas d'entraînement sans label ; avec labels or : 0,79, au niveau d'OpenDecider-small",
+    "citation": "Label-free, the same adapter lifts accuracy by 15 points at both sizes and matches the accuracy of its own teacher’s majority (0.63 vs 0.61 at 1.7B, 0.65 vs 0.65 at 4B)."
+   }
+  ],
+  "limites": [
+   "Auteurs : sur les problèmes à nombreuses étapes (graphe booléen, profondeur ≥ 8), le mode rapide reste proche du hasard (0,46-0,58) ; seul l'aiguillage vers le raisonnement aide.",
+   "Benchmarks de QCM en anglais, 3 petits Qwen3. Rien sur le français, ni sur des centaines de classes hiérarchiques ; sans labels, le mode rapide reste sous les modèles de décision dédiés.",
+   "Preprint de la seule équipe Amazon, non relu ni reproduit. Code, poids et licence du travail non précisés par la source ; coût des 16 essais d'enseignant non chiffré."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "0,94 vs 0,96",
+    "libelle": "Exactitude en routant 50 % des requêtes vers le raisonnement, contre 100 % (Qwen3-4B)"
+   },
+   {
+    "valeur": "ECE 0,35-0,41 → 0,06-0,08",
+    "libelle": "Erreur de calibration (plus bas = mieux), mode rapide avant/après distillation, suite facile"
+   },
+   {
+    "valeur": "+8 à 20 pts",
+    "libelle": "Gain avec 10 labels or, comparé à un entraînement sur ces seuls labels (typed-decisions)"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Le mode rapide est le même modèle avec un adaptateur LoRA, raisonnement désactivé ; il lit les logits des lettres d'options, sans tête de classification supplémentaire.",
+    "citation": "The question and the lettered options are rendered in the chat template with thinking disabled, so the model’s first token is the answer letter. We read that token’s logits, restrict to the option letters, and apply the softmax function on them."
+   },
+   {
+    "affirmation": "L'enseignant échantillonne 16 raisonnements par requête ; les modèles sont Qwen3 0,6, 1,7 et 4 Md, chacun enseignant et élève de lui-même.",
+    "citation": "We use vLLM (Kwon et al., 2023) to sample N=16 thinking rollouts per query at temperature 1.0 for 0.6B and 1.2 for 1.7B and 4B"
+   },
+   {
+    "affirmation": "Cible souple et cible dure donnent une exactitude comparable, mais la cible souple est meilleure sur les métriques de distribution et de calibration.",
+    "citation": "soft and hard argmax accuracies are comparable at every size, while soft is better on every distributional metric."
+   },
+   {
+    "affirmation": "Les cibles dures produisent de la surconfiance là où l'enseignant hésite.",
+    "citation": "hard ECE on uncertain queries is 0.24-0.28 against soft’s 0.09-0.23. Hard targets manufacture overconfidence where the teacher is unsure."
+   },
+   {
+    "affirmation": "Sur les problèmes à nombreuses étapes séquentielles, le mode rapide reste proche du hasard, alors que le vote majoritaire de l'enseignant reste élevé.",
+    "citation": "For depth ≥8 one-pass accuracy is 0.46 to 0.58 for both modes (24 queries per depth), while the teacher’s majority vote stays above 0.79."
+   },
+   {
+    "affirmation": "Avec labels or, l'adaptateur atteint le niveau d'un modèle à tête de scoring dédiée ; sans label il reste sous les modèles de décision dédiés.",
+    "citation": "The one-pass readout with a LoRA adapter matches a dedicated scoring head when trained on the same gold distributions (0.79 accuracy, KL 0.08, Brier 0.04 at 4B)."
+   },
+   {
+    "affirmation": "Avec dix labels or et un calibrateur, le mode auto-distillé dépasse l'entraînement sur ces seuls labels.",
+    "citation": "With ten labels it reaches KL 0.30 and accuracy 0.65 at 4B (0.29 and 0.63 at 1.7B), against 0.39 and 0.57 (0.62 and 0.43) for gold labels only"
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Calibration (ECE)",
+    "definition": "Écart entre la confiance annoncée et la réussite réelle. L'ECE (expected calibration error) le mesure : plus bas = mieux."
+   },
+   {
+    "terme": "Rollout",
+    "definition": "Une réponse complète générée par un modèle qui raisonne, avec échantillonnage aléatoire ; en refaire plusieurs donne des réponses parfois différentes."
+   },
+   {
+    "terme": "Marginale de raisonnement",
+    "definition": "Répartition des réponses finales obtenues sur de nombreux rollouts d'une même question, par exemple 60 % A, 30 % B, 10 % C."
+   },
+   {
+    "terme": "Distillation (cible souple/dure)",
+    "definition": "Entraîner un élève à imiter un enseignant. Cible dure : la seule réponse majoritaire. Cible souple : toute la distribution de probabilités."
+   },
+   {
+    "terme": "LoRA",
+    "definition": "Fine-tuning léger : on entraîne de petites matrices ajoutées au modèle, dont les poids d'origine restent gelés."
+   },
+   {
+    "terme": "Entropie",
+    "definition": "Mesure de l'hésitation d'une distribution : nulle si une réponse a toute la probabilité, maximale si toutes sont équiprobables."
+   },
+   {
+    "terme": "KL (divergence de Kullback-Leibler)",
+    "definition": "Mesure de l'écart entre deux distributions de probabilités ; plus bas = plus proches."
+   },
+   {
+    "terme": "Modèle de décision calibré",
+    "definition": "Modèle qui renvoie en un passage une probabilité sur des options données, plutôt que du texte (famille Jev de TypeSafe AI)."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "One Model, Two Speeds: Self-Distilling Reasoning Marginals into Calibrated Decision Modes",
+    "url": "https://arxiv.org/abs/2612.31084",
+    "type": "primaire",
+    "date": "2026-12-18"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-18",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un petit LLM auto-distillé en mode rapide calibré, sans étiquette, rivalise-t-il avec un encodeur CamemBERT fine-tuné pour classer des intentions de clients en français ?",
+  "hypothese": "Sans aucune étiquette humaine, un Qwen3-1.7B auto-distillé (LoRA, lecture des logits de lettres d'options sur une présélection de 12 classes) atteint au moins 0,60 d'exactitude sur le test avec une ECE ≤ 0,10 ; à budget égal, il dépasse CamemBERT-base fine-tuné avec 1 texte étiqueté par classe, mais reste sous CamemBERT entraîné sur toutes les étiquettes (écart attendu > 10 points).",
+  "reference": {
+   "nom": "CamemBERT-base fine-tuné",
+   "description": "Classifieur d'encodeur français fine-tuné de façon supervisée avec 1, 5 et 20 textes étiquetés par classe, plus le plafond sur toutes les étiquettes.",
+   "implementation": "almanach/camembert-base avec AutoModelForSequenceClassification, 77 sorties, lr 3e-5, batch 32, nombre d'époques adapté au budget (au moins 100 pas), température de calibration ajustée sur un petit lot de validation tiré du budget ; test : softmax.",
+   "modeles_hf": [
+    "almanach/camembert-base"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Mode rapide auto-distillé (Qwen3 + LoRA)",
+   "description": "Un enseignant (Qwen3 en mode raisonnement) répond N fois à une question à choix multiples lettrés ; l'histogramme des réponses sert de cible souple à un adaptateur LoRA du même modèle sans raisonnement, qui lit les logits des lettres. L'entropie décide du routage vers le raisonnement.",
+   "implementation": "Présélection label-free : intfloat/multilingual-e5-small compare chaque texte aux noms de classes (mteb/banking77) → 12 options lettrées A–L, ordre mélangé ; enseignant Qwen3 en thinking (température 1.0, N=4, 320 tokens max, réponse forcée en fin de budget) sur 300 textes non étiquetés ; élève : peft LoRA (r=16) entraîné par KL sur les logits restreints aux lettres, gabarit de chat avec thinking désactivé. Variantes : cible dure (argmax), labels or (même LoRA), zero-shot sans adaptateur. Routage par entropie évalué à 10/25/50 %.",
+   "modeles_hf": [
+    "Qwen/Qwen3-1.7B",
+    "intfloat/multilingual-e5-small"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen3-0.6B"
+   ],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "llmaas"
+  },
+  "jeu_public": {
+   "hub_id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "utterance (texte), label (entier ; noms de classes via mteb/banking77, utilisés comme libellés d'options)",
+   "representativite": "Requêtes françaises de clients de services financiers, 77 intentions fines et proches : reproduit l'enjeu de classes sémantiquement proches et permet de tracer exactitude et calibration selon le budget d'étiquettes.",
+   "ecarts_donnees_reelles": "Traduction automatique de l'anglais, 77 classes au lieu de ~300, structure plate (pas de motif→sous-motif), requêtes courtes de chat et non e-mails, libellés de classes en anglais, licence de la traduction non précisée (original CC BY 4.0). Exactitude plafonnée par le rappel de la présélection, rapporté à part.",
+   "jeux_explores": [
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "77 intentions fines en français, 10 003 train / 3 080 test.",
+     "decision": "retenu",
+     "raison": "Seul jeu français de services financiers à classes proches ; chargeable ; écarts dits."
+    },
+    {
+     "nom": "DeepPavlov/clinc150_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/clinc150_fr",
+     "acces": "hub_libre",
+     "adequation": "150 intentions en 10 domaines, traduction automatique.",
+     "decision": "ecarte",
+     "raison": "Classes mieux séparées, noms de classes absents des colonnes (alignement non vérifiable)."
+    },
+    {
+     "nom": "mteb/amazon_massive_intent",
+     "url": "https://huggingface.co/datasets/mteb/amazon_massive_intent",
+     "acces": "hub_libre",
+     "adequation": "60 intentions sur 18 scénarios, français natif, hiérarchie lisible.",
+     "decision": "ecarte",
+     "raison": "Domaine assistant domestique ; piste pour la hiérarchie."
+    },
+    {
+     "nom": "mteb/MTOPIntentClassification",
+     "url": "https://huggingface.co/datasets/mteb/MTOPIntentClassification",
+     "acces": "hub_libre",
+     "adequation": "~113 intentions déséquilibrées en français.",
+     "decision": "ecarte",
+     "raison": "Licence inconnue, hors services financiers."
+    },
+    {
+     "nom": "LocalLLaMA/typed-decisions",
+     "url": "https://huggingface.co/datasets/LocalLLaMA/typed-decisions",
+     "acces": "hub_libre",
+     "adequation": "Décisions typées synthétiques anglaises avec distributions de référence.",
+     "decision": "ecarte",
+     "raison": "Anglais, synthétique, étiquettes d'enseignant ; pas de classification à nombreuses classes."
+    },
+    {
+     "nom": "Mozilla/query-intent-detection-dataset-french",
+     "url": "https://huggingface.co/datasets/Mozilla/query-intent-detection-dataset-french",
+     "acces": "hub_libre",
+     "adequation": "Grand volume de requêtes de recherche françaises.",
+     "decision": "ecarte",
+     "raison": "Classes et licence non vérifiées, requêtes web et non demandes de clients."
+    }
+   ]
+  },
+  "metriques": [
+   "accuracy",
+   "macro_f1",
+   "expected_calibration_error",
+   "brier_score",
+   "shortlist_recall",
+   "routing_accuracy_at_25pct"
+  ],
+  "metrique_principale": "macro_f1",
+  "sens": "max",
+  "protocole": "Split test : sous-échantillon stratifié de 1 000 textes (150 en échelle réduite), commun à tous les modèles. Split train : 300 textes tirés au hasard et traités comme non étiquetés (étiquettes masquées, utilisées seulement pour l'évaluation) pour l'enseignant ; budgets étiquetés de 1, 5 et 20 par classe pour CamemBERT, train complet pour le plafond. Courbe macro_f1 selon étiquettes par classe (0, 1, 5, 20, toutes) : CamemBERT aux budgets 1/5/20/plafond ; mode rapide à 0 étiquette (cible souple, cible dure, zero-shot sans adaptateur) et avec labels or sur 20 par classe. Enseignant sur 300 textes non étiquetés, N=4 ; qualité de la marginale mesurée contre les étiquettes masquées (accuracy du vote majoritaire). Classes rares rapportées à part (10 classes les moins fréquentes du test). ECE à 15 bins, avant et après température. Intervalles de confiance par bootstrap (1 000 tirages) et test apparié sur le test. Routage par entropie : exactitude selon la part routée vers le raisonnement (un essai, 320 tokens).",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Substitut Qwen/Qwen3-0.6B ; 48 textes non étiquetés, N=2, 96 tokens max, test de 150, CamemBERT à 1 et 5 par classe, 1 époque. Échelle complète sur T4 : enseignant 300×4×~320 tokens ≈ 384k tokens ÷ ~900 tok/s ≈ 7 min ; LoRA 300 textes ×3 époques et variante labels or ≈ 5 min ; évaluation 1 000×~250 tokens en passe unique ≈ 1 min par modèle (4 modèles) ; CamemBERT 4 budgets ≈ 8 min ; chargements ≈ 4 min ; total ≈ 30 min sous le plafond de 45 min.",
+  "dependances": [
+   "peft"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Texte du message ou de la conversation, anonymisé"
+    },
+    {
+     "colonne": "reason",
+     "type": "string",
+     "description": "Motif (niveau 1) de référence, vide si non étiqueté"
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "string",
+     "description": "Sous-motif (niveau 2) de référence, vide si non étiqueté"
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception, pour le découpage temporel"
+    },
+    {
+     "colonne": "label_source",
+     "type": "string",
+     "description": "Origine de l'étiquette (expert, règle, inconnue)"
+    }
+   ],
+   "volume_conseille": "5 000 textes non étiquetés et au moins 20 textes étiquetés par classe pour le plafond ; test de 2 000 textes étiquetés à part (au moins 5 par classe rare).",
+   "metriques_metier": "Exactitude et macro_f1 au niveau sous-motif, cohérence motif/sous-motif, ECE par classe, part de textes routables automatiquement à seuil de confiance fixé, coût et latence par texte.",
+   "garde_fous": "Aucune donnée interne vers un service externe ; enseignant via le service LLM interne uniquement ; pas de décision automatique sans seuil de confiance validé ; ne pas conclure sur les classes à moins de 5 textes de test.",
+   "prescriptions": [
+    "Au moins 20 textes étiquetés par classe pour le plafond, 5 par classe pour le test, classes rares incluses.",
+    "Étiquettes posées par des annotateurs métier selon un guide écrit ; accord inter-annotateurs (kappa) mesuré sur 200 textes.",
+    "Découpage temporel : test sur la période la plus récente, non utilisée pour l'enseignant ni l'entraînement.",
+    "Lot non étiqueté et lot étiqueté tirés de la même période et des mêmes canaux.",
+    "Libellés et descriptions des classes fournis pour construire les options de l'enseignant.",
+    "Anonymisation des noms, IBAN, numéros de carte et adresses avant extraction ; exclure les textes contenant des pièces jointes non textuelles.",
+    "Textes d'au plus 512 tokens ; fournir la taxonomie complète motif→sous-motif à jour."
+   ],
+   "preparation": "Extraire d'un historique de contacts les textes clients avec leur motif et sous-motif saisis ou validés, anonymiser, garder les textes de moins de 512 tokens, tirer un lot étiqueté stratifié par classe et un grand lot non étiqueté de la même période, et réserver un test temporel."
+  },
+  "duree_estimee_minutes": 300,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "almanach/camembert-base": {
+    "id": "almanach/camembert-base",
+    "sha": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+    "tache": "fill-mask",
+    "bibliotheque": "transformers",
+    "parametres": 111246085,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "Qwen/Qwen3-1.7B": {
+    "id": "Qwen/Qwen3-1.7B",
+    "sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 2031739904,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "intfloat/multilingual-e5-small": {
+    "id": "intfloat/multilingual-e5-small",
+    "sha": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "tache": "sentence-similarity",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 117654272,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "af",
+     "am",
+     "ar",
+     "as",
+     "az",
+     "be",
+     "bg",
+     "bn"
+    ]
+   },
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "splits": [
+    "train",
+    "test"
+   ],
+   "licence": null,
+   "colonnes": {
+    "label": "Value",
+    "utterance": "Value"
+   },
+   "exemple": {
+    "label": 0,
+    "utterance": "S'il vous plaît, aidez-moi avec ma carte.  Il ne s'activera pas."
+   },
+   "lignes": {
+    "train": 10003,
+    "test": 3080
+   }
+  },
+  "paquets": {
+   "peft": {
+    "paquet": "peft",
+    "derniere_version": "0.22.0",
+    "licence": "Apache",
+    "auteur": "The HuggingFace team",
+    "source": "https://github.com/huggingface/peft"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
