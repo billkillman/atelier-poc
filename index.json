@@ -2,6 +2,123 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-22",
+   "sujet_id": "decision-modes-calibres-auto-distillation",
+   "depot": "20261222_self_distilled_decision_mode_french_intents",
+   "titre": "Un petit LLM auto-distillé en mode rapide calibré, sans étiquette, rivalise-t-il avec un encodeur CamemBERT fine-tuné pour classer des intentions de clients en français ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "reduite",
+   "materiel": "CPU du sandbox",
+   "echelle_complete": {
+    "statut": "echec",
+    "materiel_requis": "gpu",
+    "raison_materiel": "entraînement PyTorch ou TensorFlow (approche référence : CamemBERT-base fine-tuné)",
+    "raison": "approches ou métriques différentes de celles de l'échelle réduite"
+   },
+   "iterations": 3,
+   "metrique_principale": "macro_f1",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "CamemBERT fine-tuné (1/classe)",
+     "role": "reference",
+     "valeur": 0.03271908271908272,
+     "ic95": [
+      0.012140059015059015,
+      0.050212066511102306
+     ]
+    },
+    {
+     "nom": "CamemBERT fine-tuné (5/classe)",
+     "role": "reference",
+     "valeur": 0.015164054336468129,
+     "ic95": [
+      0.0006993006993006993,
+      0.02919871794871795
+     ]
+    },
+    {
+     "nom": "Qwen3 mode rapide, sans adaptateur (0 étiquette)",
+     "role": "nouvelle",
+     "valeur": 0.30362653219796076,
+     "ic95": [
+      0.23338074623788913,
+      0.3563172724711186
+     ]
+    },
+    {
+     "nom": "Qwen3 auto-distillé, cible souple (0 étiquette)",
+     "role": "nouvelle",
+     "valeur": 0.3969190982177996,
+     "ic95": [
+      0.30568242521367517,
+      0.4431501831501831
+     ]
+    },
+    {
+     "nom": "Qwen3 auto-distillé, cible dure (0 étiquette)",
+     "role": "nouvelle",
+     "valeur": 0.39809411367852926,
+     "ic95": [
+      0.3051665725578769,
+      0.44114102043789544
+     ]
+    },
+    {
+     "nom": "Qwen3 + LoRA sur labels or (≤ 5/classe)",
+     "role": "nouvelle",
+     "valeur": 0.34234272221285206,
+     "ic95": [
+      0.2616519843792571,
+      0.38508738736011466
+     ]
+    }
+   ],
+   "n_exemples": 154,
+   "jeu": "DeepPavlov/banking77_fr",
+   "synthese": "macro_f1 : Qwen3 + LoRA sur labels or (≤ 5/classe) 0,342 contre 0,0152 pour CamemBERT fine-tuné (5/classe) (154 exemples, échelle réduite, CPU du sandbox).",
+   "conclusion": "À l'échelle réduite (substitut Qwen3-0,6B, 154 textes de test, 16 textes pour l'enseignant, N=2, 48 tokens de réflexion, CPU), le mode rapide auto-distillé atteint 0,44 d'exactitude et 0,40 de macro-F1, avec une ECE de 0,22. Les critères d'exactitude et de calibration de l'hypothèse ne sont pas atteints. Il bat un CamemBERT resté au niveau du hasard (exactitude 0,03 à 0,06), mais cet écart vient de la référence non entraînée. Le gain sur le zero-shot (0,36 d'exactitude) n'est pas testé et reste dans le bruit. Ces chiffres ne permettent pas de trancher, ni sur la valeur de l'auto-distillation en français, ni sur le nombre d'étiquettes qu'elle remplace.",
+   "confiance": "faible",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Les chiffres ne permettent pas de conclure : la référence encodeur n'a pas convergé, la cible souple est identique à la cible dure, et le gain sur le zero-shot n'est pas testé.",
+   "libelle_metrique": "macro-F1",
+   "reserves": [
+    "Le fait que le petit LLM batte l'encodeur ne prouve rien ici : l'encodeur est resté au niveau du hasard faute d'entraînement. Le résultat ne permet pas de dire combien d'étiquettes l'auto-distillation « vaut ».",
+    "La mention « au-dessus du trivial » est sans valeur pour la référence : elle est elle-même proche du hasard.",
+    "Le chiffre « 25 % routés » ne mesure pas un vrai routage par entropie. Aucune conclusion n'est possible sur l'intérêt de l'aiguillage.",
+    "La comparaison cible souple / cible dure est vide : les deux cibles sont identiques. L'apport de la calibration par distillation de la marginale n'est pas testé.",
+    "Rien ne montre que l'adaptateur auto-distillé améliore le mode rapide de base : les écarts observés sont dans le bruit d'échantillonnage.",
+    "Le point « labels or » ne correspond pas à 5 étiquettes par classe : il repose sur 16 textes. Il ne se compare pas au CamemBERT 5/classe."
+   ],
+   "duree_minutes": 153.0,
+   "consommation": {
+    "claude:poc_code:decision-modes-calibres-auto-distillation": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 1790.0,
+     "cout_equivalent_usd": 4.8047,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:decision-modes-calibres-auto-distillation": {
+     "appels": 3,
+     "echecs": 0,
+     "secondes": 1374.6,
+     "cout_equivalent_usd": 6.2572,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:decision-modes-calibres-auto-distillation": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 160.6,
+     "cout_equivalent_usd": 0.67,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261222_self_distilled_decision_mode_french_intents",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-19",
    "sujet_id": "databricks-decisions-api-ga",
    "depot": "20261219_typed_choice_llm_vs_camembert",
