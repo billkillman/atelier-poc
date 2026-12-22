@@ -3,6 +3,102 @@
  "pocs": [
   {
    "jour": "2026-12-22",
+   "sujet_id": "nuformer-2-fondation-financier",
+   "depot": "20261222_sequence_pretraining_late_fusion_xgboost",
+   "titre": "Un encodeur séquentiel pré-entraîné sur des historiques de transactions, fusionné à un modèle à arbres, améliore-t-il l'AUC de défaut par rapport à XGBoost seul ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "complete",
+   "materiel": "GPU T4 (Google Colab)",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "gpu",
+    "raison_materiel": "entraînement PyTorch ou TensorFlow (approche nouvelle : Encodeur séquentiel pré-entraîné + fusion tardive)",
+    "raison": ""
+   },
+   "iterations": 1,
+   "metrique_principale": "roc_auc",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "XGBoost sur agrégats",
+     "role": "reference",
+     "valeur": 0.7115542373435304,
+     "ic95": [
+      0.6862749615975423,
+      0.7350727871370809
+     ]
+    },
+    {
+     "nom": "Fusion tardive (agrégats + embedding pré-entraîné)",
+     "role": "nouvelle",
+     "valeur": 0.7122181368543757,
+     "ic95": [
+      0.6874039258313642,
+      0.7359306740146196
+     ]
+    },
+    {
+     "nom": "Encodeur pré-entraîné gelé + régression logistique",
+     "role": "nouvelle",
+     "valeur": 0.7052475732914992,
+     "ic95": [
+      0.680918135237808,
+      0.728979892006702
+     ]
+    },
+    {
+     "nom": "Encodeur de même taille entraîné de zéro",
+     "role": "nouvelle",
+     "valeur": 0.6939448311926006,
+     "ic95": [
+      0.6709633727745776,
+      0.7176227394447793
+     ]
+    }
+   ],
+   "n_exemples": 20000,
+   "jeu": "mllab/alfa_ct",
+   "synthese": "roc_auc : Encodeur de même taille entraîné de zéro 0,694 contre 0,712 pour XGBoost sur agrégats (20000 exemples, GPU T4 (Google Colab)).",
+   "conclusion": "À l'échelle complète (100 000 clients, test de 20 000, GPU T4), la fusion tardive atteint un ROC AUC de 0,712 contre 0,712 pour XGBoost sur agrégats. L'écart est de +0,07 pt, avec un IC apparié de −1,29 à +1,41 : l'hypothèse (≥ 0,5 pt) n'est pas confirmée et reste non concluante. L'encodeur gelé seul atteint 0,705 et l'encodeur de zéro 0,694. L'avantage du pré-entraînement (+1,13 pt, IC contenant 0) n'est pas établi et le témoin de zéro est probablement sous-entraîné. Le protocole est équitable, avec les mêmes réglages XGBoost et le test intact, mais il manque de puissance (~460 défauts, une seule graine) et la source (modèle de 2 Md de paramètres, données internes) n'est pas reproduite à cette échelle. L'échelle réduite, très bruitée, donne des résultats opposés et ne doit pas être commentée.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Sur ce jeu public et à cette petite échelle, l'encodeur pré-entraîné n'apporte pas de gain démontré par rapport à XGBoost sur agrégats. Le test manque de puissance pour trancher un petit effet.",
+   "libelle_metrique": "ROC AUC",
+   "reserves": [
+    "Le gain de la fusion est quasi nul (+0,07 pt) mais l'intervalle (−1,3 à +1,4 pt) n'exclut ni un petit gain ni une petite perte. Cette expérience ne permet pas de conclure à l'absence d'effet inférieur à environ 1,4 point.",
+    "L'avantage apparent du pré-entraînement (+1,13 pt, IC contenant 0) est à lire avec prudence. Il compare des budgets d'entraînement inégaux et n'est pas établi.",
+    "Aucun avantage du pré-entraînement à faible volume de cibles n'est démontré. À 10 % des cibles, la fusion est même en dessous de XGBoost."
+   ],
+   "duree_minutes": 43.5,
+   "consommation": {
+    "claude:poc_code:nuformer-2-fondation-financier": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 896.8,
+     "cout_equivalent_usd": 2.4452,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:nuformer-2-fondation-financier": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 273.2,
+     "cout_equivalent_usd": 1.2706,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:nuformer-2-fondation-financier": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 107.7,
+     "cout_equivalent_usd": 0.5806,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261222_sequence_pretraining_late_fusion_xgboost",
+   "tentatives": 1
+  },
+  {
+   "jour": "2026-12-22",
    "sujet_id": "decision-modes-calibres-auto-distillation",
    "depot": "20261222_self_distilled_decision_mode_french_intents",
    "titre": "Un petit LLM auto-distillé en mode rapide calibré, sans étiquette, rivalise-t-il avec un encodeur CamemBERT fine-tuné pour classer des intentions de clients en français ?",
