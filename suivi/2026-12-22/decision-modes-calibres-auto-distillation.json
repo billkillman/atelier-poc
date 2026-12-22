@@ -5,10 +5,10 @@
  "depot": "20261222_self_distilled_decision_mode_french_intents",
  "titre": "Un petit LLM auto-distillé en mode rapide calibré, sans étiquette, rivalise-t-il avec un encodeur CamemBERT fine-tuné pour classer des intentions de clients en français ?",
  "debut": "2026-12-22T02:11:51Z",
- "maj": "2026-12-22T04:43:14Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-22T04:44:56Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,90 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-22T04:43:14Z",
-   "fin": null
+   "fin": "2026-12-22T04:44:49Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-22T04:44:49Z",
+   "fin": "2026-12-22T04:44:56Z"
   }
  ],
- "progression": 0.99,
- "estimation_fin": "2026-12-22T04:46:14Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261222_self_distilled_decision_mode_french_intents",
+  "depot": "20261222_self_distilled_decision_mode_french_intents",
+  "en_bref": "Les chiffres ne permettent pas de conclure : la référence encodeur n'a pas convergé, la cible souple est identique à la cible dure, et le gain sur le zero-shot n'est pas testé.",
+  "synthese": "macro_f1 : Qwen3 + LoRA sur labels or (≤ 5/classe) 0,342 contre 0,0152 pour CamemBERT fine-tuné (5/classe) (154 exemples, échelle réduite, CPU du sandbox).",
+  "metrique_principale": "macro_f1",
+  "libelle_metrique": "macro-F1",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "CamemBERT fine-tuné (1/classe)",
+    "role": "reference",
+    "valeur": 0.03271908271908272,
+    "ic95": [
+     0.012140059015059015,
+     0.050212066511102306
+    ]
+   },
+   {
+    "nom": "CamemBERT fine-tuné (5/classe)",
+    "role": "reference",
+    "valeur": 0.015164054336468129,
+    "ic95": [
+     0.0006993006993006993,
+     0.02919871794871795
+    ]
+   },
+   {
+    "nom": "Qwen3 mode rapide, sans adaptateur (0 étiquette)",
+    "role": "nouvelle",
+    "valeur": 0.30362653219796076,
+    "ic95": [
+     0.23338074623788913,
+     0.3563172724711186
+    ]
+   },
+   {
+    "nom": "Qwen3 auto-distillé, cible souple (0 étiquette)",
+    "role": "nouvelle",
+    "valeur": 0.3969190982177996,
+    "ic95": [
+     0.30568242521367517,
+     0.4431501831501831
+    ]
+   },
+   {
+    "nom": "Qwen3 auto-distillé, cible dure (0 étiquette)",
+    "role": "nouvelle",
+    "valeur": 0.39809411367852926,
+    "ic95": [
+     0.3051665725578769,
+     0.44114102043789544
+    ]
+   },
+   {
+    "nom": "Qwen3 + LoRA sur labels or (≤ 5/classe)",
+    "role": "nouvelle",
+    "valeur": 0.34234272221285206,
+    "ic95": [
+     0.2616519843792571,
+     0.38508738736011466
+    ]
+   }
+  ],
+  "n_exemples": 154,
+  "jeu": "DeepPavlov/banking77_fr",
+  "materiel": "CPU du sandbox",
+  "echelle": "reduite",
+  "confiance": "faible",
+  "tentatives": 1
+ }
 }
