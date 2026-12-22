@@ -5,10 +5,10 @@
  "depot": "20261222_self_distilled_decision_mode_french_intents",
  "titre": "Un petit LLM auto-distillé en mode rapide calibré, sans étiquette, rivalise-t-il avec un encodeur CamemBERT fine-tuné pour classer des intentions de clients en français ?",
  "debut": "2026-12-22T02:11:51Z",
- "maj": "2026-12-22T03:28:48Z",
+ "maj": "2026-12-22T03:31:16Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 2 : phase privée sur données factices, contre le faux service",
+ "detail": "itération 2 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.189,
- "estimation_fin": "2026-12-22T08:37:41Z",
+ "progression": 0.195,
+ "estimation_fin": "2026-12-22T08:37:52Z",
  "resultat": null
 }
