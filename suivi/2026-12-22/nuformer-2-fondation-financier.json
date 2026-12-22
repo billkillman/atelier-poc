@@ -5,10 +5,10 @@
  "depot": "20261222_sequence_pretraining_late_fusion_xgboost",
  "titre": "Un encodeur séquentiel pré-entraîné sur des historiques de transactions, fusionné à un modèle à arbres, améliore-t-il l'AUC de défaut par rapport à XGBoost seul ?",
  "debut": "2026-12-22T04:48:30Z",
- "maj": "2026-12-22T05:31:06Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-22T05:32:00Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,72 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-22T05:31:06Z",
-   "fin": null
+   "fin": "2026-12-22T05:31:54Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-22T05:31:54Z",
+   "fin": "2026-12-22T05:32:00Z"
   }
  ],
- "progression": 0.99,
- "estimation_fin": "2026-12-22T05:34:06Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261222_sequence_pretraining_late_fusion_xgboost",
+  "depot": "20261222_sequence_pretraining_late_fusion_xgboost",
+  "en_bref": "Sur ce jeu public et à cette petite échelle, l'encodeur pré-entraîné n'apporte pas de gain démontré par rapport à XGBoost sur agrégats. Le test manque de puissance pour trancher un petit effet.",
+  "synthese": "roc_auc : Encodeur de même taille entraîné de zéro 0,694 contre 0,712 pour XGBoost sur agrégats (20000 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "roc_auc",
+  "libelle_metrique": "ROC AUC",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "XGBoost sur agrégats",
+    "role": "reference",
+    "valeur": 0.7115542373435304,
+    "ic95": [
+     0.6862749615975423,
+     0.7350727871370809
+    ]
+   },
+   {
+    "nom": "Fusion tardive (agrégats + embedding pré-entraîné)",
+    "role": "nouvelle",
+    "valeur": 0.7122181368543757,
+    "ic95": [
+     0.6874039258313642,
+     0.7359306740146196
+    ]
+   },
+   {
+    "nom": "Encodeur pré-entraîné gelé + régression logistique",
+    "role": "nouvelle",
+    "valeur": 0.7052475732914992,
+    "ic95": [
+     0.680918135237808,
+     0.728979892006702
+    ]
+   },
+   {
+    "nom": "Encodeur de même taille entraîné de zéro",
+    "role": "nouvelle",
+    "valeur": 0.6939448311926006,
+    "ic95": [
+     0.6709633727745776,
+     0.7176227394447793
+    ]
+   }
+  ],
+  "n_exemples": 20000,
+  "jeu": "mllab/alfa_ct",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
