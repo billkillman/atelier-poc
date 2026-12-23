@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "jour": "2026-12-23",
+ "sujet_id": "zuora-rl-agentique-traces-qwen",
+ "depot": "20261223_grpo_vs_sft_intent_classification",
+ "titre": "Un renforcement à récompense vérifiable (GRPO) bat-il un fine-tuning supervisé LoRA, à calcul comparable, pour classer des requêtes clientes en français avec un petit modèle ?",
+ "debut": "2026-12-23T02:45:16Z",
+ "maj": "2026-12-23T02:45:16Z",
+ "statut": "en_cours",
+ "etape": "ecriture",
+ "detail": "le modèle écrit le notebook : protocole, deux approches, évaluation",
+ "iteration": 0,
+ "iterations_max": 3,
+ "sous_progression": null,
+ "etapes": [
+  {
+   "code": "ecriture",
+   "libelle": "Écriture du notebook",
+   "statut": "en_cours",
+   "debut": "2026-12-23T02:45:16Z",
+   "fin": null
+  },
+  {
+   "code": "essai",
+   "libelle": "Exécution à échelle réduite",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue_prealable",
+   "libelle": "Relecture avant l'échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "complete",
+   "libelle": "Échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue",
+   "libelle": "Revue de méthode",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "publication",
+   "libelle": "Publication",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  }
+ ],
+ "progression": 0.0,
+ "estimation_fin": "2026-12-23T04:20:16Z",
+ "resultat": null
+}
