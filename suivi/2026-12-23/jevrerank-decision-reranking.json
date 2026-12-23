@@ -5,10 +5,10 @@
  "depot": "20261223_pointwise_decision_reranking_french",
  "titre": "Un score pointwise oui/non d'un petit LLM sans fine-tuning rivalise-t-il avec un cross-encodeur multilingue pour reranker en français ?",
  "debut": "2026-12-23T02:10:24Z",
- "maj": "2026-12-23T02:41:09Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-23T02:41:54Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,63 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-23T02:41:09Z",
-   "fin": null
+   "fin": "2026-12-23T02:41:49Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-23T02:41:49Z",
+   "fin": "2026-12-23T02:41:54Z"
   }
  ],
- "progression": 0.985,
- "estimation_fin": "2026-12-23T02:44:09Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261223_pointwise_decision_reranking_french",
+  "depot": "20261223_pointwise_decision_reranking_french",
+  "en_bref": "Un petit LLM utilisé en oui/non reste nettement derrière le cross-encodeur multilingue en français, tout en battant BM25. Le résultat vaut pour ce modèle et ce prompt, avec un premier étage qui limite fortement les scores.",
+  "synthese": "ndcg_at_10 : LLM oui/non pointwise 17,9 contre 29,4 pour Cross-encodeur (bge-reranker-v2-m3) (150 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "ndcg_at_10",
+  "libelle_metrique": "nDCG@10",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "BM25 seul (plancher)",
+    "role": "reference",
+    "valeur": 11.795189216416311,
+    "ic95": [
+     8.59380814802644,
+     15.480597577289391
+    ]
+   },
+   {
+    "nom": "Cross-encodeur (bge-reranker-v2-m3)",
+    "role": "reference",
+    "valeur": 29.360633614860927,
+    "ic95": [
+     23.63393420608425,
+     35.13861760224948
+    ]
+   },
+   {
+    "nom": "LLM oui/non pointwise",
+    "role": "nouvelle",
+    "valeur": 17.921895460900725,
+    "ic95": [
+     13.712990784203312,
+     22.06612477507885
+    ]
+   }
+  ],
+  "n_exemples": 150,
+  "jeu": "mteb/MIRACLRetrievalHardNegatives",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "elevee",
+  "tentatives": 1
+ }
 }
