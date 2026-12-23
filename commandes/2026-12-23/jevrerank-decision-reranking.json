@@ -1,0 +1,360 @@
+{
+ "version": 1,
+ "jour": "2026-12-23",
+ "sujet_id": "jevrerank-decision-reranking",
+ "depot": "20261223_pointwise_decision_reranking_french",
+ "fiche": {
+  "sujet_id": "jevrerank-decision-reranking",
+  "titre": "Les modèles de décision typés rerankent à bas coût en pointwise, mais sans preuve sur le français",
+  "en_une_phrase": "Un modèle de décision par API (Jev) reranke presque aussi bien que des LLM propriétaires pour environ 50 fois moins cher, surtout en pointwise. Évalué en anglais seulement, avec un seul modèle.",
+  "probleme": "Un reranker réordonne les documents renvoyés par la première recherche. Les LLM génératifs le font en produisant du texte, lent et coûteux. On ignore comment exploiter au mieux un modèle de décision, qui renvoie directement des probabilités, et ce qu'il vaut face aux alternatives.",
+  "comment_ca_marche": "Un modèle de décision typé reçoit une question et une liste de réponses permises, puis renvoie une probabilité par réponse, sans générer de texte. JevRerank l'utilise de trois façons :\n\n1. **Pointwise** : pour chaque document, on demande « est-il pertinent ? » (oui/non). La probabilité de « oui » sert de score, puis on trie.\n2. **Pairwise** : on compare deux documents (« lequel est le plus pertinent ? ») et on moyenne les préférences de chacun. Non testé dans l'étude.\n3. **Listwise** : on présente une fenêtre de 20 documents et on demande lequel est le plus utile. Les probabilités ordonnent la fenêtre, qui glisse avec un pas de 10 sur les 100 candidats.\n\nLe modèle testé, Jev 1.13, est utilisé tel quel, sans fine-tuning.",
+  "demarche_experimentale": "23 jeux de données (TREC DL, BEIR, BRIGHT, 7 192 requêtes). On reranke les 100 premiers résultats de BM25 (recherche par mots-clés) ou de BGE-base (embeddings). Comparaison à Qwen3-Reranker, RankZephyr, GPT-5.6, Gemini, Qwen3.5. Métrique : nDCG@10, plus haut = mieux.",
+  "resultats": [
+   {
+    "metrique": "nDCG@10 moyen, 23 jeux, candidats BM25",
+    "valeur": "38,93 (Jev pointwise) vs 39,51 (Gemini 3.5 Flash listwise)",
+    "comparaison": "Départ BM25 : 25,80. Écart non significatif ; coût 2,04 contre 103,10 USD par 1 000 requêtes",
+    "conditions": "Coût d'API standardisé, un passage de reranking",
+    "citation": "pointwise Jev achieves an average nDCG@10 of 38.93 across all 23 datasets at approximately USD 2.04 per 1,000 queries. Listwise Gemini 3.5 Flash, the strongest proprietary configuration in this setting, reaches 39.51 at USD 103.10."
+   },
+   {
+    "metrique": "nDCG@10 sur BRIGHT (raisonnement), candidats BGE",
+    "valeur": "29,25 (Jev pointwise)",
+    "comparaison": "Qwen3-Reranker-4B : 21,94",
+    "conditions": "Sur TREC DL et BEIR, pas d'avantage constant",
+    "citation": "On BRIGHT, pointwise Jev scores 29.25 versus 21.94 for Qwen3-Reranker-4B with BGE candidates"
+   },
+   {
+    "metrique": "Listwise moins pointwise pour Jev, 23 jeux",
+    "valeur": "−2,23 (BM25) ; −1,17 (BGE)",
+    "comparaison": "Les LLM propriétaires gagnent 0,78 à 1,57 (BM25) en listwise",
+    "conditions": "Le pointwise est le choix par défaut pour Jev",
+    "citation": "Across all 23 datasets, proprietary LLM listwise gains range from 0.78 to 1.57 points with BM25 and from 0.75 to 2.35 with BGE."
+   }
+  ],
+  "limites": [
+   "Un seul modèle (Jev 1.13), hébergé ; pairwise non testé. Les auteurs prévoient d'évaluer des modèles ouverts plus tard.",
+   "Anglais et texte seul : les auteurs notent que le multilingue n'est pas couvert. Rien sur le français ni sur des données internes.",
+   "Coût comparé aux seules API propriétaires, pas à un reranker ouvert auto-hébergé. Qwen3-Reranker-4B reste meilleur sur BEIR avec BGE (56,03 contre 50,08)."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "≈ 51×",
+    "libelle": "Surcoût de Gemini 3.5 Flash listwise face à Jev pointwise, pour +0,58 point non significatif"
+   },
+   {
+    "valeur": "38,93",
+    "libelle": "nDCG@10 moyen de Jev pointwise (23 jeux, candidats BM25) contre 25,80 sans reranking ; plus haut = mieux"
+   },
+   {
+    "valeur": "+7,31 pts",
+    "libelle": "Jev pointwise contre Qwen3-Reranker-4B sur BRIGHT, candidats BGE"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Jev pointwise atteint 38,93 de nDCG@10 moyen pour environ 2,04 USD par 1 000 requêtes, contre 39,51 pour Gemini 3.5 Flash listwise à 103,10 USD.",
+    "citation": "pointwise Jev achieves an average nDCG@10 of 38.93 across all 23 datasets at approximately USD 2.04 per 1,000 queries. Listwise Gemini 3.5 Flash, the strongest proprietary configuration in this setting, reaches 39.51 at USD 103.10."
+   },
+   {
+    "affirmation": "L'écart de 0,58 point avec Gemini n'est pas significatif.",
+    "citation": "a 0.58-point improvement whose paired 95% interval, [−0.61, 1.59], includes zero"
+   },
+   {
+    "affirmation": "Sur TREC DL et BEIR, Jev n'a pas d'avantage constant sur les rerankers spécialisés ou les LLM généralistes.",
+    "citation": "On conventional IR benchmarks such as TREC DL and BEIR, Jev shows no consistent advantage over neural rerankers or strong general-purpose LLMs."
+   },
+   {
+    "affirmation": "Sur BRIGHT, Jev pointwise dépasse tous les LLM propriétaires pointwise évalués.",
+    "citation": "On BRIGHT, pointwise Jev exceeds every evaluated proprietary pointwise LLM"
+   },
+   {
+    "affirmation": "Le multilingue n'est pas couvert par l'évaluation.",
+    "citation": "Multilingual, multimodal, and personalized reranking would provide additional settings for examining the broader applicability of typed decision models."
+   },
+   {
+    "affirmation": "Jev est utilisé sans fine-tuning spécifique, en pointwise Noul et listwise Choice.",
+    "citation": "We evaluate Jev 1.13 (Jev) with pointwise Noul and listwise Choice, without task-specific fine-tuning."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Modèle de décision typé",
+    "definition": "Modèle qui, pour une question et une liste de réponses permises, renvoie une probabilité par réponse au lieu de générer du texte."
+   },
+   {
+    "terme": "Reranker",
+    "definition": "Second étage d'un moteur de recherche : il réordonne les documents déjà retrouvés pour mettre les plus pertinents en tête."
+   },
+   {
+    "terme": "nDCG@10",
+    "definition": "Qualité du classement des 10 premiers résultats, de 0 à 100 ; plus haut = mieux, les bons documents en tête comptent davantage."
+   },
+   {
+    "terme": "BM25",
+    "definition": "Méthode classique de recherche par mots-clés, qui sert ici de premier étage."
+   },
+   {
+    "terme": "BRIGHT",
+    "definition": "Jeu de tests de recherche dont les requêtes demandent un raisonnement pour trouver le document utile."
+   },
+   {
+    "terme": "Pointwise / listwise",
+    "definition": "Pointwise : chaque document est noté seul. Listwise : un groupe de documents est comparé et ordonné d'un coup."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "JevRerank: Typed Decision Models as Reranking Agents in Information Retrieval",
+    "url": "https://arxiv.org/abs/2612.33328",
+    "type": "primaire",
+    "date": "2026-12-20"
+   },
+   {
+    "titre": "Looking Is Not Using: Training-Free LLM Reranking via OV-Circuit Attribution",
+    "url": "https://arxiv.org/abs/2612.34997",
+    "type": "secondaire",
+    "date": "2026-12-21"
+   },
+   {
+    "titre": "You probably want to train your own decision model",
+    "url": "https://www.gradiated.com/library/train-your-own-decision-model/",
+    "type": "secondaire",
+    "date": "2026-12-22"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-20",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un score pointwise oui/non d'un petit LLM sans fine-tuning rivalise-t-il avec un cross-encodeur multilingue pour reranker en français ?",
+  "hypothese": "Le score pointwise oui/non de Qwen3-1.7B en zero-shot reste à moins de 2 points de nDCG@10 du cross-encodeur BAAI/bge-reranker-v2-m3 sur 150 requêtes françaises, et gagne au moins 5 points sur BM25 seul.",
+  "reference": {
+   "nom": "Cross-encodeur multilingue bge-reranker-v2-m3",
+   "description": "Cross-encodeur dédié qui note chaque couple requête-passage ; BM25 seul sert de plancher.",
+   "implementation": "sentence-transformers CrossEncoder, BAAI/bge-reranker-v2-m3, passages tronqués à 256 tokens ; candidats par BM25 maison (CountVectorizer scikit-learn).",
+   "modeles_hf": [
+    "BAAI/bge-reranker-v2-m3"
+   ],
+   "modeles_hf_sandbox": [
+    "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Décision typée pointwise par petit LLM",
+   "description": "Le LLM reçoit la requête et un passage, la réponse est restreinte à {oui, non} et la probabilité de oui, tirée des logits, sert de score.",
+   "implementation": "transformers AutoModelForCausalLM, Qwen/Qwen3-1.7B en bfloat16/float16, gabarit de chat en français sans réflexion, softmax des logits des tokens « yes » et « no » au dernier pas, passages tronqués à 256 tokens, aucun fine-tuning.",
+   "modeles_hf": [
+    "Qwen/Qwen3-1.7B"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen3-0.6B"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "llmaas"
+  },
+  "jeu_public": {
+   "hub_id": "mteb/MIRACLRetrievalHardNegatives",
+   "config": "fr-queries",
+   "split_evaluation": "dev",
+   "split_entrainement": "",
+   "colonnes_utiles": "Configuration fr-queries : _id, text. Les configurations fr-corpus (_id, title, text) et fr-qrels (query-id, corpus-id, score) du même jeu, split dev, sont chargées par le code.",
+   "representativite": "Recherche française avec jugements humains et passages difficiles ; protocole de reranking classique en nDCG@10.",
+   "ecarts_donnees_reelles": "Wikipédia, requêtes naturelles non bruitées, 343 requêtes (150 utilisées), pas de domaine financier ni de requêtes de raisonnement.",
+   "jeux_explores": [
+    {
+     "nom": "mteb/MIRACLRetrievalHardNegatives",
+     "url": "https://huggingface.co/datasets/mteb/MIRACLRetrievalHardNegatives",
+     "acces": "hub_libre",
+     "adequation": "343 requêtes fr, 75 357 passages, 3 429 jugements.",
+     "decision": "retenu",
+     "raison": "Seul jeu français chargeable avec corpus, qrels et licence ouverte (cc-by-sa-4.0)."
+    },
+    {
+     "nom": "mteb/AlloprofReranking",
+     "url": "https://huggingface.co/datasets/mteb/AlloprofReranking",
+     "acces": "hub_libre",
+     "adequation": "2 316 requêtes avec listes préfabriquées de 12 candidats.",
+     "decision": "ecarte",
+     "raison": "Licence NC, tâche trop facile."
+    },
+    {
+     "nom": "vidore/vidore_v3_finance_fr",
+     "url": "https://huggingface.co/datasets/vidore/vidore_v3_finance_fr",
+     "acces": "hub_libre",
+     "adequation": "1 920 questions financières françaises.",
+     "decision": "ecarte",
+     "raison": "Pages longues et tableaux, hors budget CPU."
+    },
+    {
+     "nom": "mteb/BrightRetrieval",
+     "url": "https://huggingface.co/datasets/mteb/BrightRetrieval",
+     "acces": "hub_libre",
+     "adequation": "Requêtes de raisonnement, anglais.",
+     "decision": "ecarte",
+     "raison": "Anglais seulement, hors question du français."
+    },
+    {
+     "nom": "lyon-nlp/mteb-fr-retrieval-syntec-s2p",
+     "url": "https://huggingface.co/datasets/lyon-nlp/mteb-fr-retrieval-syntec-s2p",
+     "acces": "hub_libre",
+     "adequation": "Questions sur un texte réglementaire.",
+     "decision": "ecarte",
+     "raison": "Corpus minuscule, licence absente."
+    },
+    {
+     "nom": "mteb/BSARDRetrieval",
+     "url": "https://huggingface.co/datasets/mteb/BSARDRetrieval",
+     "acces": "hub_libre",
+     "adequation": "222 questions juridiques belges.",
+     "decision": "ecarte",
+     "raison": "Licence NC, peu de requêtes."
+    }
+   ]
+  },
+  "metriques": [
+   "ndcg_at_10",
+   "mrr_at_10",
+   "recall_at_30",
+   "seconds_per_1000_pairs",
+   "paired_ndcg_delta_ci"
+  ],
+  "metrique_principale": "ndcg_at_10",
+  "sens": "max",
+  "protocole": "Chargement de trois configurations du même jeu (fr-queries, fr-corpus, fr-qrels, split dev). 150 premières requêtes de dev ayant au moins un jugement positif. Candidats : top-30 BM25 sur tout le corpus (tokenisation minuscule sans accents). Trois systèmes notés sur les mêmes 30 candidats : BM25, cross-encodeur, décision typée. nDCG@10 et MRR@10 par requête, différence appariée avec intervalle de bootstrap 95 %. Temps par 1 000 paires mesuré.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Corpus réduit aux passages jugés plus 3 000 passages aléatoires, 100 requêtes, top-5 candidats, passages à 64 tokens, Qwen3-0.6B et mmarco-mMiniLM en substituts. Calcul complet : 150 requêtes × 30 candidats = 4 500 paires × ~250 tokens ≈ 1,1 M tokens, soit environ 12 à 20 min sur T4 pour le modèle de 1,7 Md (au-delà de 1 Md : GPU) plus 2 min pour le cross-encodeur. Les 343 requêtes × 100 candidats (8,6 M tokens) dépasseraient le budget, d'où la réduction.",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "query",
+     "type": "string",
+     "description": "Requête utilisateur réelle, anonymisée"
+    },
+    {
+     "colonne": "passage_id",
+     "type": "string",
+     "description": "Identifiant du passage ou document candidat"
+    },
+    {
+     "colonne": "passage_text",
+     "type": "string",
+     "description": "Texte du passage"
+    },
+    {
+     "colonne": "relevance",
+     "type": "int",
+     "description": "Jugement de pertinence (0 ou 1, ou gradué)"
+    }
+   ],
+   "volume_conseille": "300 à 500 requêtes avec au moins un passage pertinent jugé, corpus de 10 000 passages ou plus.",
+   "metriques_metier": "nDCG@10, taux de requêtes dont la réponse utile figure dans le top 3, latence par requête.",
+   "garde_fous": "Service interne de LLM seulement, aucune donnée client hors périmètre ; vérifier que les logprobs sont exposés par le service.",
+   "prescriptions": [
+    "Au moins 300 requêtes avec jugements pour détecter 1 point de nDCG@10.",
+    "Jugements par des experts métier, double annotation sur 15 % des requêtes.",
+    "Inclure des requêtes courtes et bruitées réelles, pas seulement reformulées.",
+    "Corpus d'au moins 10 000 passages avec versions à jour des documents.",
+    "Découpage des requêtes par période, sans chevauchement avec un éventuel réglage.",
+    "Anonymiser les requêtes et retirer les documents confidentiels hors périmètre."
+   ],
+   "preparation": "Extraire les requêtes de la base de connaissances ou du moteur de recherche interne avec le passage consulté ou validé, ajouter des passages candidats issus du premier étage, faire juger un échantillon par des experts, puis fixer les requêtes de test."
+  },
+  "duree_estimee_minutes": 120,
+  "analyse_materiel": "Qwen3-1.7B dépasse 1 Md de paramètres et le scoring de 4 500 paires (~1,1 M tokens) prendrait bien plus de 20 min sur 2 cœurs CPU, d'où le GPU T4 pour l'échelle complète. Le sandbox CPU suffit pour valider le code avec les substituts de 0,6 Md.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "BAAI/bge-reranker-v2-m3": {
+    "id": "BAAI/bge-reranker-v2-m3",
+    "sha": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "tache": "text-classification",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 567755777,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1": {
+    "id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "sha": "1427fd652930e4ba29e8149678df786c240d8825",
+    "tache": "text-ranking",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 117641603,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en",
+     "ar",
+     "zh",
+     "nl",
+     "fr",
+     "de",
+     "hi",
+     "in"
+    ]
+   },
+   "Qwen/Qwen3-1.7B": {
+    "id": "Qwen/Qwen3-1.7B",
+    "sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 2031739904,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "mteb/MIRACLRetrievalHardNegatives",
+   "config": "fr-queries",
+   "splits": [
+    "dev"
+   ],
+   "licence": "cc-by-sa-4.0",
+   "colonnes": {
+    "id": "Value",
+    "text": "Value"
+   },
+   "exemple": {
+    "id": "5607241#0",
+    "text": "Qu'est-ce que c'est une famille patricienne?"
+   },
+   "lignes": {
+    "dev": 343
+   }
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}

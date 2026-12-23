@@ -1,0 +1,337 @@
+{
+ "version": 1,
+ "jour": "2026-12-23",
+ "sujet_id": "zuora-rl-agentique-traces-qwen",
+ "depot": "20261223_grpo_vs_sft_intent_classification",
+ "fiche": {
+  "sujet_id": "zuora-rl-agentique-traces-qwen",
+  "titre": "Zuora : un agent de triage passé de Claude à Qwen3.6-27B par RL sur traces, rappel P2 de 45 % à 93 % (annonce AWS)",
+  "en_une_phrase": "Selon AWS, Zuora a porté un agent de triage d'incidents sur un modèle ouvert de 27 Md de paramètres par RL sur ses traces, sans étiquettes humaines. Chiffres éditeur, un seul cas, référence = l'agent Claude.",
+  "probleme": "Zuora voulait faire tourner son agent de triage d'incidents sur un modèle ouvert personnalisable plutôt que sur Claude Sonnet 4.5. Le modèle de base ne détectait que 45,3 % des incidents P2 (les plus critiques), sans étiquettes humaines et avec une base de télémétrie qui change chaque minute.",
+  "comment_ca_marche": "Trois étapes, toutes alimentées par les traces de production (journaux détaillés des sessions de l'agent) :\n\n1. **Environnement rejouable** : les réponses des outils sont reprises des traces. Pour la base de données, un instantané figé reconstitué tourne sous un vrai moteur SQL, donc de nouvelles requêtes valides répondent aussi.\n2. **Optimisation du prompt** : un service AWS analyse les traces, repère les échecs et propose un prompt système révisé, sans entraîner le modèle.\n3. **RL multi-tours** (apprentissage par renforcement : le modèle est récompensé selon le résultat final d'une session entière) : les sessions simulées s'exécutent en parallèle. Une fonction de récompense compare le verdict de l'agent à celui de l'agent Claude de production. Les poids de Qwen3.6-27B sont mis à jour avec ces récompenses.",
+  "demarche_experimentale": "Rappel P2 : part des incidents P2 de l'agent Claude de production que l'agent Qwen classe P2, P3 ou P4. Test hors ligne sur 1 000 sessions exclues de l'entraînement ; test en ligne en mode shadow, sur la vraie base.",
+  "resultats": [
+   {
+    "metrique": "Rappel P2 en ligne (plus haut = mieux)",
+    "valeur": "45,3 % → 93,3 %",
+    "comparaison": "Qwen3.6-27B de base contre prompt optimisé + RL ; RL seul : 89,7 %",
+    "conditions": "Agent shadow sur trafic réel ; référence = verdicts de l'agent Claude Sonnet 4.5",
+    "citation": "In online testing, the combined configuration caught 93.3% of the production agent’s P2 incidents, compared with 45.3% for the base model."
+   },
+   {
+    "metrique": "Rappel P2 hors ligne (plus haut = mieux)",
+    "valeur": "55,6 % → 95,7 %",
+    "comparaison": "Base contre prompt optimisé + RL ; prompt seul 74,2 %, RL seul 92,5 %",
+    "conditions": "1 000 sessions de production exclues de l'entraînement, rejouées en environnement simulé",
+    "citation": "Combining both raised it to 95.7%."
+   },
+   {
+    "metrique": "Fidélité de l'environnement simulé",
+    "valeur": "~85 %",
+    "comparaison": "Part des schémas d'incidents P2 de l'agent Claude conservés",
+    "conditions": "Rejeu d'environ 6 000 sessions de production",
+    "citation": "the mock environment preserved about 85% of the production agent’s P2 incident patterns."
+   }
+  ],
+  "limites": [
+   "Le « rappel » est mesuré par rapport aux verdicts de l'agent Claude, pas à une vérité terrain humaine : on mesure l'imitation, erreurs comprises.",
+   "Source = blog AWS, fournisseur de la plateforme ; ni intervalle de confiance ni nombre d'incidents P2 donnés. Les auteurs précisent que les résultats peuvent différer ailleurs.",
+   "Aucune comparaison avec un fine-tuning supervisé, ni coût de calcul de l'entraînement, ni taux de fausses alertes publiés."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "45,3 % → 93,3 %",
+    "libelle": "rappel des incidents P2 en ligne, modèle de base contre prompt optimisé plus RL"
+   },
+   {
+    "valeur": "55,6 % → 95,7 %",
+    "libelle": "même rappel P2 en test hors ligne, sur 1 000 sessions mises de côté"
+   },
+   {
+    "valeur": "3 098",
+    "libelle": "tâches d'entraînement tirées des traces de production, sans étiquette humaine"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Le rappel P2 en ligne passe de 45,3 % (base) à 93,3 % (prompt optimisé + RL).",
+    "citation": "In online testing, the combined configuration caught 93.3% of the production agent’s P2 incidents, compared with 45.3% for the base model."
+   },
+   {
+    "affirmation": "Il n'y a pas d'étiquettes humaines : la référence est l'agent Claude Sonnet 4.5 de production.",
+    "citation": "Zuora has no human labels at scale, so we treat the production agent’s verdicts as the reference."
+   },
+   {
+    "affirmation": "Le jeu d'entraînement compte 3 098 tâches issues des traces de production.",
+    "citation": "From production traces, we created a dataset of 3,098 training tasks and a telemetry database snapshot for each task."
+   },
+   {
+    "affirmation": "Le RL seul atteint 92,5 % hors ligne, contre 74,2 % pour le prompt seul.",
+    "citation": "prompt optimization alone raised P2 recall from 55.6% to 74.2%, and multi-turn RL alone raised it to 92.5%."
+   },
+   {
+    "affirmation": "Les résultats dépendent de l'agent, des données et de l'évaluateur de Zuora.",
+    "citation": "These results reflect Zuora’s agent, dataset, and evaluator, and can differ for other setups."
+   },
+   {
+    "affirmation": "ART est open source sous Apache-2.0.",
+    "citation": "an open-source toolkit (Apache-2.0) that enables researchers and practitioners to customize agent models through RL on AgentCore Runtime."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "RL multi-tours",
+    "definition": "Apprentissage par renforcement où la récompense porte sur le résultat d'une session complète de plusieurs échanges et appels d'outils, pas sur une seule réponse."
+   },
+   {
+    "terme": "Rappel P2",
+    "definition": "Part des incidents de priorité P2 (les plus critiques ici) correctement signalés. Plus haut = moins d'incidents manqués."
+   },
+   {
+    "terme": "Traces",
+    "definition": "Journaux détaillés d'une session d'agent : requêtes, appels d'outils, réponses, verdict."
+   },
+   {
+    "terme": "Shadow (agent)",
+    "definition": "Agent de test qui reçoit les mêmes requêtes que la production, mais dont les réponses ne sont pas utilisées."
+   },
+   {
+    "terme": "Poids ouverts",
+    "definition": "Modèle dont les paramètres sont téléchargeables et modifiables, par opposition à une API fermée."
+   },
+   {
+    "terme": "Fonction de récompense",
+    "definition": "Règle qui note le résultat d'un agent ; ici, l'accord du verdict avec celui de l'agent de production."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Zuora closes the agent optimization loop (AWS Machine Learning Blog)",
+    "url": "https://aws.amazon.com/blogs/machine-learning/zuora-closes-the-agent-optimization-loop-turning-production-traces-for-agentic-rl-with-amazon-bedrock-agentcore-and-amazon-sagemaker-ai/",
+    "type": "primaire",
+    "date": "2026-12-22"
+   },
+   {
+    "titre": "AgentCore RL Toolkit: Scalable and Portable Reinforcement Learning for Long-Horizon LLM Agents",
+    "url": "https://arxiv.org/abs/2612.31645",
+    "type": "secondaire",
+    "date": "2026-12-18"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-22",
+   "source": "aws.amazon.com"
+  }
+ },
+ "plan": {
+  "titre": "Un renforcement à récompense vérifiable (GRPO) bat-il un fine-tuning supervisé LoRA, à calcul comparable, pour classer des requêtes clientes en français avec un petit modèle ?",
+  "hypothese": "Avec le même modèle de 0,5 Md de paramètres, les mêmes exemples et un calcul comparable, SFT puis GRPO gagne au moins 2 points de macro_f1 sur le SFT seul, sans hausse du taux de sorties invalides ni baisse de plus de 3 points d'exactitude sur les intentions exclues de l'entraînement.",
+  "reference": {
+   "nom": "SFT LoRA du modèle de base",
+   "description": "Fine-tuning supervisé LoRA d'un petit modèle d'instruction qui génère le nom de l'intention à partir de la requête et de la liste des intentions.",
+   "implementation": "transformers + peft, Qwen/Qwen2.5-0.5B-Instruct, LoRA r=16 sur les projections d'attention, perte sur les seuls tokens de la réponse, fp16 sur T4 ; durée d'entraînement égalée à celle de GRPO.",
+   "modeles_hf": [
+    "Qwen/Qwen2.5-0.5B-Instruct"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "GRPO à récompense vérifiable (seul puis après SFT)",
+   "description": "Optimisation de la politique par groupes (GRPO) avec récompense déterministe : 1 si l'intention générée est exacte, 0 sinon, avec petite pénalité de format invalide.",
+   "implementation": "Boucle GRPO compacte en PyTorch sur adaptateur LoRA (peft) : 8 générations par requête, avantage normalisé par groupe, pénalité KL faible vers le modèle de départ, échantillonnage température 1 ; deux variantes : GRPO depuis le modèle de base et GRPO après le SFT de la référence. Récompense calculée par comparaison exacte à l'étiquette, jamais par un juge LLM.",
+   "modeles_hf": [
+    "Qwen/Qwen2.5-0.5B-Instruct"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "utterance, label (entier) ; noms des intentions via la colonne label_text de mteb/banking77 (mêmes identifiants)",
+   "representativite": "Requêtes clientes françaises courtes, intentions proches (cartes, virements, frais), récompense exactement vérifiable ; analogue de la classification et du routage.",
+   "ecarts_donnees_reelles": "Traduction automatique, 20 classes d'entraînement seulement, pas de hiérarchie, pas d'agent multi-tours ni d'outils ; ne teste pas l'apport propre du RL agentique ; licence de la traduction non précisée ; contamination possible des modèles.",
+   "jeux_explores": [
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "10 003 + 3 080 requêtes françaises, 77 intentions proches, étiquette vérifiable.",
+     "decision": "retenu",
+     "raison": "Seul banc français de classification à récompense exacte, chargeable en parquet."
+    },
+    {
+     "nom": "mteb/banking77",
+     "url": "https://huggingface.co/datasets/mteb/banking77",
+     "acces": "hub_libre",
+     "adequation": "Mêmes 77 intentions en anglais, avec leurs noms.",
+     "decision": "retenu",
+     "raison": "Utilisé seulement pour les noms d'intentions."
+    },
+    {
+     "nom": "fuvty/tau-bench-synthetic",
+     "url": "https://huggingface.co/datasets/fuvty/tau-bench-synthetic",
+     "acces": "hub_libre",
+     "adequation": "Tâches et trajectoires agentiques multi-tours, anglais, retail, Apache-2.0.",
+     "decision": "ecarte",
+     "raison": "Exige un environnement d'outils et l'évaluation tau-bench d'origine, hors budget en 45 min."
+    },
+    {
+     "nom": "phamquiluan/RCAEval",
+     "url": "https://huggingface.co/datasets/phamquiluan/RCAEval",
+     "acces": "hub_libre",
+     "adequation": "735 cas de diagnostic d'incident avec vérité terrain.",
+     "decision": "ecarte",
+     "raison": "Télémétrie sans traces d'agent, trop peu de cas pour du RL."
+    },
+    {
+     "nom": "6StringNinja/synthetic-servicenow-incidents",
+     "url": "https://huggingface.co/datasets/6StringNinja/synthetic-servicenow-incidents",
+     "acces": "hub_libre",
+     "adequation": "500 tickets d'incident avec urgence et impact.",
+     "decision": "ecarte",
+     "raison": "Synthétique, anglais, trop petit."
+    },
+    {
+     "nom": "sammshen/taubench-sonnet-traces",
+     "url": "https://huggingface.co/datasets/sammshen/taubench-sonnet-traces",
+     "acces": "hub_libre",
+     "adequation": "165 sessions de traces d'agent.",
+     "decision": "ecarte",
+     "raison": "Trop petit pour entraîner, anglais."
+    },
+    {
+     "nom": "cx-cmu/agent_trajectories",
+     "url": "https://huggingface.co/datasets/cx-cmu/agent_trajectories",
+     "acces": "restreint",
+     "adequation": "Trajectoires multi-bancs avec récompenses.",
+     "decision": "ecarte",
+     "raison": "Accès refusé (401)."
+    }
+   ]
+  },
+  "metriques": [
+   "macro_f1",
+   "accuracy",
+   "invalid_output_rate",
+   "critical_class_recall",
+   "out_of_task_accuracy",
+   "mean_completion_tokens",
+   "reward_mean",
+   "train_seconds"
+  ],
+  "metrique_principale": "macro_f1",
+  "sens": "max",
+  "protocole": "Quatre bras à partir du même modèle : sans entraînement, SFT LoRA, GRPO depuis la base, SFT puis GRPO. Filtrage fait dans le code après chargement des splits train et test : intentions d'identifiants 0 à 19 retenues pour l'entraînement (50 requêtes du split train par intention, soit 1 000 textes) ; intentions 20 à 39 réservées au contrôle hors tâche (leurs requêtes du split test, avec leur propre liste). Évaluation : requêtes du split test des intentions 0 à 19 (environ 500). Budget de calcul égalé en temps d'horloge (SFT = GRPO environ 7 min chacun, SFT+GRPO = 3,5 + 3,5 min). Décodage glouton ; sortie hors liste comptée invalide. Courbes de récompense et de macro_f1 tous les 20 pas de GRPO. Détournement de récompense : taux d'invalides, longueur moyenne des sorties, part de sorties répétant la liste. Régression hors tâche : exactitude sur les intentions 20 à 39. Classe critique : rappel de l'intention la plus rare du test. Intervalles par rééchantillonnage sur les requêtes de test ; test apparié de McNemar entre bras.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "Même modèle (0,5 Md) mais 8 intentions, 40 requêtes d'entraînement, 100 requêtes de test, 6 pas de GRPO avec 4 générations sur 2 requêtes et prompts courts. Calcul : 8 séquences × ~90 tokens ≈ 700 tokens par pas, quelques secondes par pas sur CPU. À l'échelle complète : 16 requêtes × 8 générations × ~200 tokens ≈ 26 000 tokens par pas, environ 8 s sur T4 pour un modèle de 0,5 Md (plus rapide que le débit de 700 tokens/s des 2-3 Md) ; environ 50 pas par bras GRPO, soit ~7 min, plus 3 évaluations (~1 min chacune) : ~30 min au total, dans le budget de 45 min. Limite : peu de pas, donc gain de GRPO possiblement sous-estimé.",
+  "dependances": [
+   "peft"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Texte du message ou de la demande client, anonymisé"
+    },
+    {
+     "colonne": "reason",
+     "type": "string",
+     "description": "Motif étiqueté (vérité terrain)"
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "string",
+     "description": "Sous-motif étiqueté"
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception, pour le découpage temporel"
+    }
+   ],
+   "volume_conseille": "5 000 à 20 000 textes étiquetés, au moins 30 par classe retenue, 20 à 60 classes.",
+   "metriques_metier": "Macro-F1 et rappel des classes à enjeu (réclamation, opposition carte), taux d'orientation correcte vers la bonne file.",
+   "garde_fous": "Pas de récompense fondée sur un LLM juge ; surveiller les sorties hors liste, la longueur, et la régression sur des classes non entraînées ; modèles à poids ouverts utilisés en local uniquement.",
+   "prescriptions": [
+    "Au moins 30 textes par classe en entraînement et 15 en test, y compris pour les classes rares.",
+    "Étiquettes issues d'une annotation humaine contrôlée (accord inter-annotateurs mesuré sur 10 % des textes).",
+    "Découpage temporel : test sur la période la plus récente.",
+    "Période couverte d'au moins 6 mois pour refléter la saisonnalité des motifs.",
+    "Anonymiser noms, IBAN, numéros de carte et adresses avant extraction.",
+    "Exclure les textes sans motif validé et les doublons exacts.",
+    "Conserver un lot de classes tenues à l'écart pour le contrôle hors tâche."
+   ],
+   "preparation": "Extraire les messages entrants d'un canal de contact avec leur motif validé, joindre l'étiquette de la hiérarchie en vigueur, filtrer les doublons et les textes vides, puis échantillonner par classe en conservant les fréquences réelles pour le test."
+  },
+  "duree_estimee_minutes": 40,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "Qwen/Qwen2.5-0.5B-Instruct": {
+    "id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "sha": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 494032768,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "splits": [
+    "train",
+    "test"
+   ],
+   "licence": null,
+   "colonnes": {
+    "label": "Value",
+    "utterance": "Value"
+   },
+   "exemple": {
+    "label": 0,
+    "utterance": "S'il vous plaît, aidez-moi avec ma carte.  Il ne s'activera pas."
+   },
+   "lignes": {
+    "train": 10003,
+    "test": 3080
+   }
+  },
+  "paquets": {
+   "peft": {
+    "paquet": "peft",
+    "derniere_version": "0.22.0",
+    "licence": "Apache",
+    "auteur": "The HuggingFace team",
+    "source": "https://github.com/huggingface/peft"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
