@@ -3,6 +3,95 @@
  "pocs": [
   {
    "jour": "2026-12-23",
+   "sujet_id": "zuora-rl-agentique-traces-qwen",
+   "depot": "20261223_grpo_vs_sft_intent_classification",
+   "titre": "Un renforcement à récompense vérifiable (GRPO) bat-il un fine-tuning supervisé LoRA, à calcul comparable, pour classer des requêtes clientes en français avec un petit modèle ?",
+   "statut": "valide",
+   "niveau_sandbox": "complet",
+   "echelle": "complete",
+   "materiel": "GPU T4 (Google Colab)",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "gpu",
+    "raison_materiel": "entraînement PyTorch ou TensorFlow (approche référence : SFT LoRA du modèle de base)",
+    "raison": ""
+   },
+   "iterations": 1,
+   "metrique_principale": "macro_f1",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "Modèle de base (sans entraînement)",
+     "role": "reference",
+     "valeur": 0.1807764669502427,
+     "ic95": [
+      0.15732076440286882,
+      0.2010821286506629
+     ]
+    },
+    {
+     "nom": "SFT LoRA (référence)",
+     "role": "reference",
+     "valeur": 0.8710165805599572,
+     "ic95": [
+      0.8467903945575455,
+      0.8940034990192876
+     ]
+    },
+    {
+     "nom": "GRPO depuis la base",
+     "role": "nouvelle",
+     "valeur": 0.2874802070300919,
+     "ic95": [
+      0.2630121535662321,
+      0.3082614248054751
+     ]
+    },
+    {
+     "nom": "SFT puis GRPO",
+     "role": "nouvelle",
+     "valeur": 0.8904256771194424,
+     "ic95": [
+      0.8665652095002401,
+      0.9109149759210207
+     ]
+    }
+   ],
+   "n_exemples": 800,
+   "jeu": "DeepPavlov/banking77_fr",
+   "synthese": "macro_f1 : SFT puis GRPO 0,89 contre 0,871 pour SFT LoRA (référence) (800 exemples, GPU T4 (Google Colab)).",
+   "conclusion": "À l'échelle complète (GPU T4, 800 requêtes de test, 20 intentions), le SFT LoRA atteint une macro-F1 de 0,871 et SFT puis GRPO 0,890, soit +1,9 point (McNemar p=0,020, 29 contre 13 cas discordants). Ce gain est sous le seuil de 2 points et dans l'incertitude, avec une seule graine. Il a été obtenu avec environ quatre fois plus de calcul que le SFT seul (425 s contre 111 s), donc pas à calcul égal. Le GRPO depuis la base (0,287) est très en retrait, avec un entraînement trop court pour être jugé. Aucun détournement de récompense n'est observé (sorties valides, longueur stable, régression hors tâche nulle). En pratique, le SFT seul suffit sur cette tâche. Le GRPO apporte au mieux un petit gain marginal, non démontré à calcul égal. Les chiffres de la source (agent, étiquettes d'un autre modèle) ne sont pas comparables.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Le renforcement ajouté au SFT n'apporte au mieux qu'un gain marginal, près du seuil et obtenu avec bien plus de calcul. Le SFT seul reste le choix raisonnable ; le GRPO seul est trop sous-entraîné pour être jugé.",
+   "libelle_metrique": "macro-F1 (test)",
+   "reserves": [
+    "Le bras SFT puis GRPO a eu environ quatre fois plus de calcul d'entraînement que le SFT seul. Le gain observé n'est donc pas un gain à calcul égal, et il est probablement surestimé pour le GRPO.",
+    "Le gain d'environ 2 points est à la limite du seuil et dans le bruit d'échantillonnage. On ne peut affirmer ni qu'il atteint 2 points ni qu'il est nul, et il vient d'une seule graine.",
+    "Le faible score du GRPO depuis la base indique un entraînement trop court avec des réglages non explorés, pas une limite démontrée du renforcement. Il ne dit rien de l'écart réel entre RL et SFT."
+   ],
+   "duree_minutes": 48.1,
+   "consommation": {
+    "claude:poc_code:zuora-rl-agentique-traces-qwen": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 935.4,
+     "cout_equivalent_usd": 2.4624,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:zuora-rl-agentique-traces-qwen": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 90.3,
+     "cout_equivalent_usd": 0.5609,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261223_grpo_vs_sft_intent_classification",
+   "tentatives": 1
+  },
+  {
+   "jour": "2026-12-23",
    "sujet_id": "jevrerank-decision-reranking",
    "depot": "20261223_pointwise_decision_reranking_french",
    "titre": "Un score pointwise oui/non d'un petit LLM sans fine-tuning rivalise-t-il avec un cross-encodeur multilingue pour reranker en français ?",
