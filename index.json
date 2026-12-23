@@ -2,6 +2,92 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-23",
+   "sujet_id": "jevrerank-decision-reranking",
+   "depot": "20261223_pointwise_decision_reranking_french",
+   "titre": "Un score pointwise oui/non d'un petit LLM sans fine-tuning rivalise-t-il avec un cross-encodeur multilingue pour reranker en français ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "complete",
+   "materiel": "GPU T4 (Google Colab)",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "gpu",
+    "raison_materiel": "Qwen/Qwen3-1.7B (2.0 Md de paramètres) trop gros pour le CPU du sandbox",
+    "raison": ""
+   },
+   "iterations": 2,
+   "metrique_principale": "ndcg_at_10",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "BM25 seul (plancher)",
+     "role": "reference",
+     "valeur": 11.795189216416311,
+     "ic95": [
+      8.59380814802644,
+      15.480597577289391
+     ]
+    },
+    {
+     "nom": "Cross-encodeur (bge-reranker-v2-m3)",
+     "role": "reference",
+     "valeur": 29.360633614860927,
+     "ic95": [
+      23.63393420608425,
+      35.13861760224948
+     ]
+    },
+    {
+     "nom": "LLM oui/non pointwise",
+     "role": "nouvelle",
+     "valeur": 17.921895460900725,
+     "ic95": [
+      13.712990784203312,
+      22.06612477507885
+     ]
+    }
+   ],
+   "n_exemples": 150,
+   "jeu": "mteb/MIRACLRetrievalHardNegatives",
+   "synthese": "ndcg_at_10 : LLM oui/non pointwise 17,9 contre 29,4 pour Cross-encodeur (bge-reranker-v2-m3) (150 exemples, GPU T4 (Google Colab)).",
+   "conclusion": "À l'échelle complète (150 requêtes françaises, 30 candidats BM25, GPU T4), le cross-encodeur bge-reranker-v2-m3 obtient 29,4 de nDCG@10 contre 17,9 pour Qwen3-1.7B en oui/non et 11,8 pour BM25 seul. L'écart apparié LLM − cross-encodeur est de −11,4 points, intervalle [−15,2 ; −8,1] : l'hypothèse d'un écart inférieur à 2 points est clairement rejetée. Le gain du LLM sur BM25 (+6,1, intervalle [2,2 ; 9,9]) est positif mais n'atteint pas le seuil de 5 points de façon concluante. Les résultats de la source (en anglais, modèle de décision hébergé) ne sont pas comparables ; le cross-encodeur reste le choix par défaut pour le français, et rien ne dit que cela vaille pour d'autres modèles de décision.",
+   "confiance": "elevee",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Un petit LLM utilisé en oui/non reste nettement derrière le cross-encodeur multilingue en français, tout en battant BM25. Le résultat vaut pour ce modèle et ce prompt, avec un premier étage qui limite fortement les scores.",
+   "libelle_metrique": "nDCG@10",
+   "reserves": [
+    "Les niveaux absolus de nDCG@10 sont bas parce que le premier étage rate environ 70 % des passages pertinents. Le classement des systèmes est solide, mais le gain exact du LLM sur BM25 est imprécis.",
+    "Ce résultat ne dit rien sur la qualité de Jev ni d'un modèle de décision plus grand. Il montre seulement qu'un LLM de 1,7 Md de paramètres, utilisé tel quel en oui/non, est nettement moins bon qu'un cross-encodeur en français."
+   ],
+   "duree_minutes": 31.5,
+   "consommation": {
+    "claude:poc_code:jevrerank-decision-reranking": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 682.0,
+     "cout_equivalent_usd": 1.8573,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:jevrerank-decision-reranking": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 268.4,
+     "cout_equivalent_usd": 1.2057,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:jevrerank-decision-reranking": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 79.5,
+     "cout_equivalent_usd": 0.5288,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261223_pointwise_decision_reranking_french",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-22",
    "sujet_id": "nuformer-2-fondation-financier",
    "depot": "20261222_sequence_pretraining_late_fusion_xgboost",
