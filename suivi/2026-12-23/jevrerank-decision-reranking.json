@@ -5,11 +5,11 @@
  "depot": "20261223_pointwise_decision_reranking_french",
  "titre": "Un score pointwise oui/non d'un petit LLM sans fine-tuning rivalise-t-il avec un cross-encodeur multilingue pour reranker en français ?",
  "debut": "2026-12-23T02:10:24Z",
- "maj": "2026-12-23T02:21:47Z",
+ "maj": "2026-12-23T02:26:15Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : correction du notebook (il ne respecte pas les règles de l'atelier (contrôle avant exécution))",
- "iteration": 1,
+ "detail": "itération 2 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
  "etapes": [
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.143,
- "estimation_fin": "2026-12-23T04:51:46Z",
+ "progression": 0.147,
+ "estimation_fin": "2026-12-23T05:17:46Z",
  "resultat": null
 }
