@@ -5,10 +5,10 @@
  "depot": "20261223_grpo_vs_sft_intent_classification",
  "titre": "Un renforcement à récompense vérifiable (GRPO) bat-il un fine-tuning supervisé LoRA, à calcul comparable, pour classer des requêtes clientes en français avec un petit modèle ?",
  "debut": "2026-12-23T02:45:16Z",
- "maj": "2026-12-23T03:12:00Z",
+ "maj": "2026-12-23T03:12:45Z",
  "statut": "en_cours",
- "etape": "revue_prealable",
- "detail": "relecture de la méthode sur l'échelle réduite",
+ "etape": "complete",
+ "detail": "sur GPU GPU T4 (Google Colab)",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -30,15 +30,15 @@
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-23T03:12:00Z",
-   "fin": null
+   "fin": "2026-12-23T03:12:45Z"
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-23T03:12:45Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.537,
- "estimation_fin": "2026-12-23T03:56:00Z",
+ "progression": 0.547,
+ "estimation_fin": "2026-12-23T03:55:45Z",
  "resultat": null
 }
