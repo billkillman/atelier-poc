@@ -5,10 +5,10 @@
  "depot": "20261223_grpo_vs_sft_intent_classification",
  "titre": "Un renforcement à récompense vérifiable (GRPO) bat-il un fine-tuning supervisé LoRA, à calcul comparable, pour classer des requêtes clientes en français avec un petit modèle ?",
  "debut": "2026-12-23T02:45:16Z",
- "maj": "2026-12-23T03:33:17Z",
- "statut": "en_cours",
+ "maj": "2026-12-23T03:33:23Z",
+ "statut": "valide",
  "etape": "publication",
- "detail": "dépôt public créé seulement si l'expérience est validée",
+ "detail": "",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -51,12 +51,65 @@
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-23T03:33:17Z",
-   "fin": null
+   "fin": "2026-12-23T03:33:23Z"
   }
  ],
- "progression": 0.979,
- "estimation_fin": "2026-12-23T03:35:17Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261223_grpo_vs_sft_intent_classification",
+  "depot": "20261223_grpo_vs_sft_intent_classification",
+  "en_bref": "Le renforcement ajouté au SFT n'apporte au mieux qu'un gain marginal, près du seuil et obtenu avec bien plus de calcul. Le SFT seul reste le choix raisonnable ; le GRPO seul est trop sous-entraîné pour être jugé.",
+  "synthese": "macro_f1 : SFT puis GRPO 0,89 contre 0,871 pour SFT LoRA (référence) (800 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "macro_f1",
+  "libelle_metrique": "macro-F1 (test)",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "Modèle de base (sans entraînement)",
+    "role": "reference",
+    "valeur": 0.1807764669502427,
+    "ic95": [
+     0.15732076440286882,
+     0.2010821286506629
+    ]
+   },
+   {
+    "nom": "SFT LoRA (référence)",
+    "role": "reference",
+    "valeur": 0.8710165805599572,
+    "ic95": [
+     0.8467903945575455,
+     0.8940034990192876
+    ]
+   },
+   {
+    "nom": "GRPO depuis la base",
+    "role": "nouvelle",
+    "valeur": 0.2874802070300919,
+    "ic95": [
+     0.2630121535662321,
+     0.3082614248054751
+    ]
+   },
+   {
+    "nom": "SFT puis GRPO",
+    "role": "nouvelle",
+    "valeur": 0.8904256771194424,
+    "ic95": [
+     0.8665652095002401,
+     0.9109149759210207
+    ]
+   }
+  ],
+  "n_exemples": 800,
+  "jeu": "DeepPavlov/banking77_fr",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
