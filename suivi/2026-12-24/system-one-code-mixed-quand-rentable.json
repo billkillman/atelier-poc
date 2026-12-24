@@ -5,10 +5,10 @@
  "depot": "20261224_typed_decision_model_refit_vs_camembert",
  "titre": "Un modèle de décision typé gelé et recalibré bat-il un encodeur CamemBERT fine-tuné quand les étiquettes sont rares, sur des intentions fines en français ?",
  "debut": "2026-12-24T03:26:45Z",
- "maj": "2026-12-24T03:56:54Z",
+ "maj": "2026-12-24T04:04:47Z",
  "statut": "en_cours",
- "etape": "essai",
- "detail": "itération 2 : phase privée sur données factices, contre le faux service",
+ "etape": "revue_prealable",
+ "detail": "relecture de la méthode sur l'échelle réduite",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -23,15 +23,15 @@
   {
    "code": "essai",
    "libelle": "Exécution à échelle réduite",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-24T03:38:45Z",
-   "fin": null
+   "fin": "2026-12-24T04:04:47Z"
   },
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-24T04:04:47Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.113,
- "estimation_fin": "2026-12-24T09:34:45Z",
+ "progression": 0.202,
+ "estimation_fin": "2026-12-24T09:08:47Z",
  "resultat": null
 }
