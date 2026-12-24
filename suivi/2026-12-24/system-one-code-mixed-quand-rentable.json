@@ -5,10 +5,10 @@
  "depot": "20261224_typed_decision_model_refit_vs_camembert",
  "titre": "Un modèle de décision typé gelé et recalibré bat-il un encodeur CamemBERT fine-tuné quand les étiquettes sont rares, sur des intentions fines en français ?",
  "debut": "2026-12-24T03:26:45Z",
- "maj": "2026-12-24T04:15:14Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-24T04:16:10Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,54 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-24T04:15:14Z",
-   "fin": null
+   "fin": "2026-12-24T04:16:04Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-24T04:16:04Z",
+   "fin": "2026-12-24T04:16:10Z"
   }
  ],
- "progression": 0.99,
- "estimation_fin": "2026-12-24T04:18:14Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261224_typed_decision_model_refit_vs_camembert",
+  "depot": "20261224_typed_decision_model_refit_vs_camembert",
+  "en_bref": "Le modèle typé recalibré devance nettement l'encodeur fine-tuné quand les étiquettes sont très rares, et l'écart se resserre avec plus d'étiquettes. L'ampleur est surestimée, car la référence est probablement sous-entraînée, et la contamination n'est pas testée.",
+  "synthese": "macro_f1 : Modèle typé gelé + recalage affine 0,901 contre 0,639 pour CamemBERT-base fine-tuné (800 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "macro_f1",
+  "libelle_metrique": "macro-F1 (8 étiquettes/classe)",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "CamemBERT-base fine-tuné",
+    "role": "reference",
+    "valeur": 0.639438065548034,
+    "ic95": [
+     0.6135703696461506,
+     0.6607823027567256
+    ]
+   },
+   {
+    "nom": "Modèle typé gelé + recalage affine",
+    "role": "nouvelle",
+    "valeur": 0.9009304661771204,
+    "ic95": [
+     0.8797863637963409,
+     0.9182099520570661
+    ]
+   }
+  ],
+  "n_exemples": 800,
+  "jeu": "DeepPavlov/banking77_fr",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
