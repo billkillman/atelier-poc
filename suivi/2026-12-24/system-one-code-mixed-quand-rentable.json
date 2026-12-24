@@ -5,11 +5,11 @@
  "depot": "20261224_typed_decision_model_refit_vs_camembert",
  "titre": "Un modèle de décision typé gelé et recalibré bat-il un encodeur CamemBERT fine-tuné quand les étiquettes sont rares, sur des intentions fines en français ?",
  "debut": "2026-12-24T03:26:45Z",
- "maj": "2026-12-24T03:43:25Z",
+ "maj": "2026-12-24T03:48:48Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
- "iteration": 1,
+ "detail": "itération 2 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
  "etapes": [
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.084,
- "estimation_fin": "2026-12-24T09:08:45Z",
+ "progression": 0.092,
+ "estimation_fin": "2026-12-24T09:34:45Z",
  "resultat": null
 }
