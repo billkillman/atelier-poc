@@ -3,6 +3,92 @@
  "pocs": [
   {
    "jour": "2026-12-24",
+   "sujet_id": "villanova2-llm-ouvert-europeen",
+   "depot": "20261224_villanova2_gemma3_lora_classification",
+   "titre": "Un LLM de 2 Md ouvert, entraîné de zéro sur données publiques, égale-t-il un LLM ouvert de référence après LoRA sur une classification fine en français ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "complete",
+   "materiel": "GPU T4 (Google Colab)",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "gpu",
+    "raison_materiel": "entraînement PyTorch ou TensorFlow (approche référence : Gemma 3 1B + LoRA)",
+    "raison": ""
+   },
+   "iterations": 1,
+   "metrique_principale": "macro_f1",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "gemma-3-1b-it + LoRA",
+     "role": "reference",
+     "valeur": 0.8251059765609341,
+     "ic95": [
+      0.8032524357365195,
+      0.8404869142963006
+     ]
+    },
+    {
+     "nom": "Villanova2-2B + LoRA",
+     "role": "nouvelle",
+     "valeur": 0.8316128507676868,
+     "ic95": [
+      0.8103774485348172,
+      0.8464365448020876
+     ]
+    },
+    {
+     "nom": "camembert-base (repère encodeur)",
+     "role": "reference",
+     "valeur": 0.8165909582933808,
+     "ic95": [
+      0.796105956574878,
+      0.8316837640644674
+     ]
+    }
+   ],
+   "n_exemples": 1540,
+   "jeu": "DeepPavlov/banking77_fr",
+   "synthese": "macro_f1 : Villanova2-2B + LoRA 0,832 contre 0,817 pour camembert-base (repère encodeur) (1540 exemples, GPU T4 (Google Colab)).",
+   "conclusion": "À l'échelle complète (3 000 exemples d'entraînement, 1 540 requêtes de test, GPU T4), Villanova2-2B + LoRA obtient un macro-F1 de 0,832, contre 0,825 pour Gemma 3 1B + LoRA. L'écart apparié est de +0,65 pt (IC 95 % [−0,85 ; +2,13]) : les deux sont à égalité statistique, sans supériorité démontrée. Le tokeniseur Villanova2 produit environ 8 % de tokens d'entrée en moins, un gain en partie dû au jeton de début. Les gains de temps sont confondus avec la précision de calcul (fp16 contre fp32), et un encodeur CamemBERT atteint un macro-F1 proche (0,817) pour environ 1 ms par requête. Le résultat repose sur une seule graine et ne se compare pas aux chiffres de la source.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Villanova2-2B égale Gemma 3 1B après LoRA sur cette tâche, sans la dépasser de façon démontrée. Il utilise un peu moins de tokens, mais l'avantage de vitesse est biaisé par la précision et une seule graine a été testée.",
+   "libelle_metrique": "macro-F1",
+   "reserves": [
+    "Les deux LLM sont à égalité statistique. « Hypothèse confirmée » veut dire « pas pire que la référence à 1 pt près », pas « meilleur ». Un autre tirage d'entraînement pourrait inverser l'ordre.",
+    "Le gain de vitesse apparent de Villanova2-2B vient surtout de la précision fp16, que Gemma 3 ne supporte pas ici. On ne peut pas en déduire que ce modèle est plus rapide à matériel et précision égaux."
+   ],
+   "duree_minutes": 60.2,
+   "consommation": {
+    "claude:poc_code:villanova2-llm-ouvert-europeen": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 1060.0,
+     "cout_equivalent_usd": 3.8087,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:villanova2-llm-ouvert-europeen": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 252.7,
+     "cout_equivalent_usd": 1.1746,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:villanova2-llm-ouvert-europeen": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 84.6,
+     "cout_equivalent_usd": 0.5541,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261224_villanova2_gemma3_lora_classification",
+   "tentatives": 1
+  },
+  {
+   "jour": "2026-12-24",
    "sujet_id": "system-one-code-mixed-quand-rentable",
    "depot": "20261224_typed_decision_model_refit_vs_camembert",
    "titre": "Un modèle de décision typé gelé et recalibré bat-il un encodeur CamemBERT fine-tuné quand les étiquettes sont rares, sur des intentions fines en français ?",
