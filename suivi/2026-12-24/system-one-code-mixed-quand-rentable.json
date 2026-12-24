@@ -5,10 +5,10 @@
  "depot": "20261224_typed_decision_model_refit_vs_camembert",
  "titre": "Un modèle de décision typé gelé et recalibré bat-il un encodeur CamemBERT fine-tuné quand les étiquettes sont rares, sur des intentions fines en français ?",
  "debut": "2026-12-24T03:26:45Z",
- "maj": "2026-12-24T04:05:25Z",
+ "maj": "2026-12-24T04:15:14Z",
  "statut": "en_cours",
- "etape": "complete",
- "detail": "sur GPU GPU T4 (Google Colab)",
+ "etape": "revue",
+ "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -37,15 +37,15 @@
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-24T04:05:25Z",
-   "fin": null
+   "fin": "2026-12-24T04:15:14Z"
   },
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-24T04:15:14Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.205,
- "estimation_fin": "2026-12-24T09:08:25Z",
+ "progression": 0.99,
+ "estimation_fin": "2026-12-24T04:18:14Z",
  "resultat": null
 }
