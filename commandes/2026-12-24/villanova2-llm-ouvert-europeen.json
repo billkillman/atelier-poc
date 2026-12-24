@@ -1,0 +1,425 @@
+{
+ "version": 1,
+ "jour": "2026-12-24",
+ "sujet_id": "villanova2-llm-ouvert-europeen",
+ "depot": "20261224_villanova2_gemma3_lora_classification",
+ "fiche": {
+  "sujet_id": "villanova2-llm-ouvert-europeen",
+  "titre": "Villanova2 : des LLM européens ouverts sous Apache 2.0, corrects en français mais derrière Gemma 4",
+  "en_une_phrase": "Villanova.ai publie sous Apache 2.0 deux LLM entraînés de zéro, avec des données publiques et le français parmi les cinq langues. Selon les auteurs, ce sont les meilleurs européens de leur taille, mais ils restent derrière Gemma 4 en français.",
+  "probleme": "un acteur des services financiers qui veut un LLM hébergé chez elle, adaptable, et dont elle connaît les données d'entraînement a peu de choix en français. Les modèles ouverts les plus performants (Qwen, Gemma, Llama) publient leurs poids mais pas leurs données. Leur **tokenizer**, l'outil qui découpe le texte en unités de calcul appelées tokens, a été conçu d'abord pour l'anglais : il découpe le français en plus de morceaux, ce qui coûte plus cher à l'inférence. Quant aux modèles européens à données ouvertes (EuroLLM, Salamandra, Apertus), ils restaient nettement en retrait sur les benchmarks, surtout aux petites tailles.",
+  "comment_ca_marche": "Villanova2 comprend deux modèles entraînés de zéro, avec une recette commune :\n\n1. **Tokenizer maison.** Il a été appris sur 49 langues, en privilégiant l'anglais, le français, l'allemand, l'italien et l'espagnol. Moins de tokens par mot, c'est moins de calcul pour un même texte.\n2. **Deux architectures.** Villanova2-2B est un Transformer *dense* : ses 2,4 Md de paramètres servent pour chaque token. Villanova2-15B-A3B est un **Mixture-of-Experts (MoE)** : chaque couche contient 64 petits sous-réseaux, appelés « experts », et un routeur n'en active que 8 par token, plus un expert partagé. Seuls 3,9 Md de paramètres sur 15,5 Md travaillent donc à chaque token. De plus, trois couches sur quatre utilisent une **attention linéaire** (Gated DeltaNet), qui résume le texte déjà lu dans une mémoire de taille fixe au lieu de conserver chaque token : seules 7 couches sur 28 gardent la mémoire classique, qui grossit avec le contexte.\n3. **Pré-entraînement sur 4,7 T tokens** (44 % d'anglais, 9 % de français). D'abord 4,0 T tokens à vitesse d'apprentissage constante, puis 600 Md sur des données plus soignées, enfin 100 Md pour étendre le contexte à 32k puis 128k tokens.\n4. **Post-entraînement en trois étapes.** Un fine-tuning supervisé sur 3,68 M conversations. Puis une **DPO**, qui apprend au modèle à préférer la meilleure de deux réponses, sur 275 000 paires. Enfin **GRPO**, un apprentissage par renforcement : le modèle est récompensé quand un vérificateur automatique juge sa réponse correcte (maths, code, respect de consignes).\n5. **Variante vision.** Un encodeur d'images ouvert est ajouté au modèle de base, puis entraîné surtout sur des documents.\n\nCe qui est nouveau : les paires de la DPO ne sont pas notées par un LLM juge. La réponse préférée est simplement celle du modèle générateur le plus fort, et les paires de générateurs sont tirées au hasard pour ne pas apprendre un style particulier. Les données sont publiques.",
+  "demarche_experimentale": "Les auteurs ont évalué eux-mêmes tous les modèles avec le même outillage : lm-eval pour les tests et vLLM pour l'inférence, décodage glouton (le token le plus probable à chaque pas), mode « réflexion » désactivé. **Modèles de base** : 37 benchmarks à choix multiples dans les cinq langues, dont 6 en français (ARC, Belebele, Global MMLU, Global PIQA, HellaSwag, XNLI), avec 0 ou 5 exemples dans le prompt. Le contexte long est mesuré par RULER jusqu'à 128k tokens. **Modèles instruct** : 85 benchmarks en dix catégories (raisonnement, maths, questions-réponses, sécurité, consignes, code, outils, entités nommées, traduction, compréhension), dont 10 en français (FQuAD, M-MMLU, MGSM, FLORES…). Ils sont comparés à 17 modèles de moins de 5 Md et à 27 modèles de 7 à 78 Md, européens ou non. Un score manquant compte zéro.",
+  "resultats": [
+   {
+    "metrique": "Moyenne sur 85 benchmarks (instruct, plus haut = mieux)",
+    "valeur": "73,8 % (15B-A3B)",
+    "comparaison": "Kolibri-1 (78,1 Md) 74,7 % ; Apertus-v1.5-70B 73,4 % ; gemma-4-12B-it 77,8 %",
+    "conditions": "Réflexion désactivée, évaluation par les auteurs",
+    "citation": "Villanova2-15B-A3B reaches an average of 73.8%. Among the European models of the comparison only Kolibri-1 (74.7%) is higher, with five times as many total parameters; Villanova2-15B-A3B is ahead of Apertus-v1.5-70B (73.4%)"
+   },
+   {
+    "metrique": "Moyenne sur les 10 benchmarks français (instruct)",
+    "valeur": "75,9 % (15B-A3B)",
+    "comparaison": "gemma-4-12B-it 81,3 % ; gemma-4-E4B-it 78,4 % ; Apertus-v1.5-70B 77,0 % ; Kolibri-1 76,5 %",
+    "conditions": "Tableau 4.14, colonne FR",
+    "citation": "| Villanova2-15B-A3B | EU | ✓ | H-MoE, 15.5/3.9 | 73.8 | 70.5 | 77.6 | 77.6 | 78.5 | 75.9 | 77.4 |"
+   },
+   {
+    "metrique": "Moyenne sur 85 benchmarks (instruct, 2B)",
+    "valeur": "62,8 % ; 64,3 % en français",
+    "comparaison": "Qwen3.5-2B 58,5 % ; gemma-4-E2B-it 68,5 % (69,9 % en français)",
+    "conditions": "Modèles de moins de 5 Md, réflexion désactivée",
+    "citation": "Villanova2-2B reaches 62.8%, level with Llama-3.2-3B-Instruct and ahead of Qwen3.5-2B (58.5%), the model closest to it in size."
+   },
+   {
+    "metrique": "Fertilité en français (tokens par mot, plus bas = mieux)",
+    "valeur": "1,10",
+    "comparaison": "GPT-OSS 1,13 ; Mistral-Nemo 1,18 ; Gemma-4 1,20 ; Qwen3 1,32",
+    "conditions": "Sous-corpus français de FineWeb-2",
+    "citation": "Villanova2-Tokenizer achieves the lowest fertility in the five languages on average. In particular, it ranks first in French and Spanish"
+   },
+   {
+    "metrique": "Gain du renforcement (DPO + GRPO) sur la moyenne",
+    "valeur": "+4,0 pts (2B) ; +1,5 pt (15B-A3B)",
+    "comparaison": "Par rapport au seul fine-tuning supervisé ; outils du 15B-A3B : 76,4 → 73,5",
+    "conditions": "Renforcement sur maths, code et consignes uniquement",
+    "citation": "Relative to SFT, the final GRPO models improve the overall average by 4.0 points for Villanova2-2B and 1.5 points for Villanova2-15B-A3B. The largest gains are in mathematics (+21.6 and +15.3 points, respectively)"
+   },
+   {
+    "metrique": "Contexte effectif RULER (score ≥ 85,6 %)",
+    "valeur": "16k tokens (15B-A3B) ; moins de 4k (2B)",
+    "comparaison": "Score à 128k : 58,5 % ; Llama-3.1-8B 66,4 %",
+    "conditions": "13 tâches de recherche d'information dans un long texte, modèles de base",
+    "citation": "it stays above the 85.6% threshold up to 16k (86.6%), reaches 79.6% at 32k and 58.5% at 128k"
+   }
+  ],
+  "limites": [
+   "Toute l'évaluation est faite par les auteurs, sur une grille qu'ils ont choisie (MDU est leur propre benchmark), sans évaluation indépendante à ce jour. Ils signalent eux-mêmes un recouvrement entre données d'entraînement et tests : les scores en maths et consignes seraient un peu optimistes.",
+   "Français : seulement 5,8 % des conversations de fine-tuning, et le raisonnement est presque toujours en anglais. En français, le 15B-A3B reste derrière Apertus-70B, Kolibri-1 et surtout Gemma 4 et Qwen3.5.",
+   "Contexte long faible : 128k tokens annoncés, mais le contexte réellement exploitable mesuré par RULER est de 16k pour le MoE et de moins de 4k pour le 2B. C'est pénalisant pour un RAG sur de longs documents.",
+   "Limites reconnues par les auteurs : le mode « réflexion » n'est pas aligné (jusqu'à 10,4 % de réponses vides en français sur des prompts dangereux, checkpoint DPO), et le modèle refuse à tort de répondre quand des outils sont proposés. Aucun test sur données métier."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "1,10",
+    "libelle": "Tokens par mot en français (plus bas = mieux), contre 1,20 pour Gemma 4"
+   },
+   {
+    "valeur": "75,9 %",
+    "libelle": "Moyenne française de Villanova2-15B-A3B, contre 81,3 % pour gemma-4-12B-it"
+   },
+   {
+    "valeur": "3,9 Md",
+    "libelle": "Paramètres actifs par token du MoE, sur 15,5 Md au total"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Les deux modèles sont entraînés de zéro : un dense de 2,4 Md et un MoE de 15,5 Md, dont 3,9 Md actifs par token.",
+    "citation": "Villanova2-2B, a dense Transformer with 2.4B parameters, and Villanova2-15B-A3B, a hybrid Mixture-of-Experts model with 15.5B total parameters, of which 3.9B are active per token."
+   },
+   {
+    "affirmation": "Tous les checkpoints sont publiés sur Hugging Face sous licence Apache 2.0, avec des versions GGUF pour llama.cpp.",
+    "citation": "We also provide quantized GGUF versions of the instruction-tuned and vision-language checkpoints, for inference on local hardware with llama.cpp. All checkpoints are available on Hugging Face"
+   },
+   {
+    "affirmation": "En dehors de l'anglais, Villanova2-15B-A3B a la meilleure moyenne des modèles européens comparés, mais en français seul il est sous Apertus-70B, Kolibri-1 et Gemma 4.",
+    "citation": "Outside English it has the highest average of all European models (77.4%, against 76.9% for Kolibri-1 and 76.8% for Apertus-v1.5-70B)"
+   },
+   {
+    "affirmation": "Le tokenizer Villanova2 est le plus économe en français parmi ceux comparés.",
+    "citation": "In particular, it ranks first in French and Spanish, and second in Italian and German surpassed only by language-oriented models such as MinervaE"
+   },
+   {
+    "affirmation": "Le contexte réellement exploitable du MoE est de 16k tokens selon RULER, malgré un entraînement jusqu'à 128k.",
+    "citation": "it stays above the 85.6% threshold up to 16k (86.6%), reaches 79.6% at 32k and 58.5% at 128k, i.e. about 64% of its 4k score."
+   },
+   {
+    "affirmation": "Les auteurs reconnaissent un recouvrement entre données d'entraînement et benchmarks.",
+    "citation": "The overlap-tagged rows of Section 4.1.1 stayed in training, so the instruction-following and mathematics scores may be slightly optimistic."
+   },
+   {
+    "affirmation": "Le français ne représente que 5,8 % des conversations de fine-tuning supervisé, contre 77,2 % pour l'anglais.",
+    "citation": "English makes up 77% of the conversations and each of the other four languages about 6%. The answer is always in the language of the prompt, while the reasoning is almost always in English."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Mixture-of-Experts (MoE)",
+    "definition": "Architecture où chaque couche contient plusieurs sous-réseaux (experts) ; un routeur n'en active que quelques-uns par token, ce qui réduit le calcul sans réduire la taille totale."
+   },
+   {
+    "terme": "Paramètres actifs",
+    "definition": "Part des paramètres d'un MoE réellement utilisés pour traiter un token. Ils déterminent le coût de calcul ; le total détermine la mémoire nécessaire."
+   },
+   {
+    "terme": "Fertilité du tokenizer",
+    "definition": "Nombre moyen de tokens produits par mot. Plus elle est basse, plus les textes sont courts à traiter, donc moins chers à l'inférence."
+   },
+   {
+    "terme": "Attention linéaire (Gated DeltaNet)",
+    "definition": "Variante de l'attention qui résume le texte déjà lu dans un état de taille fixe, au lieu de garder chaque token en mémoire : moins de mémoire sur les longs contextes."
+   },
+   {
+    "terme": "DPO",
+    "definition": "Direct Preference Optimization : apprentissage sur des paires de réponses (préférée / rejetée) pour orienter le modèle, sans entraîner de modèle de récompense séparé."
+   },
+   {
+    "terme": "GRPO / RLVR",
+    "definition": "Apprentissage par renforcement où une réponse est récompensée si un vérificateur automatique la juge correcte. GRPO compare plusieurs réponses au même prompt pour estimer lesquelles valent mieux."
+   },
+   {
+    "terme": "RULER",
+    "definition": "Benchmark de contexte long : retrouver ou agréger des informations cachées dans des textes de 4k à 128k tokens. Le contexte effectif est la longueur maximale où le score reste suffisant."
+   },
+   {
+    "terme": "GGUF",
+    "definition": "Format de fichier de poids quantifiés (compressés en basse précision) utilisé par llama.cpp pour faire tourner un modèle sur du matériel local."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Villanova2: Building Competitive Open LLMs for Five European Languages (arXiv)",
+    "url": "https://arxiv.org/abs/2612.35911",
+    "type": "primaire",
+    "date": "2026-12-21"
+   },
+   {
+    "titre": "Collection Villanova2 sur Hugging Face (VillanovaAI)",
+    "url": "https://huggingface.co/collections/VillanovaAI/villanova2",
+    "type": "primaire",
+    "date": "2026-12-24"
+   },
+   {
+    "titre": "Fiche modèle Villanova2-15B-A3B (Hugging Face)",
+    "url": "https://huggingface.co/VillanovaAI/Villanova2-15B-A3B",
+    "type": "primaire",
+    "date": "2026-12-24"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-21",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un LLM de 2 Md ouvert, entraîné de zéro sur données publiques, égale-t-il un LLM ouvert de référence après LoRA sur une classification fine en français ?",
+  "hypothese": "Après LoRA sur 3 000 exemples, Villanova2-2B atteint un macro_f1 supérieur ou égal à celui de Gemma 3 1B (miroir unsloth) moins 1 point sur le test de banking77_fr (1 540 requêtes, 77 classes), avec moins de tokens d'entrée par requête. Infirmé si Villanova2-2B est à plus de 2 points sous Gemma 3 1B. Le repère CamemBERT-base situe le plafond encodeur.",
+  "reference": {
+   "nom": "Gemma 3 1B + LoRA",
+   "description": "LLM ouvert Gemma 3 de 1 Md de paramètres, adapté par LoRA pour générer le libellé de l'intention. Un classifieur CamemBERT-base fine-tuné sert de repère encodeur.",
+   "implementation": "transformers + peft : LoRA (r=16, alpha=32, modules d'attention et MLP), fp16 avec autocast, 2 époques sur 3 000 exemples, prompt « Requête : … Intention : » et génération gloutonne du libellé (max 8 tokens), appariement exact au libellé de mteb/banking77 (label_text). Repère : almanach/camembert-base fine-tuné 10 époques sur les mêmes exemples (tête de classification).",
+   "modeles_hf": [
+    "unsloth/gemma-3-1b-it",
+    "almanach/camembert-base"
+   ],
+   "modeles_hf_sandbox": [
+    "unsloth/gemma-3-270m-it",
+    "almanach/camembert-base"
+   ],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Villanova2-2B + LoRA",
+   "description": "LLM dense de 2,4 Md de paramètres entraîné de zéro sur données publiques, tokenizer économe en français, adapté par LoRA avec exactement la même recette que la référence.",
+   "implementation": "Mêmes données, prompt, LoRA et hyperparamètres que la référence ; chargement par AutoModelForCausalLM (architecture qwen3, sans code distant), poids en fp16 sur T4. Mesure en plus le nombre moyen de tokens d'entrée par requête avec chaque tokenizer.",
+   "modeles_hf": [
+    "VillanovaAI/Villanova2-2B"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen3-0.6B"
+   ],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "utterance, label ; noms de classes pris dans mteb/banking77 (label_text). Sous-échantillons stratifiés à graine fixe : 3 000 exemples du split train, dont 10 % de validation, et 1 540 du split test à l'échelle complète (200 à l'échelle réduite).",
+   "representativite": "Requêtes de clients de services financiers, 77 intentions fines et proches, en français : banc pour comparer deux bases LLM adaptées par LoRA sur des classes voisines.",
+   "ecarts_donnees_reelles": "Requêtes courtes d'une phrase, traduites automatiquement, 77 classes sans hiérarchie, ni e-mails ni pièces jointes, test équilibré ; licence de la traduction non précisée ; contamination possible non vérifiée ; alignement des entiers de label avec mteb/banking77 contrôlé dans le notebook ; modèles de tailles différentes (1 Md contre 2,4 Md).",
+   "jeux_explores": [
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "77 intentions proches, français, 10 003 + 3 080 exemples.",
+     "decision": "retenu",
+     "raison": "Seul jeu chargeable réunissant domaine financier, français, nombreuses classes proches et assez d'exemples pour un LoRA ; licence à confirmer."
+    },
+    {
+     "nom": "mteb/banking77",
+     "url": "https://huggingface.co/datasets/mteb/banking77",
+     "acces": "hub_libre",
+     "adequation": "Même corpus en anglais avec libellés lisibles.",
+     "decision": "ecarte",
+     "raison": "Anglais ; utilisé seulement pour récupérer les noms de classes."
+    },
+    {
+     "nom": "mteb/amazon_massive_intent",
+     "url": "https://huggingface.co/datasets/mteb/amazon_massive_intent",
+     "acces": "hub_libre",
+     "adequation": "60 intentions en arbre à deux niveaux, français.",
+     "decision": "ecarte",
+     "raison": "Domaine assistant domestique, très courts ; non nécessaire à cette question."
+    },
+    {
+     "nom": "mteb/MTOPIntentClassification",
+     "url": "https://huggingface.co/datasets/mteb/MTOPIntentClassification",
+     "acces": "hub_libre",
+     "adequation": "~110 intentions déséquilibrées.",
+     "decision": "ecarte",
+     "raison": "Licence inconnue, labels entiers sans noms lisibles, hors domaine."
+    },
+    {
+     "nom": "AmazonScience/massive",
+     "url": "https://huggingface.co/datasets/AmazonScience/massive",
+     "acces": "hub_libre",
+     "adequation": "MASSIVE d'origine avec scénario et intention.",
+     "decision": "ecarte",
+     "raison": "Script de chargement : non chargeable en parquet."
+    },
+    {
+     "nom": "BCS-dataset (Banking Client Support)",
+     "url": "https://github.com/Trustworthy-Software/BCS-dataset",
+     "acces": "telechargement_libre",
+     "adequation": "28 intentions de support client en français.",
+     "decision": "ecarte",
+     "raison": "~1 000 exemples, hors Hub, licence absente."
+    }
+   ]
+  },
+  "metriques": [
+   "macro_f1",
+   "accuracy",
+   "macro_f1_rare_classes",
+   "mean_input_tokens",
+   "train_seconds",
+   "inference_seconds_per_1000"
+  ],
+  "metrique_principale": "macro_f1",
+  "sens": "max",
+  "protocole": "Entraînement stratifié de 3 000 exemples avec 10 % de validation pour choisir l'époque ; test stratifié de 1 540 requêtes. Mêmes données, prompt et LoRA pour les deux LLM ; CamemBERT en repère. Intervalle de confiance de macro_f1 par bootstrap (1 000 rééchantillonnages) et test apparié (bootstrap des différences) entre les deux LLM ; classes rares = 20 % des classes ayant le moins d'exemples d'entraînement, rapportées à part. Sorties non reconnues comptées comme erreurs et dénombrées. Un seul entraînement par modèle : la variance liée à la graine n'est pas mesurée (limite).",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Gemma 3 1B et Villanova2-2B sont trop lourds pour le CPU : substituts unsloth/gemma-3-270m-it et Qwen/Qwen3-0.6B (même architecture que Villanova2-2B), 300 exemples d'entraînement, 200 de test, 1 époque, pour valider le code seulement. Coût GPU complet : 3 000 ex × ~70 tokens × 2 époques ≈ 420 k tokens par LLM, à ~1 k tok/s en LoRA ≈ 7 min (Villanova2) et ≈ 4 min (Gemma 1B) ; 1 540 générations de ~8 tokens en lots ≈ 3 min chacune ; CamemBERT ≈ 3 min ; chargements ≈ 5 min ; total ≈ 25 min, sous les 45 min. Limite : Gemma 4 E2B (5,1 Md) exclu par la borne de 4 Md.",
+  "dependances": [
+   "peft"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "message_id",
+     "type": "string",
+     "description": "Identifiant anonymisé du message."
+    },
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Texte du message (objet + corps, anonymisé)."
+    },
+    {
+     "colonne": "reason",
+     "type": "string",
+     "description": "Motif (niveau 1) annoté."
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "string",
+     "description": "Sous-motif (niveau 2) annoté, libellé lisible."
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception, pour le découpage temporel."
+    }
+   ],
+   "volume_conseille": "≥ 2 000 textes annotés, ≥ 20 par sous-motif retenu, jeu de test figé de ≥ 500 textes.",
+   "metriques_metier": "macro_f1 sous-motif et motif, taux d'incohérence motif/sous-motif, macro_f1 des sous-motifs rares, latence par message, nombre de tokens par message.",
+   "garde_fous": "Pas de données personnelles non anonymisées ; LoRA et inférence exécutés localement ; test jamais utilisé pour choisir les hyperparamètres ; vérifier l'absence du jeu interne dans tout corpus public.",
+   "prescriptions": [
+    "Annotation par deux annotateurs sur 10 % des textes, accord inter-annotateurs (kappa) rapporté.",
+    "Au moins 20 textes par sous-motif dans l'entraînement ; fusionner ou écarter les sous-motifs plus rares et le dire.",
+    "Découpage temporel : entraînement sur les périodes anciennes, test sur les plus récentes.",
+    "Anonymisation des noms, IBAN, numéros de carte et adresses avant extraction.",
+    "Libellés des sous-motifs lisibles et stables, pas d'identifiants numériques.",
+    "Exclure les e-mails automatiques, doublons exacts et textes de moins de 3 mots."
+   ],
+   "preparation": "Extraire les messages entrants déjà qualifiés par les conseillers, joindre le motif et le sous-motif validés, retirer les doublons et messages automatiques, échantillonner par sous-motif en conservant la distribution réelle pour le test, puis anonymiser."
+  },
+  "duree_estimee_minutes": 240,
+  "analyse_materiel": "Deux LoRA de LLM de 1 et 2,4 Md de paramètres en PyTorch : le CPU à 2 cœurs mettrait plusieurs heures, GPU T4 requis.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "unsloth/gemma-3-1b-it": {
+    "id": "unsloth/gemma-3-1b-it",
+    "sha": "5b11413a10db4e486ef16a20101fd028f8f2499c",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 999885952,
+    "licence": "gemma",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   },
+   "almanach/camembert-base": {
+    "id": "almanach/camembert-base",
+    "sha": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+    "tache": "fill-mask",
+    "bibliotheque": "transformers",
+    "parametres": 111246085,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "unsloth/gemma-3-270m-it": {
+    "id": "unsloth/gemma-3-270m-it",
+    "sha": "23cf460f6bb16954176b3ddcc8d4f250501458a9",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 268098176,
+    "licence": "gemma",
+    "code_distant": false,
+    "langues": []
+   },
+   "VillanovaAI/Villanova2-2B": {
+    "id": "VillanovaAI/Villanova2-2B",
+    "sha": "042124b4a7fe571f745d515a61cf2e1e8de06441",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 2411190272,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en",
+     "it",
+     "de",
+     "es",
+     "fr"
+    ]
+   },
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "splits": [
+    "train",
+    "test"
+   ],
+   "licence": null,
+   "colonnes": {
+    "label": "Value",
+    "utterance": "Value"
+   },
+   "exemple": {
+    "label": 0,
+    "utterance": "S'il vous plaît, aidez-moi avec ma carte.  Il ne s'activera pas."
+   },
+   "lignes": {
+    "train": 10003,
+    "test": 3080
+   }
+  },
+  "paquets": {
+   "peft": {
+    "paquet": "peft",
+    "derniere_version": "0.22.0",
+    "licence": "Apache",
+    "auteur": "The HuggingFace team",
+    "source": "https://github.com/huggingface/peft"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}

@@ -1,0 +1,414 @@
+{
+ "version": 1,
+ "jour": "2026-12-24",
+ "sujet_id": "rag-benchmarks-multi-sauts-passages-multiples",
+ "depot": "20261224_multihop_rag_evidence_ladder_fr",
+ "fiche": {
+  "sujet_id": "rag-benchmarks-multi-sauts-passages-multiples",
+  "titre": "RAG multi-sauts : 3 benchmarks sur 5 ne mesurent plus le retrieval, et un second passage pertinent peut nuire",
+  "en_une_phrase": "Deux préprints montrent que HotpotQA, NQ et PopQA ne distinguent plus les retrievers, et qu'un second passage pertinent peut baisser la réponse du LLM. Résultats sur corpus anglais, non relus.",
+  "probleme": "Les benchmarks multi-sauts (questions exigeant plusieurs passages enchaînés) servent à comparer des systèmes RAG au point de F1. Si une meilleure recherche ne change plus le score, ils ne mesurent plus la recherche. Et les métriques classiques supposent qu'un passage pertinent ne nuit jamais.",
+  "comment_ca_marche": "**Audit par « échelle de preuves »** (premier préprint). Le lecteur LLM reste le même ; seules les preuves qu'on lui donne changent :\n1. L0 : aucune preuve (question seule).\n2. L1 : les 5 meilleurs passages d'une recherche dense (par similarité d'embeddings).\n3. L2 : HippoRAG 2, qui indexe les passages dans un graphe d'entités.\n4. L3 : le meilleur pipeline construit par les auteurs : un LLM écrit des requêtes de recherche complémentaires, puis choisit 5 passages parmi 35.\n5. L4 : seulement les passages de référence.\n\nL'écart L3 moins L1 dit ce que le retrieval peut encore apporter. **Second préprint** : on remplace un texte neutre par un second passage pertinent mais plus faible, et on mesure les chances (log-odds) de la bonne réponse.",
+  "demarche_experimentale": "Premier préprint : 5 jeux de 1 000 questions (corpus de 6 à 12 k passages), deux lecteurs 4-bit (Qwen3.6-27B, Phi-4 14B), F1 strict et F1 « vérifié » par deux LLM juges. Second : dix modèles de 1,5 à 72 Md sur NQ et TriviaQA.",
+  "resultats": [
+   {
+    "metrique": "Gain F1 vérifié L3 − L1 (pipeline étendu vs dense top-5)",
+    "valeur": "HotpotQA +3,5 ; NQ +1,2 ; PopQA +1,7 contre MuSiQue +18,9 ; 2Wiki +17,0",
+    "comparaison": "Retrieval dense NV-Embed-v2 top-5",
+    "conditions": "Lecteur Qwen3.6-27B, questions auditées ; Phi-4 : 16,1 et 16,6 sur MuSiQue/2Wiki",
+    "citation": "On three benchmarks, the strongest pipeline improves on dense retrieval by at most 3.5 F1 for two reader families, and HippoRAG 2 is indistinguishable from its own dense retriever."
+   },
+   {
+    "metrique": "Gain sur questions nommant toutes leurs entités (1 495 questions sur 5 000)",
+    "valeur": "−0,4 à +3,1 F1, aucun intervalle n'exclut zéro",
+    "comparaison": "Pipeline étendu vs dense top-5",
+    "conditions": "Cinq benchmarks, deux lecteurs ; seulement 16 questions de ce type sur MuSiQue",
+    "citation": "on them no benchmark shows a detectable retrieval gain: the expanded pool gains −0.4 to +3.1 F1 over dense retrieval, with no interval excluding zero for either reader"
+   },
+   {
+    "metrique": "Log-odds de la bonne réponse avec un second passage plus faible (exemple et moyenne)",
+    "valeur": "12,5 → 11,2 ; baisse moyenne de 1,3 sur 185 questions",
+    "comparaison": "Passage fort + texte neutre",
+    "conditions": "Exemple Qwen2.5-72B ; la moyenne de 185 questions est celle du cas illustré (Table 1 du second préprint)",
+    "citation": "it still answers Cologne, but its log-odds of the correct answer are 1.3 lower, which is also its average drop over the 185 questions of our test (Table 1)."
+   }
+  ],
+  "limites": [
+   "Un seul jeu de 1 000 questions par benchmark, corpus de 6 à 12 k passages : en vrai volume, des distracteurs plus denses peuvent changer le régime (auteurs).",
+   "Lecteurs en 4-bit qui servent aussi de juges, donc partiellement juges d'eux-mêmes ; calibration sur 150 cas seulement. Anglais uniquement : rien sur le français.",
+   "Second préprint : paires de passages choisies pour que les règles divergent ; seule une extraction tronquée a été lue, détails non vérifiés. Deux préprints non relus."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "≤ 3,5 F1",
+    "libelle": "gain maximal du meilleur pipeline sur le retrieval dense simple, sur HotpotQA, NQ et PopQA (F1 vérifié, deux lecteurs)"
+   },
+   {
+    "valeur": "+16 à +19 F1",
+    "libelle": "gain du même pipeline sur MuSiQue et 2Wiki, seuls benchmarks où le retrieval compte encore"
+   },
+   {
+    "valeur": "10 modèles sur 10",
+    "libelle": "lecteurs dont les chances de bonne réponse baissent avec un second passage pertinent plus faible"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Sur HotpotQA, NQ et PopQA, le meilleur pipeline dépasse le retrieval dense de 3,5 F1 vérifié au plus, et HippoRAG 2 est indistinguable du dense.",
+    "citation": "On three benchmarks, the strongest pipeline improves on dense retrieval by at most 3.5 F1 for two reader families, and HippoRAG 2 is indistinguishable from its own dense retriever."
+   },
+   {
+    "affirmation": "MuSiQue et 2Wiki restent sensibles au retrieval : le pipeline étendu y ajoute 16 à 19 F1.",
+    "citation": "on MuSiQue and 2Wiki (retrieval-sensitive) L3 adds 16–19 F1"
+   },
+   {
+    "affirmation": "Les questions qui nomment toutes leurs entités ne montrent aucun gain détectable du retrieval avancé.",
+    "citation": "Questions that explicitly name every entity they need as evidence show no detectable gain from stronger retrieval."
+   },
+   {
+    "affirmation": "Le F1 strict ne permet pas de comparer des lecteurs différents : le décalage avec le F1 vérifié varie de 7 à 17 points.",
+    "citation": "strict F1 ranks reliably within a reader but is an unreliable ruler across readers: its offset shifts by 7–17 F1 between readers"
+   },
+   {
+    "affirmation": "Avec 1 000 questions, la plupart des écarts publiés entre systèmes de pointe sur les benchmarks saturés sont trop petits pour être détectés.",
+    "citation": "Most published gaps between leading systems on the saturated benchmarks are too small for 1,000-question test sets to detect reliably."
+   },
+   {
+    "affirmation": "Sur dix modèles ouverts (1,5 à 72 Md), remplacer un texte neutre par un second passage pertinent mais plus faible baisse les chances de la bonne réponse.",
+    "citation": "In all ten open-weight models (1.5B to 72B parameters), this lowers the odds of that answer."
+   },
+   {
+    "affirmation": "Dans une liste de dix passages contenant des passages non pertinents, le même passage fait remonter les chances : l'effet dépend du reste de la liste.",
+    "citation": "Yet in a list of ten with irrelevant passages, the same passage raises the odds. What a passage contributes depends on the rest of the list."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Multi-hop (multi-sauts)",
+    "definition": "Question dont la réponse exige de lire plusieurs passages enchaînés, le second n'étant trouvable qu'après avoir lu le premier."
+   },
+   {
+    "terme": "F1",
+    "definition": "Score de recouvrement entre mots de la réponse et de la référence ; plus haut = mieux. « Vérifié » : crédit rendu si deux LLM juges jugent la réponse équivalente."
+   },
+   {
+    "terme": "HippoRAG 2",
+    "definition": "Système RAG qui relie les passages dans un graphe d'entités et le parcourt pour retrouver des passages liés indirectement à la question."
+   },
+   {
+    "terme": "nDCG / recall",
+    "definition": "Métriques de retrieval qui additionnent la pertinence des passages d'une liste : ajouter un passage pertinent ne peut qu'augmenter le score."
+   },
+   {
+    "terme": "Log-odds",
+    "definition": "Logarithme du rapport entre probabilité d'une réponse et celle de son contraire ; mesure la préférence du modèle pour la bonne réponse."
+   },
+   {
+    "terme": "MDE (effet minimal détectable)",
+    "definition": "Plus petit écart de score qu'un jeu de test d'une taille donnée peut distinguer du hasard de façon fiable."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Are We Done with Multi-Hop RAG? An Evidence-Ladder Audit of Five QA Benchmarks",
+    "url": "https://arxiv.org/abs/2612.35738",
+    "type": "primaire",
+    "date": "2026-12-21"
+   },
+   {
+    "titre": "Averaging, Not Adding: A Second Relevant Passage Can Lower an LLM Reader's Odds",
+    "url": "https://arxiv.org/abs/2612.36181",
+    "type": "primaire",
+    "date": "2026-12-22"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-21",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un pipeline de retrieval étendu bat-il le retrieval dense sur des questions multi-sauts en français, et selon quelles questions ?",
+  "hypothese": "Sur HotpotQA français, le gain de F1 du pipeline étendu (réécriture multi-requêtes + reranking) sur le dense top-5 est inférieur à 4 points ; sur MuSiQue (contrôle anglais) il dépasse 10 points ; sur les questions nommant toutes leurs entités l'intervalle de confiance du gain contient zéro.",
+  "reference": {
+   "nom": "Retrieval dense top-5 + lecteur fixe",
+   "description": "Embeddings denses sur le corpus, 5 meilleurs passages fournis à un lecteur LLM fixe ; bornes sans preuve (L0) et passages de référence (L4).",
+   "implementation": "sentence-transformers : OrdalieTech/Solon-embeddings-large-0.1 (préfixes de requête selon la fiche), similarité cosinus exacte ; lecteur Qwen/Qwen3-1.7B en génération gloutonne, mode réflexion désactivé, réponse courte ; F1 strict (normalisation SQuAD) et accuracy « contient la réponse ».",
+   "modeles_hf": [
+    "OrdalieTech/Solon-embeddings-large-0.1",
+    "Qwen/Qwen3-1.7B"
+   ],
+   "modeles_hf_sandbox": [
+    "OrdalieTech/Solon-embeddings-base-0.1",
+    "Qwen/Qwen3-0.6B"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "llmaas"
+  },
+  "nouvelle": {
+   "nom": "Pipeline étendu : réécriture multi-requêtes + reranking cross-encoder",
+   "description": "Le LLM écrit deux requêtes complémentaires ; l'union des résultats denses (35 passages) est reclassée par un cross-encoder, les 5 meilleurs passages vont au même lecteur.",
+   "implementation": "Qwen3-1.7B génère 2 sous-requêtes à partir de la question ; recherche dense top-20 par requête, union tronquée à 35 ; BAAI/bge-reranker-v2-m3 reclasse (question originale) via sentence-transformers CrossEncoder et garde 5 passages ; même lecteur et même prompt que la référence.",
+   "modeles_hf": [
+    "OrdalieTech/Solon-embeddings-large-0.1",
+    "Qwen/Qwen3-1.7B",
+    "BAAI/bge-reranker-v2-m3"
+   ],
+   "modeles_hf_sandbox": [
+    "OrdalieTech/Solon-embeddings-base-0.1",
+    "Qwen/Qwen3-0.6B",
+    "BAAI/bge-reranker-base"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "llmaas"
+  },
+  "jeu_public": {
+   "hub_id": "Mvanypersele/hotpotqa-fr-abstracts",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "",
+   "colonnes_utiles": "question, answer, type, level, supporting_facts, context (default) ; id, title, text (config corpus, split test) ; MuSiQue : question, answer, paragraphs, question_decomposition",
+   "representativite": "Seul jeu public en français avec questions multi-sauts, passages de support, réponses courtes et corpus de distracteurs ; MuSiQue sert à vérifier que le montage retrouve un régime sensible au retrieval.",
+   "ecarts_donnees_reelles": "Questions générées par LLM sur Wikipédia, sans annotation humaine ; HotpotQA est jugé saturé ; MuSiQue en anglais ; corpus de 8 k passages seulement ; aucun e-mail, document ou question utilisateur réels ; part de questions nommant toutes leurs entités estimée par règle (entités des supporting_facts retrouvées dans la question), pas par juge humain ; licence CC BY-SA.",
+   "jeux_explores": [
+    {
+     "nom": "Mvanypersele/hotpotqa-fr-abstracts",
+     "url": "https://huggingface.co/datasets/Mvanypersele/hotpotqa-fr-abstracts",
+     "acces": "hub_libre",
+     "adequation": "1 413 questions test multi-sauts en français, supporting_facts, corpus de résumés.",
+     "decision": "retenu",
+     "raison": "Seul jeu français chargeable avec réponses courtes, supports et type de question."
+    },
+    {
+     "nom": "bdsaglam/musique",
+     "url": "https://huggingface.co/datasets/bdsaglam/musique",
+     "acces": "hub_libre",
+     "adequation": "Questions 2 à 4 sauts, sensibles au retrieval, décomposition.",
+     "decision": "retenu",
+     "raison": "Contrôle positif en anglais du même code (config answerable, split validation)."
+    },
+    {
+     "nom": "framolfese/2WikiMultihopQA",
+     "url": "https://huggingface.co/datasets/framolfese/2WikiMultihopQA",
+     "acces": "hub_libre",
+     "adequation": "Second jeu sensible au retrieval, anglais.",
+     "decision": "ecarte",
+     "raison": "Redondant avec MuSiQue pour le contrôle ; budget GPU."
+    },
+    {
+     "nom": "CATIE-AQ/NanoBEIR-fr",
+     "url": "https://huggingface.co/datasets/CATIE-AQ/NanoBEIR-fr",
+     "acces": "hub_libre",
+     "adequation": "Retrieval en français, 50 requêtes par sous-jeu.",
+     "decision": "ecarte",
+     "raison": "Trop petit, pas de réponse courte donc pas de F1."
+    },
+    {
+     "nom": "HistoriQA-ThirdRepublic",
+     "url": "https://aclanthology.org/2026.lrec-1.15/",
+     "acces": "sur_demande",
+     "adequation": "1 782 questions multi-sauts natives en français.",
+     "decision": "ecarte",
+     "raison": "Aucun lien de données public : à demander aux auteurs."
+    },
+    {
+     "nom": "vidore/vidore_v3_finance_fr",
+     "url": "https://huggingface.co/datasets/vidore/vidore_v3_finance_fr",
+     "acces": "hub_libre",
+     "adequation": "Rapports financiers français avec jugements de pertinence.",
+     "decision": "ecarte",
+     "raison": "Pas de réponse de référence courte, donc pas de F1 de lecteur."
+    },
+    {
+     "nom": "yixuantt/MultiHopRAG",
+     "url": "https://huggingface.co/datasets/yixuantt/MultiHopRAG",
+     "acces": "hub_libre",
+     "adequation": "Multi-sauts sur presse, avec questions sans réponse.",
+     "decision": "ecarte",
+     "raison": "Anglais ; MuSiQue suffit pour le contrôle."
+    }
+   ]
+  },
+  "metriques": [
+   "f1_strict",
+   "answer_contains_accuracy",
+   "recall_at_5_supporting",
+   "f1_gain_vs_dense",
+   "f1_gain_entities_named",
+   "f1_gain_entities_not_named"
+  ],
+  "metrique_principale": "f1_gain_vs_dense",
+  "sens": "max",
+  "protocole": "Jeu français : split test de la config default, 500 questions tirées au hasard ; corpus de recherche = union des contextes (10 résumés) de ces questions (≈5 000 passages) plus 3 000 résumés tirés de la config corpus (split test) comme distracteurs. Contrôle : bdsaglam/musique, config answerable, split validation, 300 questions, corpus = union de leurs paragraphes. Échelle de preuves : L0 (question seule), L1 (dense top-5), L3 (pipeline étendu), L4 (passages de référence), même lecteur et même prompt. Gain = F1(L3) − F1(L1) par question, intervalle de confiance par bootstrap apparié (2 000 rééchantillonnages) sur le jeu complet puis par strate : questions nommant toutes leurs entités ou non (règle sur les supporting_facts), type bridge/comparison. Rappel@5 des passages de support en plus. Même code sur MuSiQue. Limite : 500 et 300 questions, intervalles larges ; petit lecteur.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Lecteur Qwen/Qwen3-0.6B, embeddings Solon-base, reranker bge-reranker-base ; 60 questions par jeu, corpus de 600 passages, réponses de 16 tokens max. Coût GPU complet : lecteur ≈ (500+300)×[60 + 650 + 650 + 300] ≈ 1,3 M tokens ; génération de requêtes ≈ 800×250 = 0,2 M ; total ≈ 1,5 M tokens, à ~1,5 k tok/s pour un modèle de 1,7 Md ≈ 17 min ; encodage de ≈ 13 k passages ≈ 3 min ; reranking 800×35 paires ≈ 3 min ; chargement ≈ 5 min : ≈ 28 min < 45. Si le débit est inférieur, réduire à 400 questions françaises.",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "question_id",
+     "type": "string",
+     "description": "Identifiant de la question."
+    },
+    {
+     "colonne": "question",
+     "type": "string",
+     "description": "Question réelle posée au système."
+    },
+    {
+     "colonne": "reference_answer",
+     "type": "string",
+     "description": "Réponse de référence courte validée."
+    },
+    {
+     "colonne": "reference_passage_ids",
+     "type": "list[string]",
+     "description": "Identifiants des passages nécessaires (1 à 3)."
+    },
+    {
+     "colonne": "passage_id",
+     "type": "string",
+     "description": "Identifiant de passage dans le corpus interne."
+    },
+    {
+     "colonne": "passage_text",
+     "type": "string",
+     "description": "Texte du passage."
+    }
+   ],
+   "volume_conseille": "200 à 300 questions réelles avec passages de référence, corpus de ≥ 5 000 passages.",
+   "metriques_metier": "F1 de réponse, rappel@5, gain pipeline − dense par strate, taux de réponses non fondées, latence et coût par question.",
+   "garde_fous": "Corpus et questions anonymisés ; lecteur et juges via service interne ; pas de passage confidentiel hors périmètre d'accès des utilisateurs.",
+   "prescriptions": [
+    "Au moins 200 questions réelles, dont 30 % nécessitant plusieurs passages.",
+    "Passages de référence annotés par un expert métier, accord sur 20 % des questions.",
+    "Corpus contenant les distracteurs réels (versions anciennes, documents proches), pas seulement les passages utiles.",
+    "Questions tirées sur une période récente, sans doublons ni reformulations d'une même question.",
+    "Indiquer pour chaque question si elle nomme ses entités (annotation ou règle validée).",
+    "Anonymiser les noms de clients et références de dossiers dans questions et passages."
+   ],
+   "preparation": "Extraire des questions d'utilisateurs depuis les journaux de l'assistant de réponse et des e-mails, faire annoter par un expert les passages nécessaires et la réponse courte, constituer le corpus à partir des documents de référence indexés, dédoublonner puis échantillonner par thème."
+  },
+  "duree_estimee_minutes": 240,
+  "analyse_materiel": "Lecteur et réécriveur de 1,7 Md (> 1 Md) sur ≈1,5 M tokens, avec des milliers de passages à encoder et reclasser : trop lent sur CPU (plusieurs heures), GPU nécessaire.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "OrdalieTech/Solon-embeddings-large-0.1": {
+    "id": "OrdalieTech/Solon-embeddings-large-0.1",
+    "sha": "9f6465f6ea2f6d10c6294bc15d84edf87d47cdef",
+    "tache": "feature-extraction",
+    "bibliotheque": "transformers",
+    "parametres": 559890432,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "Qwen/Qwen3-1.7B": {
+    "id": "Qwen/Qwen3-1.7B",
+    "sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 2031739904,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "OrdalieTech/Solon-embeddings-base-0.1": {
+    "id": "OrdalieTech/Solon-embeddings-base-0.1",
+    "sha": "d9cfe58bd70941b8642f2b97c5949041dc829d08",
+    "tache": "sentence-similarity",
+    "bibliotheque": "transformers",
+    "parametres": 278043648,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr",
+     "en"
+    ]
+   },
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "BAAI/bge-reranker-v2-m3": {
+    "id": "BAAI/bge-reranker-v2-m3",
+    "sha": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "tache": "text-classification",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 567755777,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "BAAI/bge-reranker-base": {
+    "id": "BAAI/bge-reranker-base",
+    "sha": "2cfc18c9415c912f9d8155881c133215df768a70",
+    "tache": "text-classification",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 278044931,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "en",
+     "zh"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "Mvanypersele/hotpotqa-fr-abstracts",
+   "config": "default",
+   "splits": [
+    "train",
+    "validation",
+    "test"
+   ],
+   "licence": "cc-by-sa-4.0",
+   "colonnes": {
+    "_id": "Value",
+    "question": "Value",
+    "answer": "Value",
+    "type": "Value",
+    "level": "Value",
+    "supporting_facts": "List",
+    "context": "List"
+   },
+   "exemple": {
+    "_id": "f5b3b01b51613525732a3d71",
+    "question": "Quel obstacle empêche la découverte de la théorie mentionnée dans « brève histoire du temps » ?",
+    "answer": "l'impossibilité de trouver une description de la gravitation",
+    "type": "bridge",
+    "level": "hard"
+   },
+   "lignes": {
+    "train": 62735,
+    "validation": 1417,
+    "test": 1413
+   }
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}

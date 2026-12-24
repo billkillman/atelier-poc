@@ -1,0 +1,376 @@
+{
+ "version": 1,
+ "jour": "2026-12-24",
+ "sujet_id": "system-one-code-mixed-quand-rentable",
+ "depot": "20261224_typed_decision_model_refit_vs_camembert",
+ "fiche": {
+  "sujet_id": "system-one-code-mixed-quand-rentable",
+  "titre": "Modèle typé gelé et recalibré : bat un encodeur à 8 étiquettes par classe, l'égale à 32, sur texte mélangé",
+  "en_une_phrase": "Un modèle de décision typé gelé, dont on recalibre les scores avec quelques étiquettes, bat XLM-R et SetFit à 8 étiquettes par classe, mais l'écart disparaît vers 128 — et ce n'est pas du français.",
+  "probleme": "Un modèle de décision typé classe sans étiquettes, mais on ignore s'il vaut mieux qu'un petit encodeur fine-tuné dès qu'on a quelques étiquettes. Les auteurs comparent les deux à budget d'étiquettes égal sur 13 jeux de textes mélangeant langues et anglais.",
+  "comment_ca_marche": "Un modèle de décision typé (« System One ») reçoit un message, une question et une liste d'options décrites, puis renvoie une probabilité par option en une requête. La méthode, *Translate and Refit*, laisse le modèle gelé :\n\n1. Un traducteur (TranslateGemma-27B) produit une version anglaise ; le modèle lit le message original suivi de sa traduction.\n2. Il calcule les log-probabilités des options.\n3. Sans étiquettes : on soustrait la moyenne de ces scores sur des textes non étiquetés du domaine (re-centrage), ce qui retire le biais pour certaines options.\n4. Avec quelques étiquettes : une régression logistique apprend une transformation affine des scores (matrice W et biais b), en quelques secondes sur CPU.\n5. On prend l'option au score maximal.",
+  "demarche_experimentale": "13 jeux de classification de textes mélangeant langues (8 paires, 40 042 messages de test), 5 modèles typés. Comparaison à XLM-R-large et SetFit à 0, 8 et 32 étiquettes par classe, 3 tirages, protocole fixé avant le test. Métrique : macro-F1.",
+  "resultats": [
+   {
+    "metrique": "Macro-F1 moyenne (plus haut = mieux), 8 étiquettes/classe",
+    "valeur": "Kev-9B 0,597",
+    "comparaison": "XLM-R 0,458 ; SetFit avec anglais 0,481",
+    "conditions": "11 jeux cibles, tirages moyennés ; écart vs XLM-R +0,139 [0,091 ; 0,192]",
+    "citation": "With 8 labels per class, Kev-9B reaches 0.597. It leads XLM-R by 0.139 [0.091, 0.192] and SetFit with English by 0.116 [0.080, 0.157], which confirms H1."
+   },
+   {
+    "metrique": "Macro-F1 moyenne, 32 étiquettes/classe",
+    "valeur": "Kev-9B 0,605",
+    "comparaison": "XLM-R avec anglais 0,575 ; XLM-R sur jeux complets 0,606",
+    "conditions": "11 jeux cibles ; supériorité non établie (p=0,0459 unilatéral)",
+    "citation": "Kev-9B reaches 0.605 and leads XLM-R with English by 0.030 [−0.005, 0.068] and SetFit with English by 0.072 [0.029, 0.127]."
+   },
+   {
+    "metrique": "Écart-type de macro-F1 entre tirages d'étiquettes (plus bas = plus stable)",
+    "valeur": "0,004",
+    "comparaison": "XLM-R 0,025 ; SetFit 0,024",
+    "conditions": "32 étiquettes/classe, 3 tirages appariés, moyenne par jeu",
+    "citation": "the mean per-dataset standard deviation of macro-F1 is 0.004 for Kev-9B, against 0.025 for XLM-R and 0.024 for SetFit"
+   }
+  ],
+  "limites": [
+   "Textes mélangeant langues, souvent romanisés, et 2 à 64 classes : aucun français, ni ~300 classes hiérarchiques.",
+   "Coût : la traduction par un modèle de 27 Md de paramètres domine (359 s sur 380 s par 1 000 messages) ; les auteurs le reconnaissent.",
+   "Trois tirages d'étiquettes, cinq modèles, 13 jeux ; sélection des jeux cibles faite sur les jeux de test (aveu des auteurs). Encodeurs sur jeux complets gagnent sur BanTH et RUHSOLD."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "+13,9 pts",
+    "libelle": "macro-F1 de Kev-9B recalibré sur XLM-R, à 8 étiquettes par classe (moyenne de 11 jeux)"
+   },
+   {
+    "valeur": "0,001",
+    "libelle": "écart de macro-F1 entre Kev-9B et le meilleur encodeur à 128 étiquettes par classe"
+   },
+   {
+    "valeur": "≈ 380 s",
+    "libelle": "GPU par 1 000 messages pour Kev-9B avec traduction, contre 0,36 s pour XLM-R seul"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "À 8 étiquettes par classe, Kev-9B avec Translate and Refit dépasse XLM-R et SetFit de 13,9 et 11,6 points de macro-F1.",
+    "citation": "Kev-9B with Translate and Refit beats tuned XLM-R and SetFit by 13.9 and 11.6 macro-F1 points with 8 labels per class."
+   },
+   {
+    "affirmation": "L'anglais ne corrige que 12 à 37 % des erreurs zéro-shot ; la plupart des erreurs persistantes répètent la même mauvaise étiquette.",
+    "citation": "Averaged over the five models, only 12–37% of errors are translation-resolvable, depending on the dataset"
+   },
+   {
+    "affirmation": "À 32 étiquettes, la supériorité sur les deux encodeurs n'est pas établie, seule la non-infériorité l'est.",
+    "citation": "A loss of more than one point is ruled out, which confirms H2, but superiority over both encoders is not established (one-sided p=0.0459)."
+   },
+   {
+    "affirmation": "À 128 étiquettes par classe, Kev-9B et XLM-R avec anglais sont à égalité.",
+    "citation": "With 128 labels per class, Kev-9B and XLM-R with English both reach 0.622"
+   },
+   {
+    "affirmation": "Le coût d'inférence est dominé par la traduction.",
+    "citation": "The full Kev-9B pipeline costs about 380 GPU-seconds per 1,000 messages, of which 359 go to the translation."
+   },
+   {
+    "affirmation": "Les encodeurs entraînés sur jeux complets gardent l'avantage sur plusieurs jeux de haine et d'offense.",
+    "citation": "Encoders trained on full training sets still win on several hate and offence datasets, so typed models pay off most when labels are scarce."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Modèle de décision typé (System One)",
+    "definition": "Modèle qui reçoit un état, une question et des options décrites, et renvoie une probabilité par option en une requête, sans générer de texte."
+   },
+   {
+    "terme": "Macro-F1",
+    "definition": "Moyenne des F1 (compromis précision/rappel) de chaque classe, à poids égal ; plus haut = mieux. Sensible aux classes rares."
+   },
+   {
+    "terme": "Re-centrage",
+    "definition": "Correction sans étiquettes : on retire des scores la moyenne observée sur des textes du domaine, pour effacer la préférence du modèle pour certaines options."
+   },
+   {
+    "terme": "Recalage affine (Dirichlet)",
+    "definition": "Transformation W·log p + b des scores, apprise par régression logistique sur quelques étiquettes, pour ajuster les frontières de décision."
+   },
+   {
+    "terme": "SetFit",
+    "definition": "Méthode de fine-tuning few-shot : un encodeur de phrases est affiné par apprentissage contrastif, puis une tête de classification est ajoutée."
+   },
+   {
+    "terme": "Texte mélangeant langues (code-mixed)",
+    "definition": "Texte alternant plusieurs langues dans une même phrase, souvent en alphabet latin romanisé, typique des réseaux sociaux."
+   },
+   {
+    "terme": "XLM-R",
+    "definition": "Encodeur multilingue de type BERT, ici en version large, fine-tuné par jeu de données comme baseline."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "When Do System One Models Pay Off? Diagnosing and Adapting Typed Decision Models for Code-Mixed Classification",
+    "url": "https://arxiv.org/abs/2612.37559",
+    "type": "primaire",
+    "date": "2026-12-22"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-22",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un modèle de décision typé gelé et recalibré bat-il un encodeur CamemBERT fine-tuné quand les étiquettes sont rares, sur des intentions fines en français ?",
+  "hypothese": "Sur 20 intentions proches de banking77_fr, un modèle typé gelé (decider-2b) avec recalibrage affine des scores dépasse CamemBERT-base fine-tuné d'au moins 10 points de macro-F1 à 8 étiquettes par classe, et l'écart est inférieur à 3 points à 32 étiquettes par classe.",
+  "reference": {
+   "nom": "CamemBERT-base fine-tuné",
+   "description": "Encodeur français fine-tuné avec tête de classification sur les seuls exemples étiquetés du budget.",
+   "implementation": "transformers : almanach/camembert-base, AutoModelForSequenceClassification, lr 3e-5, batch 16, 10 époques (arrêt sur 10 % de validation du budget si ≥ 8 exemples par classe), longueur max 64 ; un fine-tuning par tirage et budget.",
+   "modeles_hf": [
+    "almanach/camembert-base"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Modèle de décision typé gelé + recalibrage affine",
+   "description": "Un modèle typé gelé renvoie une distribution sur les libellés des classes en une passe ; on soustrait le biais moyen (0 étiquette) ou on apprend une transformation affine des log-probabilités par régression logistique (quelques étiquettes).",
+   "implementation": "Paquet PyPI decider-ai (>=1.4.0, texte), avec torch, transformers>=5 et flash-linear-attention comme indiqué sur la fiche du modèle : from decider.infer import Decider ; d = Decider('Mapika/decider-2b') ; d.decide(texte, [{question, options}]) avec la question « Quelle est l'intention du client ? » et les 20 libellés de classes (noms de mteb/banking77, tirets bas remplacés par des espaces) ; sorties transformées en log-probabilités. 0 étiquette : recentrage par la moyenne des log-probabilités sur les textes non étiquetés ; k étiquettes/classe : LogisticRegression multinomiale (scikit-learn) sur les 20 log-probabilités. Au sandbox : Mapika/decider-0.8b, même code.",
+   "modeles_hf": [
+    "Mapika/decider-2b"
+   ],
+   "modeles_hf_sandbox": [
+    "Mapika/decider-0.8b"
+   ],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "utterance, label (noms de classes via mteb/banking77, colonne label_text, alignement vérifié par les effectifs)",
+   "representativite": "Intentions fines et proches de service client en français : le meilleur banc public du compromis nombre d'étiquettes / modèle typé / encodeur.",
+   "ecarts_donnees_reelles": "Textes courts traduits automatiquement ; 20 classes et non 300 (le nombre d'options du prompt est borné par le budget de calcul) ; pas de hiérarchie ni de déséquilibre ; libellés en anglais dans un prompt français ; pas de pièces jointes ; contamination possible ; licence de la traduction non précisée.",
+   "jeux_explores": [
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "77 intentions proches, français, 10 003 + 3 080.",
+     "decision": "retenu",
+     "raison": "Français, domaine financier, assez d'exemples par classe pour 32 étiquettes."
+    },
+    {
+     "nom": "mteb/banking77",
+     "url": "https://huggingface.co/datasets/mteb/banking77",
+     "acces": "hub_libre",
+     "adequation": "Version anglaise avec libellés.",
+     "decision": "ecarte",
+     "raison": "Anglais ; sert seulement aux noms de classes."
+    },
+    {
+     "nom": "mteb/amazon_massive_intent",
+     "url": "https://huggingface.co/datasets/mteb/amazon_massive_intent",
+     "acces": "hub_libre",
+     "adequation": "Arbre à 2 niveaux, 60 classes.",
+     "decision": "ecarte",
+     "raison": "Hors domaine ; utile plus tard pour la cohérence hiérarchique."
+    },
+    {
+     "nom": "DeepPavlov/hwu64_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/hwu64_fr",
+     "acces": "hub_libre",
+     "adequation": "64 intentions françaises.",
+     "decision": "ecarte",
+     "raison": "Hiérarchie absente, hors domaine, réplication seulement."
+    },
+    {
+     "nom": "BEE-spoke-data/consumer-finance-complaints",
+     "url": "https://huggingface.co/datasets/BEE-spoke-data/consumer-finance-complaints",
+     "acces": "hub_libre",
+     "adequation": "Arbre produit/problème, centaines de classes.",
+     "decision": "ecarte",
+     "raison": "Anglais, textes longs, narrative parfois vide ou incohérente."
+    },
+    {
+     "nom": "mteb/MTOPIntentClassification",
+     "url": "https://huggingface.co/datasets/mteb/MTOPIntentClassification",
+     "acces": "hub_libre",
+     "adequation": "~110 intentions déséquilibrées.",
+     "decision": "ecarte",
+     "raison": "Licence inconnue, labels entiers sans noms."
+    }
+   ]
+  },
+  "metriques": [
+   "macro_f1",
+   "accuracy",
+   "expected_calibration_error",
+   "macro_f1_std_across_draws",
+   "inference_seconds_per_1000"
+  ],
+  "metrique_principale": "macro_f1",
+  "sens": "max",
+  "protocole": "Du split train, tirer 20 classes au hasard et constituer un réservoir de 32 exemples par classe ; du split test, garder toutes les requêtes de ces 20 classes (≈800) comme test fixe. Le modèle typé est évalué une seule fois sur le réservoir (20×32) et le test ; chaque budget (0, 4, 8, 16, 32 par classe) est ensuite un sous-ensemble emboîté du réservoir, 3 tirages pour 4, 8 et 16, un seul pour 32 (réservoir entier). CamemBERT est fine-tuné sur les mêmes sous-ensembles. Macro-F1 moyenne ± écart-type par budget, courbe selon le nombre d'étiquettes par classe, erreur de calibration (15 intervalles) avant/après recalibrage, intervalle de confiance bootstrap de l'écart de macro-F1. Limites : 20 classes, un seul tirage à 32, prompt unique.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Substitut Mapika/decider-0.8b (même famille, ~0,8 Md, bf16 ≈ 1,6 Go) : 8 classes, réservoir de 16 par classe, 100 tests, budgets 0, 4, 16 ; CamemBERT 3 époques. Coût GPU complet : (20×32 + 800) × ≈180 tokens ≈ 260 k tokens ≈ 6 min à 700 tok/s (modèle de 2 Md) ; 10 fine-tunings de CamemBERT ≈ 8 min ; chargements ≈ 5 min ; total ≈ 20 min < 45.",
+  "dependances": [
+   "decider-ai>=1.4.0",
+   "flash-linear-attention",
+   "transformers>=5"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "message_id",
+     "type": "string",
+     "description": "Identifiant anonymisé."
+    },
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Texte du message anonymisé."
+    },
+    {
+     "colonne": "reason",
+     "type": "string",
+     "description": "Motif annoté (niveau 1)."
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "string",
+     "description": "Sous-motif annoté (niveau 2), libellé lisible."
+    },
+    {
+     "colonne": "sub_reason_description",
+     "type": "string",
+     "description": "Description d'une phrase du sous-motif, utilisée pour décrire les options."
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception."
+    }
+   ],
+   "volume_conseille": "≥ 64 textes étiquetés par sous-motif pour tirer 8 et 32 étiquettes avec 3 tirages, test figé de ≥ 1 000 textes ; 30 à 100 sous-motifs.",
+   "metriques_metier": "macro_f1 par niveau (motif, sous-motif), taux de cohérence motif/sous-motif, erreur de calibration, nombre d'étiquettes par classe nécessaire pour égaler l'encodeur, temps d'inférence.",
+   "garde_fous": "Modèles exécutés localement ; pas de données non anonymisées ; test inaccessible pendant le recalibrage ; limiter le nombre d'options par requête à ce que le modèle typé supporte (tester 20, 50, 100).",
+   "prescriptions": [
+    "Au moins 64 textes par sous-motif en réservoir, plus un test figé d'au moins 20 textes par sous-motif.",
+    "Libellés et descriptions de sous-motifs rédigés par le métier, relus, sans jargon interne.",
+    "Annotation à deux relecteurs sur 10 % des textes, accord rapporté.",
+    "Découpage temporel : réservoir sur les périodes anciennes, test sur les récentes.",
+    "Conserver la distribution réelle des classes dans le test pour mesurer le déséquilibre.",
+    "Anonymiser noms, IBAN et numéros de carte ; exclure les messages automatiques.",
+    "Tester aussi une version à options groupées par motif (deux questions successives) si plus de 50 sous-motifs."
+   ],
+   "preparation": "Extraire les messages qualifiés par les conseillers avec motif et sous-motif, rattacher une description par sous-motif, sous-échantillonner pour constituer un réservoir équilibré (≥ 64 par sous-motif) et un test à distribution réelle, anonymiser puis figer les deux fichiers."
+  },
+  "duree_estimee_minutes": 300,
+  "analyse_materiel": "Entraînement PyTorch de CamemBERT et inférence d'un modèle de 2 Md sur ~1 400 textes : GPU T4 requis (CPU trop lent).",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "almanach/camembert-base": {
+    "id": "almanach/camembert-base",
+    "sha": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+    "tache": "fill-mask",
+    "bibliotheque": "transformers",
+    "parametres": 111246085,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "Mapika/decider-2b": {
+    "id": "Mapika/decider-2b",
+    "sha": "7614a6c7ea5a047aa7d7bcfb1a0015469381c3e3",
+    "tache": "text-classification",
+    "bibliotheque": null,
+    "parametres": 1881825088,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   },
+   "Mapika/decider-0.8b": {
+    "id": "Mapika/decider-0.8b",
+    "sha": "a0a01d6f8135298f400a8c856b355793012ae971",
+    "tache": "text-classification",
+    "bibliotheque": null,
+    "parametres": 752393024,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "splits": [
+    "train",
+    "test"
+   ],
+   "licence": null,
+   "colonnes": {
+    "label": "Value",
+    "utterance": "Value"
+   },
+   "exemple": {
+    "label": 0,
+    "utterance": "S'il vous plaît, aidez-moi avec ma carte.  Il ne s'activera pas."
+   },
+   "lignes": {
+    "train": 10003,
+    "test": 3080
+   }
+  },
+  "paquets": {
+   "decider-ai>=1.4.0": {
+    "paquet": "decider-ai",
+    "derniere_version": "1.10.0",
+    "licence": "",
+    "auteur": "Mark Marosi",
+    "source": "https://github.com/Mapika/decider"
+   },
+   "flash-linear-attention": {
+    "paquet": "flash-linear-attention",
+    "derniere_version": "0.6.2",
+    "licence": "",
+    "auteur": "Songlin Yang <yangsl66@mit.edu>, Yu Zhang <yzhang.cs@outlook",
+    "source": "https://github.com/fla-org/flash-linear-attention"
+   },
+   "transformers>=5": {
+    "paquet": "transformers",
+    "derniere_version": "5.27.1",
+    "licence": "Apache 2.0 License",
+    "auteur": "The Hugging Face team (past and future) with the help of all",
+    "source": "https://github.com/huggingface/transformers"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
