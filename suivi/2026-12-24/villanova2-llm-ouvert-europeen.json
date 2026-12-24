@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "jour": "2026-12-24",
+ "sujet_id": "villanova2-llm-ouvert-europeen",
+ "depot": "20261224_villanova2_gemma3_lora_classification",
+ "titre": "Un LLM de 2 Md ouvert, entraîné de zéro sur données publiques, égale-t-il un LLM ouvert de référence après LoRA sur une classification fine en français ?",
+ "debut": "2026-12-24T04:20:01Z",
+ "maj": "2026-12-24T04:20:01Z",
+ "statut": "en_cours",
+ "etape": "ecriture",
+ "detail": "le modèle écrit le notebook : protocole, deux approches, évaluation",
+ "iteration": 0,
+ "iterations_max": 3,
+ "sous_progression": null,
+ "etapes": [
+  {
+   "code": "ecriture",
+   "libelle": "Écriture du notebook",
+   "statut": "en_cours",
+   "debut": "2026-12-24T04:20:01Z",
+   "fin": null
+  },
+  {
+   "code": "essai",
+   "libelle": "Exécution à échelle réduite",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue_prealable",
+   "libelle": "Relecture avant l'échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "complete",
+   "libelle": "Échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue",
+   "libelle": "Revue de méthode",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "publication",
+   "libelle": "Publication",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  }
+ ],
+ "progression": 0.0,
+ "estimation_fin": "2026-12-24T09:15:01Z",
+ "resultat": null
+}
