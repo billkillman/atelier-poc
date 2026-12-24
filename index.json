@@ -3,6 +3,82 @@
  "pocs": [
   {
    "jour": "2026-12-24",
+   "sujet_id": "system-one-code-mixed-quand-rentable",
+   "depot": "20261224_typed_decision_model_refit_vs_camembert",
+   "titre": "Un modèle de décision typé gelé et recalibré bat-il un encodeur CamemBERT fine-tuné quand les étiquettes sont rares, sur des intentions fines en français ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "complete",
+   "materiel": "GPU T4 (Google Colab)",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "gpu",
+    "raison_materiel": "entraînement PyTorch ou TensorFlow (approche référence : CamemBERT-base fine-tuné)",
+    "raison": ""
+   },
+   "iterations": 2,
+   "metrique_principale": "macro_f1",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "CamemBERT-base fine-tuné",
+     "role": "reference",
+     "valeur": 0.639438065548034,
+     "ic95": [
+      0.6135703696461506,
+      0.6607823027567256
+     ]
+    },
+    {
+     "nom": "Modèle typé gelé + recalage affine",
+     "role": "nouvelle",
+     "valeur": 0.9009304661771204,
+     "ic95": [
+      0.8797863637963409,
+      0.9182099520570661
+     ]
+    }
+   ],
+   "n_exemples": 800,
+   "jeu": "DeepPavlov/banking77_fr",
+   "synthese": "macro_f1 : Modèle typé gelé + recalage affine 0,901 contre 0,639 pour CamemBERT-base fine-tuné (800 exemples, GPU T4 (Google Colab)).",
+   "conclusion": "À l'échelle complète (20 classes, 800 exemples de test, GPU T4), le modèle typé recalibré atteint 0,901 de macro-F1 à 8 étiquettes par classe, contre 0,639 pour CamemBERT, soit un écart de +0,261 [0,237 ; 0,288]. Cet écart est probablement gonflé par une référence sous-entraînée (ECE de 0,60, aucun réglage). À 32 étiquettes, l'écart tombe à +0,031 [0,009 ; 0,053], avec un seul tirage : le résultat est non concluant autour du seuil de 3 points. Sans étiquette, le re-centrage donne déjà 0,874, mais le coût est environ 88 fois plus élevé par 1 000 messages (68,8 s contre 0,78 s), à modes de mesure différents. La tendance qualitative (avantage à peu d'étiquettes, écart qui se resserre) concorde avec la source, sans que les valeurs soient comparables.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "partiellement",
+   "en_bref": "Le modèle typé recalibré devance nettement l'encodeur fine-tuné quand les étiquettes sont très rares, et l'écart se resserre avec plus d'étiquettes. L'ampleur est surestimée, car la référence est probablement sous-entraînée, et la contamination n'est pas testée.",
+   "libelle_metrique": "macro-F1 (8 étiquettes/classe)",
+   "reserves": [
+    "L'écart de 26 points à 8 étiquettes par classe est probablement surestimé : l'encodeur fine-tuné paraît sous-entraîné. La supériorité du modèle typé à très peu d'étiquettes est plausible, mais son ampleur réelle est sans doute plus faible. La comparaison de calibration (ECE) n'est pas non plus significative."
+   ],
+   "duree_minutes": 49.4,
+   "consommation": {
+    "claude:poc_code:system-one-code-mixed-quand-rentable": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 719.6,
+     "cout_equivalent_usd": 1.951,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:system-one-code-mixed-quand-rentable": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 590.5,
+     "cout_equivalent_usd": 2.5956,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:system-one-code-mixed-quand-rentable": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 88.1,
+     "cout_equivalent_usd": 0.5659,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261224_typed_decision_model_refit_vs_camembert",
+   "tentatives": 1
+  },
+  {
+   "jour": "2026-12-24",
    "sujet_id": "rag-benchmarks-multi-sauts-passages-multiples",
    "depot": "20261224_multihop_rag_evidence_ladder_fr",
    "titre": "Un pipeline de retrieval étendu bat-il le retrieval dense sur des questions multi-sauts en français, et selon quelles questions ?",
