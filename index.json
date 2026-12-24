@@ -2,6 +2,34 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-24",
+   "sujet_id": "rag-benchmarks-multi-sauts-passages-multiples",
+   "depot": "20261224_multihop_rag_evidence_ladder_fr",
+   "titre": "Un pipeline de retrieval étendu bat-il le retrieval dense sur des questions multi-sauts en français, et selon quelles questions ?",
+   "statut": "echec",
+   "iterations": 3,
+   "raison": "la phase publique a échoué",
+   "cause": "methode",
+   "duree_minutes": 70.5,
+   "consommation": {
+    "claude:poc_code:rag-benchmarks-multi-sauts-passages-multiples": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 1658.2,
+     "cout_equivalent_usd": 4.4325,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:rag-benchmarks-multi-sauts-passages-multiples": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 644.7,
+     "cout_equivalent_usd": 2.6519,
+     "recherches_web": 0
+    }
+   },
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-23",
    "sujet_id": "zuora-rl-agentique-traces-qwen",
    "depot": "20261223_grpo_vs_sft_intent_classification",
