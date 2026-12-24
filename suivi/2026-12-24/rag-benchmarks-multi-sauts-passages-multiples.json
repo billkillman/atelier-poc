@@ -5,11 +5,11 @@
  "depot": "20261224_multihop_rag_evidence_ladder_fr",
  "titre": "Un pipeline de retrieval étendu bat-il le retrieval dense sur des questions multi-sauts en français, et selon quelles questions ?",
  "debut": "2026-12-24T02:12:39Z",
- "maj": "2026-12-24T03:15:39Z",
+ "maj": "2026-12-24T03:21:14Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 2 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
- "iteration": 2,
+ "detail": "itération 3 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
  "etapes": [
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.188,
- "estimation_fin": "2026-12-24T07:36:17Z",
+ "progression": 0.19,
+ "estimation_fin": "2026-12-24T08:02:17Z",
  "resultat": null
 }
