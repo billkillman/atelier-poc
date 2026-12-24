@@ -5,10 +5,10 @@
  "depot": "20261224_villanova2_gemma3_lora_classification",
  "titre": "Un LLM de 2 Md ouvert, entraîné de zéro sur données publiques, égale-t-il un LLM ouvert de référence après LoRA sur une classification fine en français ?",
  "debut": "2026-12-24T04:20:01Z",
- "maj": "2026-12-24T04:41:54Z",
+ "maj": "2026-12-24T04:48:24Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "detail": "itération 1 : phase privée sur données factices, contre le faux service",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.099,
+ "progression": 0.121,
  "estimation_fin": "2026-12-24T09:07:41Z",
  "resultat": null
 }
