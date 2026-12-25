@@ -2,6 +2,82 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-25",
+   "sujet_id": "arxiv-diarisation-telephone-moss-transcribe",
+   "depot": "20261225_telephone_diarization_french_moss",
+   "titre": "Un modèle de diarisation « texte » adapté au téléphone fait-il mieux qu'une chaîne classique VAD + embeddings + clustering sur des appels français à 8 kHz ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "complete",
+   "materiel": "GPU T4 (Google Colab)",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "gpu",
+    "raison_materiel": "Scicom-intl/Who-Spoke-When-Over-the-Phone-Whisper-Large-V3-Merged (1.2 Md de paramètres) trop gros pour le CPU du sandbox",
+    "raison": ""
+   },
+   "iterations": 3,
+   "metrique_principale": "der_collar0",
+   "sens": "min",
+   "approches": [
+    {
+     "nom": "VAD + ECAPA + clustering",
+     "role": "reference",
+     "valeur": 28.07864431773199,
+     "ic95": [
+      24.837266391575366,
+      31.39934388272836
+     ]
+    },
+    {
+     "nom": "Audio-LLM diarisation (Who-Spoke-When-Over-the-Phone-Whisper-Large-V3-Merged)",
+     "role": "nouvelle",
+     "valeur": 8.701157031785892,
+     "ic95": [
+      7.947653911573405,
+      9.583900246018226
+     ]
+    }
+   ],
+   "n_exemples": 51,
+   "jeu": "diarizers-community/simsamu",
+   "synthese": "der_collar0 : Audio-LLM diarisation (Who-Spoke-When-Over-the-Phone-Whisper-Large-V3-Merged) 8,7 contre 28,1 pour VAD + ECAPA + clustering (51 exemples, GPU T4 (Google Colab)).",
+   "conclusion": "À l'échelle complète (51 appels français simulés, 3 minutes maximum, canal téléphonique dégradé, GPU T4), le DER à collar 0 est de 8,70 % pour le modèle adapté contre 28,08 % pour VAD + ECAPA + clustering. L'écart apparié est de −19,4 points, avec un intervalle à 95 % de −22,6 à −16,6. Le bon nombre de locuteurs est trouvé sur 94 % des appels (intervalle 86–100 %), contre 4 % pour la référence. Les critères fixés à l'avance sont donc atteints, mais la référence est une chaîne simple, la comparaison avec des systèmes ouverts récents manque, et le coût de calcul est environ 80 fois supérieur (11 s contre 0,13 s par minute d'audio). L'échelle réduite (substitut 0,9 Md, 20 appels de 15 s) donnait 14,4 % contre 27,0 % : même sens, mais le substitut ne dit rien du modèle étudié. Les chiffres ne se comparent pas à ceux de la source (autres langues, autres données, autre référence), même si l'ordre de grandeur du DER est voisin.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Sur des appels français simulés, le modèle adapté au téléphone bat nettement une chaîne classique simple, avec un intervalle sans ambiguïté. Cette chaîne est toutefois modeste et le test reste simulé, hors données réelles.",
+   "libelle_metrique": "DER collar 0 (%)",
+   "reserves": [
+    "L'avantage mesuré vaut face à une chaîne classique simple, pas face aux meilleurs systèmes ouverts. Sur la source, l'écart avec DiariZen est dans le bruit statistique : l'écart réel face à un bon système est probablement bien plus faible que 19 points."
+   ],
+   "duree_minutes": 104.2,
+   "consommation": {
+    "claude:poc_code:arxiv-diarisation-telephone-moss-transcribe": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 728.4,
+     "cout_equivalent_usd": 2.0211,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:arxiv-diarisation-telephone-moss-transcribe": {
+     "appels": 3,
+     "echecs": 0,
+     "secondes": 1258.4,
+     "cout_equivalent_usd": 5.3783,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:arxiv-diarisation-telephone-moss-transcribe": {
+     "appels": 3,
+     "echecs": 0,
+     "secondes": 107.9,
+     "cout_equivalent_usd": 0.8212,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261225_telephone_diarization_french_moss",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-24",
    "sujet_id": "villanova2-llm-ouvert-europeen",
    "depot": "20261224_villanova2_gemma3_lora_classification",
