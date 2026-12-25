@@ -5,10 +5,10 @@
  "depot": "20261225_telephone_diarization_french_moss",
  "titre": "Un modèle de diarisation « texte » adapté au téléphone fait-il mieux qu'une chaîne classique VAD + embeddings + clustering sur des appels français à 8 kHz ?",
  "debut": "2026-12-25T02:07:21Z",
- "maj": "2026-12-25T03:50:49Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-25T03:51:37Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,54 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-25T03:50:49Z",
-   "fin": null
+   "fin": "2026-12-25T03:51:31Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-25T03:51:31Z",
+   "fin": "2026-12-25T03:51:37Z"
   }
  ],
- "progression": 0.99,
- "estimation_fin": "2026-12-25T03:53:49Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261225_telephone_diarization_french_moss",
+  "depot": "20261225_telephone_diarization_french_moss",
+  "en_bref": "Sur des appels français simulés, le modèle adapté au téléphone bat nettement une chaîne classique simple, avec un intervalle sans ambiguïté. Cette chaîne est toutefois modeste et le test reste simulé, hors données réelles.",
+  "synthese": "der_collar0 : Audio-LLM diarisation (Who-Spoke-When-Over-the-Phone-Whisper-Large-V3-Merged) 8,7 contre 28,1 pour VAD + ECAPA + clustering (51 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "der_collar0",
+  "libelle_metrique": "DER collar 0 (%)",
+  "sens": "min",
+  "approches": [
+   {
+    "nom": "VAD + ECAPA + clustering",
+    "role": "reference",
+    "valeur": 28.07864431773199,
+    "ic95": [
+     24.837266391575366,
+     31.39934388272836
+    ]
+   },
+   {
+    "nom": "Audio-LLM diarisation (Who-Spoke-When-Over-the-Phone-Whisper-Large-V3-Merged)",
+    "role": "nouvelle",
+    "valeur": 8.701157031785892,
+    "ic95": [
+     7.947653911573405,
+     9.583900246018226
+    ]
+   }
+  ],
+  "n_exemples": 51,
+  "jeu": "diarizers-community/simsamu",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
