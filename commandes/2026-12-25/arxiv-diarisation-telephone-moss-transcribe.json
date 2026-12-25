@@ -1,0 +1,400 @@
+{
+ "version": 1,
+ "jour": "2026-12-25",
+ "sujet_id": "arxiv-diarisation-telephone-moss-transcribe",
+ "depot": "20261225_telephone_diarization_french_moss",
+ "fiche": {
+  "sujet_id": "arxiv-diarisation-telephone-moss-transcribe",
+  "titre": "Diarisation téléphonique : un modèle ouvert de 0,9 Md passe de 17,4 % à 10,4 % d'erreur, mais sans test en français",
+  "en_une_phrase": "Adapté au téléphone, un modèle ouvert (Apache 2.0) qui écrit « qui parle quand » comme du texte réduit son erreur de 17,35 à 10,39 %, sur 58 appels privés, en malais/anglais/mandarin, sans français.",
+  "probleme": "Les modèles qui écrivent les tours de parole sous forme de texte dominent les bancs d'essai sur réunions et podcasts, mais n'avaient pas été testés sur des appels de centre d'appels : audio 8 kHz, bande étroite, codecs, bruit de ligne, chevauchements.",
+  "comment_ca_marche": "Le modèle de départ, MOSS-Transcribe-Diarize (0,9 Md de paramètres), a deux blocs : un encodeur Whisper-Medium qui convertit l'audio en jetons, puis un petit LLM (Qwen3-0.6B) qui écrit les tours sous la forme `[début][S01][fin]`.\n\nLes auteurs :\n1. fabriquent des étiquettes à partir d'appels stéréo réels : un détecteur de parole par canal (un canal = un locuteur), puis mélange des deux canaux en mono ;\n2. simulent des conversations de 1 à 16 voix, chacune passée dans sa propre « ligne téléphonique » dégradée ;\n3. remplacent l'encodeur par Whisper large-v3 (1,24 Md au total), par *distillation* : le nouvel encodeur apprend à produire les mêmes jetons que l'ancien, sans étiquette ;\n4. entraînent l'ensemble sur ces données.",
+  "demarche_experimentale": "Test principal sur 58 clips d'appels (≤ 30 s, 576 tours) d'un centre d'appels privé, annotés à la main. Comparaison à pyannote, DiariZen, Nemotron-3-Diarization et d'autres ; test public CallHome en cinq langues, AMI, VoxConverse.",
+  "resultats": [
+   {
+    "metrique": "DER (erreur de diarisation, bas = mieux), collar 0",
+    "valeur": "10,39 % vs 17,35 %",
+    "comparaison": "modèle publié d'origine ; DiariZen 11,38 %, Nemotron-3-Diarization 9,91 %",
+    "conditions": "58 appels annotés à la main, mono 16 kHz, nombre de locuteurs inconnu",
+    "citation": "On 58 hand-marked calls from a private call-centre dataset the adapted model has 10.39% diarization error rate, against 17.35% for the released model and 11.38% for DiariZen."
+   },
+   {
+    "metrique": "DER après fine-tuning de Nemotron-3-Diarization sur ces données",
+    "valeur": "8,38 % vs 9,91 %",
+    "comparaison": "Nemotron-3-Diarization publié",
+    "conditions": "mêmes 58 appels ; limité à 8 locuteurs",
+    "citation": "The same data take NVIDIA’s Nemotron-3-Diarization from 9.91% to 8.38% on the hand-marked calls."
+   },
+   {
+    "metrique": "Écart avec DiariZen au collar 0",
+    "valeur": "−2,34 à +0,32 pt",
+    "comparaison": "DiariZen 11,38 %",
+    "conditions": "intervalle bootstrap, 58 clips ; avec tolérance de 0,25 s : avance de 3,27 pts",
+    "citation": "At collar 0 its lead over DiariZen is within the noise of 58 clips, an interval of −2.34 to 0.32 points."
+   }
+  ],
+  "limites": [
+   "Test principal sur 58 clips privés, non publiables ; seuil de Silero et détecteur de réétiquetage choisis sur ces mêmes clips (aveu des auteurs).",
+   "Langues : malais, anglais, mandarin ; aucun test en français. Sur le public mandarin, DiariZen fait mieux sur les conversations téléphoniques (11,00 % contre 16,88 %).",
+   "Nemotron-3-Diarization a été entraîné sur le test de VoxConverse et sur des conversations CALLHOME : ses scores publics ne sont pas tous indépendants (aveu des auteurs). Latence et coût GPU non mesurés."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "10,39 %",
+    "libelle": "DER (taux d'erreur de diarisation, plus bas = mieux) du modèle adapté, 58 appels annotés à la main"
+   },
+   {
+    "valeur": "17,35 %",
+    "libelle": "DER du modèle publié d'origine, sur les mêmes 58 appels"
+   },
+   {
+    "valeur": "8,25 %",
+    "libelle": "DER de la version 3 fusionnée, après rounds ultérieurs, sur les mêmes appels"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Le modèle adapté atteint 10,39 % de DER contre 17,35 % pour le modèle publié et 11,38 % pour DiariZen sur 58 appels annotés à la main.",
+    "citation": "On 58 hand-marked calls from a private call-centre dataset the adapted model has 10.39% diarization error rate, against 17.35% for the released model and 11.38% for DiariZen."
+   },
+   {
+    "affirmation": "Les données d'appels du test sont privées, en malais, anglais et mandarin.",
+    "citation": "Callers speak Malay, English and Mandarin, often within one sentence."
+   },
+   {
+    "affirmation": "Les mêmes données font passer Nemotron-3-Diarization de 9,91 % à 8,38 %.",
+    "citation": "The same data take NVIDIA’s Nemotron-3-Diarization from 9.91% to 8.38% on the hand-marked calls."
+   },
+   {
+    "affirmation": "Cinq modèles sont publiés sous licence Apache 2.0.",
+    "citation": "We release five models under the Apache License 2.0."
+   },
+   {
+    "affirmation": "L'avance sur DiariZen au collar 0 est dans le bruit statistique des 58 clips.",
+    "citation": "At collar 0 its lead over DiariZen is within the noise of 58 clips, an interval of −2.34 to 0.32 points."
+   },
+   {
+    "affirmation": "Nemotron-3-Diarization a été entraîné sur le test de VoxConverse et sur CALLHOME, donc ses résultats ne sont pas tous indépendants.",
+    "citation": "Nemotron-3-Diarization trained on VoxConverse’s test set and on CALLHOME conversations from the 2000 NIST evaluation."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Diarisation",
+    "definition": "Découper un enregistrement en tours de parole et attribuer chacun à un locuteur : « qui parle quand ». Ne produit pas le texte."
+   },
+   {
+    "terme": "DER",
+    "definition": "Diarization Error Rate : part du temps de parole manquée, fausse ou attribuée au mauvais locuteur. Plus bas = mieux."
+   },
+   {
+    "terme": "Collar",
+    "definition": "Marge de tolérance (ex. 0,25 s) autour des frontières de tours ignorée dans le calcul du DER. Collar 0 = plus strict."
+   },
+   {
+    "terme": "Distillation",
+    "definition": "Entraîner un modèle à reproduire les sorties intermédiaires d'un autre, sans étiquettes humaines."
+   },
+   {
+    "terme": "VAD",
+    "definition": "Voice Activity Detection : détecteur qui repère les passages où quelqu'un parle."
+   },
+   {
+    "terme": "DiariZen",
+    "definition": "Système de diarisation ouvert fondé sur l'encodeur WavLM, référence des baselines de l'article."
+   },
+   {
+    "terme": "CallHome",
+    "definition": "Corpus public de conversations téléphoniques en plusieurs langues, utilisé pour évaluer la diarisation."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Who Spoke When, Over the Phone",
+    "url": "https://arxiv.org/abs/2612.38538",
+    "type": "primaire",
+    "date": "2026-12-23"
+   },
+   {
+    "titre": "Collection Hugging Face Scicom-intl/speaker-diarization",
+    "url": "https://huggingface.co/collections/Scicom-intl/speaker-diarization",
+    "type": "primaire",
+    "date": "2026-12-23"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-23",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un modèle de diarisation « texte » adapté au téléphone fait-il mieux qu'une chaîne classique VAD + embeddings + clustering sur des appels français à 8 kHz ?",
+  "hypothese": "Sur les appels français de simsamu dégradés en bande téléphonique 8 kHz, le modèle Scicom-intl Whisper-Large-V3-Merged obtient un DER (collar 0) inférieur d'au moins 3 points à la chaîne de référence VAD + ECAPA + clustering, avec un intervalle de confiance bootstrap qui exclut zéro, et estime correctement le nombre de locuteurs (2) sur au moins 90 % des appels.",
+  "reference": {
+   "nom": "Diarisation classique VAD + ECAPA + clustering",
+   "description": "Détection de parole par énergie, embeddings de locuteur ECAPA-TDNN sur fenêtres glissantes, clustering agglomératif avec nombre de locuteurs estimé par seuil de distance.",
+   "implementation": "speechbrain EncoderClassifier.from_hparams('speechbrain/spkrec-ecapa-voxceleb') sur CPU ; VAD par énergie (fenêtres 25 ms) avec lissage ; fenêtres de 1,5 s pas 0,75 s ; sklearn AgglomerativeClustering (cosinus, average linkage) avec seuil de distance choisi sur 10 appels de calibration exclus de l'évaluation ; projection sur la grille de segments.",
+   "modeles_hf": [
+    "speechbrain/spkrec-ecapa-voxceleb"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "MOSS-Transcribe-Diarize adapté au téléphone (variante Merged)",
+   "description": "Modèle audio-LLM (encodeur Whisper large-v3 + Qwen3-0.6B) qui écrit les tours sous la forme [début][Sxx][fin], adapté à l'audio téléphonique par données simulées et distillation de l'encodeur.",
+   "implementation": "Inférence transformers (version 5.x requise par la fiche du modèle) avec AutoModelForCausalLM et AutoProcessor, trust_remote_code=True, décodage glouton, audio mono 16 kHz (upsample du 8 kHz via soxr), max_new_tokens ≈ 24 × durée + 128 ; analyse de la sortie par regex sur les triplets [début][Sxx][fin] ; pas de vLLM. Poids en float16 sur GPU. En échelle réduite, le modèle de base OpenMOSS-Team/MOSS-Transcribe-Diarize (0,9 Md, même format de sortie) sert de substitut.",
+   "modeles_hf": [
+    "Scicom-intl/Who-Spoke-When-Over-the-Phone-Whisper-Large-V3-Merged"
+   ],
+   "modeles_hf_sandbox": [
+    "OpenMOSS-Team/MOSS-Transcribe-Diarize"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "diarizers-community/simsamu",
+   "config": "default",
+   "split_evaluation": "train",
+   "split_entrainement": "",
+   "colonnes_utiles": "audio, timestamps_start, timestamps_end, speakers",
+   "representativite": "Seul jeu libre chargeable combinant français, appels téléphoniques à deux locuteurs (médecin/patient, analogue conseiller/client) et tours annotés ; permet un DER à collar 0 et 0,25 s avec bootstrap. Le split unique « train » est utilisé comme jeu d'évaluation : 10 appels en sont réservés à la calibration du seuil de la référence, les 51 autres servent à l'évaluation.",
+   "ecarts_donnees_reelles": "Appels simulés par des acteurs, domaine médical sans vocabulaire financier ; audio du Hub à 16 kHz (original à 8 kHz), dégradé ici en bande 300–3400 Hz, 8 kHz et compression µ-law puis remonté à 16 kHz ; 51 appels d'évaluation ; fuite possible si des modèles ont été affinés sur simsamu.",
+   "jeux_explores": [
+    {
+     "nom": "diarizers-community/simsamu",
+     "url": "https://huggingface.co/datasets/diarizers-community/simsamu",
+     "acces": "hub_libre",
+     "adequation": "61 appels FR à 2 locuteurs avec tours annotés (début, fin, locuteur).",
+     "decision": "retenu",
+     "raison": "Seul jeu ouvert avec tours annotés en téléphonie française, licence MIT."
+    },
+    {
+     "nom": "linagora/SUMM-RE",
+     "url": "https://huggingface.co/datasets/linagora/SUMM-RE",
+     "acces": "hub_libre",
+     "adequation": "Réunions FR à 3–4 locuteurs avec segments horodatés par locuteur.",
+     "decision": "ecarte",
+     "raison": "Réunions large bande, ~100 Go, annotations à regrouper par réunion ; hors canal téléphonique et hors budget."
+    },
+    {
+     "nom": "BrunoHays/accueil-ubs-fr",
+     "url": "https://huggingface.co/datasets/BrunoHays/accueil-ubs-fr",
+     "acces": "hub_libre",
+     "adequation": "41 vrais appels à 8 kHz natifs, transcription seulement.",
+     "decision": "ecarte",
+     "raison": "Aucune annotation de locuteur ni de tour : pas de DER possible."
+    },
+    {
+     "nom": "ggfox00000/stt-cefc-fr-test",
+     "url": "https://huggingface.co/datasets/ggfox00000/stt-cefc-fr-test",
+     "acces": "hub_libre",
+     "adequation": "901 enregistrements longs d'oral FR spontané avec locuteurs.",
+     "decision": "ecarte",
+     "raison": "19,8 Go, 16 kHz, peu de téléphone, licence contradictoire (NC-SA ou CC-BY)."
+    },
+    {
+     "nom": "RATP-DECODA",
+     "url": "https://gitlab.lis-lab.fr/decoda/decoda-public",
+     "acces": "restreint",
+     "adequation": "Appels réels de service client à 8 kHz avec transcriptions.",
+     "decision": "ecarte",
+     "raison": "Audio sur SLDR, recherche non commerciale, non chargeable automatiquement ; piste pour la suite."
+    },
+    {
+     "nom": "AxonData/french-call-center-speech-dataset",
+     "url": "https://huggingface.co/datasets/AxonData/french-call-center-speech-dataset",
+     "acces": "hub_libre",
+     "adequation": "Canal exact mais 2 appels d'aperçu sans tours.",
+     "decision": "ecarte",
+     "raison": "Aperçu de jeu commercial, licence NC, sans annotation."
+    },
+    {
+     "nom": "MaratDV/french-call-center-speech-fr",
+     "url": "https://huggingface.co/datasets/MaratDV/french-call-center-speech-fr",
+     "acces": "hub_libre",
+     "adequation": "Annoncé 860 h d'appels FR, audio seul.",
+     "decision": "ecarte",
+     "raison": "Aucune référence de locuteur, licence et provenance non vérifiées."
+    },
+    {
+     "nom": "CallFriend Canadian French (LDC2019S18)",
+     "url": "https://catalog.ldc.upenn.edu/LDC2019S18",
+     "acces": "payant",
+     "adequation": "26 h de conversations téléphoniques en français canadien.",
+     "decision": "ecarte",
+     "raison": "Licence LDC payante, domaine éloigné ; non chargeable."
+    }
+   ]
+  },
+  "metriques": [
+   "der_collar0",
+   "der_collar250ms",
+   "missed_speech_rate",
+   "false_alarm_rate",
+   "speaker_confusion_rate",
+   "speaker_count_accuracy",
+   "seconds_per_audio_minute"
+  ],
+  "metrique_principale": "der_collar0",
+  "sens": "min",
+  "protocole": "Dégradation téléphonique appliquée à l'audio (filtre passe-bande 300–3400 Hz, 8 kHz, µ-law, retour à 16 kHz) puis mélange mono. Chaque appel est tronqué à 3 minutes. Sur les 61 appels du split unique, 10 sont réservés à la calibration du seuil de clustering de la référence et 51 à l'évaluation ; nombre de locuteurs inconnu pour les deux systèmes. DER calculé par une implémentation de pyannote.metrics (collar 0 et 0,25 s, zones de chevauchement incluses) ; intervalle de confiance à 95 % par bootstrap sur les appels et test apparié des différences. Rapport par appel du nombre de locuteurs estimé et du temps de traitement. Échelle réduite : 3 appels tronqués à 45 s, avec le substitut 0,9 Md.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Le modèle de l'échelle complète (1,24 Md) dépasse la limite de 1 Md du CPU : le sandbox utilise le modèle de base OpenMOSS-Team/MOSS-Transcribe-Diarize (0,9 Md, même famille et même format de sortie) sur 3 clips de 45 s (≈ 100 tokens de sortie par clip, quelques minutes) pour valider le code ; aucune métrique interprétable à cette échelle. Calcul GPU T4 : 51 appels × ≤ 3 min, ≈ 1 000 tokens de sortie par appel en lots de 8 à ~15 tok/s par séquence ≈ 7 lots × 70 s ≈ 8 min, plus chargement (~5 Go) et référence CPU, soit ≈ 25 min au total ; sinon réduire à 30 appels.",
+  "dependances": [
+   "transformers>=5.0",
+   "soxr",
+   "speechbrain"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "call_id",
+     "type": "string",
+     "description": "Identifiant pseudonymisé de l'appel"
+    },
+    {
+     "colonne": "audio_path",
+     "type": "string",
+     "description": "Chemin du fichier audio mono ou stéréo (WAV)"
+    },
+    {
+     "colonne": "sample_rate",
+     "type": "int",
+     "description": "Fréquence d'échantillonnage d'origine (8000 attendu)"
+    },
+    {
+     "colonne": "start_s",
+     "type": "float",
+     "description": "Début du tour de parole en secondes (référence manuelle)"
+    },
+    {
+     "colonne": "end_s",
+     "type": "float",
+     "description": "Fin du tour de parole en secondes"
+    },
+    {
+     "colonne": "speaker_role",
+     "type": "string",
+     "description": "Rôle du locuteur : agent ou customer"
+    }
+   ],
+   "volume_conseille": "100 appels annotés à la main (≈ 15 à 20 h), plusieurs centaines de tours par jeu ; 50 appels au minimum.",
+   "metriques_metier": "DER par appel, exactitude de l'attribution agent/client sur les segments de mentions obligatoires, taux de bonne estimation du nombre de locuteurs, coût GPU par heure d'audio.",
+   "garde_fous": "Audio interne traité sur site uniquement, aucun envoi vers un service externe ; seuil et réglages choisis sur des appels distincts de ceux d'évaluation ; résultat tenu pour non concluant si l'intervalle de confiance de l'écart contient zéro.",
+   "prescriptions": [
+    "Au moins 100 appels français annotés manuellement (début, fin, rôle), avec double annotation sur un échantillon de 20 appels pour mesurer l'accord inter-annotateurs.",
+    "Audio natif 8 kHz tel qu'enregistré, canaux conservés pour dériver une référence par canal, puis mélange mono pour l'évaluation.",
+    "Couvrir au moins 3 mois, plusieurs types de motifs d'appel, accents et qualités de ligne, avec chevauchements et appels à plus de 2 locuteurs (transferts).",
+    "Durée d'appel variée : annoter des appels entiers et pas seulement des extraits de 30 s.",
+    "Découpage par client et par période : calibration sur le mois le plus ancien, évaluation sur les suivants.",
+    "Exclure ou masquer les segments contenant des numéros de carte, IBAN ou mots de passe ; pseudonymiser les identifiants d'appel.",
+    "Écarter des appels d'évaluation tout appel utilisé pour un éventuel fine-tuning."
+   ],
+   "preparation": "Extraire d'un enregistrement des appels stéréo (un canal par locuteur) sur plusieurs mois, échantillonner de façon stratifiée par motif et durée, dériver un pré-découpage des tours par détection de parole sur chaque canal, faire corriger ce découpage par des annotateurs, puis mélanger en mono pour l'évaluation."
+  },
+  "duree_estimee_minutes": 240,
+  "analyse_materiel": "Le modèle de 1,24 Md dépasse 1 Md de paramètres et 51 appels génèrent ≈ 50 000 tokens de décodage : sur 2 cœurs CPU à 2–4 tok/s cela dépasse largement 20 minutes, un GPU est donc nécessaire.",
+  "type_exemples": "enregistrements_longs"
+ },
+ "faits": {
+  "modeles": {
+   "speechbrain/spkrec-ecapa-voxceleb": {
+    "id": "speechbrain/spkrec-ecapa-voxceleb",
+    "sha": "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
+    "tache": null,
+    "bibliotheque": "speechbrain",
+    "parametres": null,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   },
+   "Scicom-intl/Who-Spoke-When-Over-the-Phone-Whisper-Large-V3-Merged": {
+    "id": "Scicom-intl/Who-Spoke-When-Over-the-Phone-Whisper-Large-V3-Merged",
+    "sha": "c48e1dfa5c75539d8bedcc6db9f6a7352d1e4eca",
+    "tache": null,
+    "bibliotheque": "transformers",
+    "parametres": 1239314432,
+    "licence": "apache-2.0",
+    "code_distant": true,
+    "langues": [
+     "ms",
+     "en",
+     "zh"
+    ]
+   },
+   "OpenMOSS-Team/MOSS-Transcribe-Diarize": {
+    "id": "OpenMOSS-Team/MOSS-Transcribe-Diarize",
+    "sha": "10304d926740cf5a5cee05a268086e3265197910",
+    "tache": "audio-text-to-text",
+    "bibliotheque": "transformers",
+    "parametres": 908513280,
+    "licence": "apache-2.0",
+    "code_distant": true,
+    "langues": [
+     "en",
+     "zh"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "diarizers-community/simsamu",
+   "config": "default",
+   "splits": [
+    "train"
+   ],
+   "licence": "mit",
+   "colonnes": {
+    "audio": "Audio",
+    "timestamps_start": "List",
+    "timestamps_end": "List",
+    "speakers": "List"
+   },
+   "exemple": {},
+   "lignes": {
+    "train": 61
+   }
+  },
+  "paquets": {
+   "transformers>=5.0": {
+    "paquet": "transformers",
+    "derniere_version": "5.27.1",
+    "licence": "Apache 2.0 License",
+    "auteur": "The Hugging Face team (past and future) with the help of all",
+    "source": "https://github.com/huggingface/transformers"
+   },
+   "soxr": {
+    "paquet": "soxr",
+    "derniere_version": "1.2.0",
+    "licence": "",
+    "auteur": "KEUM Myungchul",
+    "source": "https://github.com/dofuuz/python-soxr"
+   },
+   "speechbrain": {
+    "paquet": "speechbrain",
+    "derniere_version": "1.1.2",
+    "licence": "Apache-2.0",
+    "auteur": "Mirco Ravanelli, Titouan Parcollet, Adel Moumen, Sylvain de ",
+    "source": "https://speechbrain.github.io/"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
