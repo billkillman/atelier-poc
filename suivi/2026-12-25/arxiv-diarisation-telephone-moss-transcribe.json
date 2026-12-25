@@ -5,11 +5,11 @@
  "depot": "20261225_telephone_diarization_french_moss",
  "titre": "Un modèle de diarisation « texte » adapté au téléphone fait-il mieux qu'une chaîne classique VAD + embeddings + clustering sur des appels français à 8 kHz ?",
  "debut": "2026-12-25T02:07:21Z",
- "maj": "2026-12-25T02:47:21Z",
+ "maj": "2026-12-25T02:54:10Z",
  "statut": "en_cours",
- "etape": "revue_prealable",
- "detail": "itération 1 : correction du notebook (la revue de méthode a relevé des problèmes bloquants : la conclusion serait trompeuse. (Revue préalable à l'échelle réduite : l'échelle complète n'a pas été lancé",
- "iteration": 1,
+ "etape": "essai",
+ "detail": "itération 2 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
  "etapes": [
@@ -23,9 +23,9 @@
   {
    "code": "essai",
    "libelle": "Exécution à échelle réduite",
-   "statut": "fait",
+   "statut": "en_cours",
    "debut": "2026-12-25T02:19:29Z",
-   "fin": "2026-12-25T02:47:01Z"
+   "fin": null
   },
   {
    "code": "revue_prealable",
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.174,
- "estimation_fin": "2026-12-25T06:51:01Z",
+ "progression": 0.189,
+ "estimation_fin": "2026-12-25T07:14:32Z",
  "resultat": null
 }
