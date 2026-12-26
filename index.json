@@ -3,6 +3,93 @@
  "pocs": [
   {
    "jour": "2026-12-26",
+   "sujet_id": "graphrag-sans-base-graphe-elasticsearch",
+   "depot": "20261226_dual_index_triplets_french_retrieval",
+   "titre": "Un second index de triplets extraits par un petit LLM améliore-t-il le recall@10 d'un retrieval hybride français sur questions multi-sauts ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "reduite",
+   "materiel": "CPU du sandbox",
+   "echelle_complete": {
+    "statut": "echec",
+    "materiel_requis": "gpu",
+    "raison_materiel": "Qwen/Qwen3-1.7B (2.0 Md de paramètres) trop gros pour le CPU du sandbox",
+    "raison": "exception (cellule 67, section new_approach)"
+   },
+   "iterations": 2,
+   "metrique_principale": "recall_at_10",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "Texte seul (référence)",
+     "role": "reference",
+     "valeur": 0.955,
+     "ic95": [
+      0.925,
+      0.98
+     ]
+    },
+    {
+     "nom": "Texte seul, quota élargi (témoin à tokens égaux)",
+     "role": "reference",
+     "valeur": 0.965,
+     "ic95": [
+      0.94,
+      0.99
+     ]
+    },
+    {
+     "nom": "Double index texte + triplets",
+     "role": "nouvelle",
+     "valeur": 0.94,
+     "ic95": [
+      0.905,
+      0.97
+     ]
+    }
+   ],
+   "n_exemples": 100,
+   "jeu": "Mvanypersele/hotpotqa-fr-abstracts",
+   "synthese": "recall_at_10 : Double index texte + triplets 0,94 contre 0,965 pour Texte seul, quota élargi (témoin à tokens égaux) (100 exemples, échelle réduite, CPU du sandbox).",
+   "conclusion": "À l'échelle réduite (100 questions, environ 300 documents, extracteur de 0,6 Md couvrant 38 % du corpus, reranker léger), le double index obtient un recall@10 de 0,940 contre 0,955 pour le texte seul, soit −1,5 point [−3,5 ; +0,5] : non concluant. Il est même un peu en dessous du témoin à tokens égaux (−2,5 points [−5,0 ; −0,5]). La référence est proche du plafond, donc le gain visé de +5 points n'était pas atteignable à cette échelle. Ces chiffres ne permettent pas de trancher et ne sont pas comparables à ceux de la source, qui porte sur un autre corpus, une autre langue et un extracteur bien plus gros. Seul un test sur les données internes avec des distracteurs proches pourrait départager les approches.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Comparaison honnête mais non concluante : le corpus réduit est trop facile, l'extraction partielle et l'extracteur très petit. Le double index ne bat ni le texte seul ni le témoin, sans que l'on puisse en déduire que l'approche échoue.",
+   "libelle_metrique": "recall@10",
+   "reserves": [
+    "Le recall@10 de la référence est proche de 100 %, donc cette expérience ne pouvait pas montrer un gain de 5 points. Un écart nul ou négatif ne dit rien sur un corpus plus difficile.",
+    "Face à un texte seul avec une liste un peu plus longue, le double index est légèrement mais significativement moins bon. Il n'y a donc aucun signe que les triplets aident ici.",
+    "Le double index évalué est plus contraint que celui de la source, puisque sa liste finale est limitée à 10 documents. Le résultat ne dit pas que l'approche de la source échoue."
+   ],
+   "duree_minutes": 44.3,
+   "consommation": {
+    "claude:poc_code:graphrag-sans-base-graphe-elasticsearch": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 930.0,
+     "cout_equivalent_usd": 2.4368,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:graphrag-sans-base-graphe-elasticsearch": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 610.6,
+     "cout_equivalent_usd": 2.7237,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:graphrag-sans-base-graphe-elasticsearch": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 97.6,
+     "cout_equivalent_usd": 0.5899,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261226_dual_index_triplets_french_retrieval",
+   "tentatives": 1
+  },
+  {
+   "jour": "2026-12-26",
    "sujet_id": "audit-biais-juges-modeles-decision",
    "depot": "20261226_option_order_authority_bias_intents",
    "titre": "Un petit LLM décideur à probabilités typées est-il plus sensible à l'ordre des options et aux affirmations d'autorité qu'un encodeur fine-tuné, en classification d'intentions françaises ?",
