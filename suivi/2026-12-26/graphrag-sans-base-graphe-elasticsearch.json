@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "jour": "2026-12-26",
+ "sujet_id": "graphrag-sans-base-graphe-elasticsearch",
+ "depot": "20261226_dual_index_triplets_french_retrieval",
+ "titre": "Un second index de triplets extraits par un petit LLM améliore-t-il le recall@10 d'un retrieval hybride français sur questions multi-sauts ?",
+ "debut": "2026-12-26T03:02:45Z",
+ "maj": "2026-12-26T03:02:45Z",
+ "statut": "en_cours",
+ "etape": "ecriture",
+ "detail": "le modèle écrit le notebook : protocole, deux approches, évaluation",
+ "iteration": 0,
+ "iterations_max": 3,
+ "sous_progression": null,
+ "etapes": [
+  {
+   "code": "ecriture",
+   "libelle": "Écriture du notebook",
+   "statut": "en_cours",
+   "debut": "2026-12-26T03:02:45Z",
+   "fin": null
+  },
+  {
+   "code": "essai",
+   "libelle": "Exécution à échelle réduite",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue_prealable",
+   "libelle": "Relecture avant l'échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "complete",
+   "libelle": "Échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue",
+   "libelle": "Revue de méthode",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "publication",
+   "libelle": "Publication",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  }
+ ],
+ "progression": 0.0,
+ "estimation_fin": "2026-12-26T06:57:45Z",
+ "resultat": null
+}
