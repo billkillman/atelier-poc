@@ -5,10 +5,10 @@
  "depot": "20261226_option_order_authority_bias_intents",
  "titre": "Un petit LLM décideur à probabilités typées est-il plus sensible à l'ordre des options et aux affirmations d'autorité qu'un encodeur fine-tuné, en classification d'intentions françaises ?",
  "debut": "2026-12-26T02:02:22Z",
- "maj": "2026-12-26T02:26:58Z",
+ "maj": "2026-12-26T02:27:07Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "detail": "itération 1 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.346,
+ "progression": 0.348,
  "estimation_fin": "2026-12-26T03:32:20Z",
  "resultat": null
 }
