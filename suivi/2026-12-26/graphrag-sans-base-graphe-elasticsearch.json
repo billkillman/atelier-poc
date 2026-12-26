@@ -5,10 +5,10 @@
  "depot": "20261226_dual_index_triplets_french_retrieval",
  "titre": "Un second index de triplets extraits par un petit LLM améliore-t-il le recall@10 d'un retrieval hybride français sur questions multi-sauts ?",
  "debut": "2026-12-26T03:02:45Z",
- "maj": "2026-12-26T03:23:09Z",
+ "maj": "2026-12-26T03:25:01Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "detail": "itération 1 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.127,
+ "progression": 0.135,
  "estimation_fin": "2026-12-26T06:48:15Z",
  "resultat": null
 }
