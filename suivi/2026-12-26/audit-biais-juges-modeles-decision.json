@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "jour": "2026-12-26",
+ "sujet_id": "audit-biais-juges-modeles-decision",
+ "depot": "20261226_option_order_authority_bias_intents",
+ "titre": "Un petit LLM décideur à probabilités typées est-il plus sensible à l'ordre des options et aux affirmations d'autorité qu'un encodeur fine-tuné, en classification d'intentions françaises ?",
+ "debut": "2026-12-26T02:02:22Z",
+ "maj": "2026-12-26T02:02:22Z",
+ "statut": "en_cours",
+ "etape": "ecriture",
+ "detail": "le modèle écrit le notebook : protocole, deux approches, évaluation",
+ "iteration": 0,
+ "iterations_max": 3,
+ "sous_progression": null,
+ "etapes": [
+  {
+   "code": "ecriture",
+   "libelle": "Écriture du notebook",
+   "statut": "en_cours",
+   "debut": "2026-12-26T02:02:22Z",
+   "fin": null
+  },
+  {
+   "code": "essai",
+   "libelle": "Exécution à échelle réduite",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue_prealable",
+   "libelle": "Relecture avant l'échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "complete",
+   "libelle": "Échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue",
+   "libelle": "Revue de méthode",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "publication",
+   "libelle": "Publication",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  }
+ ],
+ "progression": 0.0,
+ "estimation_fin": "2026-12-26T03:42:22Z",
+ "resultat": null
+}
