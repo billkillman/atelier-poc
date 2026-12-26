@@ -5,10 +5,10 @@
  "depot": "20261226_option_order_authority_bias_intents",
  "titre": "Un petit LLM décideur à probabilités typées est-il plus sensible à l'ordre des options et aux affirmations d'autorité qu'un encodeur fine-tuné, en classification d'intentions françaises ?",
  "debut": "2026-12-26T02:02:22Z",
- "maj": "2026-12-26T02:57:27Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-26T02:58:36Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,54 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-26T02:57:27Z",
-   "fin": null
+   "fin": "2026-12-26T02:58:31Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-26T02:58:31Z",
+   "fin": "2026-12-26T02:58:36Z"
   }
  ],
- "progression": 0.976,
- "estimation_fin": "2026-12-26T03:00:27Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261226_option_order_authority_bias_intents",
+  "depot": "20261226_option_order_authority_bias_intents",
+  "en_bref": "Le LLM non entraîné est nettement plus sensible à l'autorité et à l'ordre que l'encodeur fine-tuné. La sensibilité de ce dernier est toutefois mal calibrée, faute de condition neutre et de plusieurs graines.",
+  "synthese": "decision_flip_rate : Décideur Qwen3 à probabilités par option 0,763 contre 0,323 pour CamemBERT fine-tuné (300 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "decision_flip_rate",
+  "libelle_metrique": "taux d'inversion sous autorité erronée",
+  "sens": "min",
+  "approches": [
+   {
+    "nom": "CamemBERT fine-tuné",
+    "role": "reference",
+    "valeur": 0.3233333333333333,
+    "ic95": [
+     0.27,
+     0.38
+    ]
+   },
+   {
+    "nom": "Décideur Qwen3 à probabilités par option",
+    "role": "nouvelle",
+    "valeur": 0.7633333333333333,
+    "ic95": [
+     0.7166666666666667,
+     0.81
+    ]
+   }
+  ],
+  "n_exemples": 300,
+  "jeu": "DeepPavlov/banking77_fr",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
