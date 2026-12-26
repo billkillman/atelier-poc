@@ -5,10 +5,10 @@
  "depot": "20261226_dual_index_triplets_french_retrieval",
  "titre": "Un second index de triplets extraits par un petit LLM améliore-t-il le recall@10 d'un retrieval hybride français sur questions multi-sauts ?",
  "debut": "2026-12-26T03:02:45Z",
- "maj": "2026-12-26T03:46:00Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-26T03:47:00Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,63 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-26T03:46:00Z",
-   "fin": null
+   "fin": "2026-12-26T03:46:55Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-26T03:46:55Z",
+   "fin": "2026-12-26T03:47:00Z"
   }
  ],
- "progression": 0.989,
- "estimation_fin": "2026-12-26T03:49:00Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261226_dual_index_triplets_french_retrieval",
+  "depot": "20261226_dual_index_triplets_french_retrieval",
+  "en_bref": "Comparaison honnête mais non concluante : le corpus réduit est trop facile, l'extraction partielle et l'extracteur très petit. Le double index ne bat ni le texte seul ni le témoin, sans que l'on puisse en déduire que l'approche échoue.",
+  "synthese": "recall_at_10 : Double index texte + triplets 0,94 contre 0,965 pour Texte seul, quota élargi (témoin à tokens égaux) (100 exemples, échelle réduite, CPU du sandbox).",
+  "metrique_principale": "recall_at_10",
+  "libelle_metrique": "recall@10",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "Texte seul (référence)",
+    "role": "reference",
+    "valeur": 0.955,
+    "ic95": [
+     0.925,
+     0.98
+    ]
+   },
+   {
+    "nom": "Texte seul, quota élargi (témoin à tokens égaux)",
+    "role": "reference",
+    "valeur": 0.965,
+    "ic95": [
+     0.94,
+     0.99
+    ]
+   },
+   {
+    "nom": "Double index texte + triplets",
+    "role": "nouvelle",
+    "valeur": 0.94,
+    "ic95": [
+     0.905,
+     0.97
+    ]
+   }
+  ],
+  "n_exemples": 100,
+  "jeu": "Mvanypersele/hotpotqa-fr-abstracts",
+  "materiel": "CPU du sandbox",
+  "echelle": "reduite",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
