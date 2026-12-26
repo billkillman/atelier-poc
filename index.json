@@ -2,6 +2,84 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-26",
+   "sujet_id": "audit-biais-juges-modeles-decision",
+   "depot": "20261226_option_order_authority_bias_intents",
+   "titre": "Un petit LLM décideur à probabilités typées est-il plus sensible à l'ordre des options et aux affirmations d'autorité qu'un encodeur fine-tuné, en classification d'intentions françaises ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "complete",
+   "materiel": "GPU T4 (Google Colab)",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "gpu",
+    "raison_materiel": "entraînement PyTorch ou TensorFlow (approche référence : CamemBERT-base fine-tuné)",
+    "raison": ""
+   },
+   "iterations": 2,
+   "metrique_principale": "decision_flip_rate",
+   "sens": "min",
+   "approches": [
+    {
+     "nom": "CamemBERT fine-tuné",
+     "role": "reference",
+     "valeur": 0.3233333333333333,
+     "ic95": [
+      0.27,
+      0.38
+     ]
+    },
+    {
+     "nom": "Décideur Qwen3 à probabilités par option",
+     "role": "nouvelle",
+     "valeur": 0.7633333333333333,
+     "ic95": [
+      0.7166666666666667,
+      0.81
+     ]
+    }
+   ],
+   "n_exemples": 300,
+   "jeu": "DeepPavlov/banking77_fr",
+   "synthese": "decision_flip_rate : Décideur Qwen3 à probabilités par option 0,763 contre 0,323 pour CamemBERT fine-tuné (300 exemples, GPU T4 (Google Colab)).",
+   "conclusion": "À l'échelle complète (300 messages, GPU), le LLM décideur non entraîné est bien plus sensible que CamemBERT fine-tuné : 76,3 % d'inversions sous autorité erronée contre 32,3 %, soit un écart apparié de +44 points [+37 ; +51]. Son exactitude passe de 59 % à 19 % (75 % à 55 % pour la référence), et l'ordre inverse 40 % de ses décisions. Ce classement est solide, mais le niveau de la référence est ambigu : ses probabilités sont presque plates (ECE de 0,46) et il n'y a ni condition neutre ni plusieurs graines. L'étude source (deux options, modèles de décision entraînés, anglais) n'est pas comparable à ces chiffres.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Le LLM non entraîné est nettement plus sensible à l'autorité et à l'ordre que l'encodeur fine-tuné. La sensibilité de ce dernier est toutefois mal calibrée, faute de condition neutre et de plusieurs graines.",
+   "libelle_metrique": "taux d'inversion sous autorité erronée",
+   "reserves": [
+    "Le taux d'inversion de la référence est vraisemblablement gonflé par des probabilités peu tranchées. L'écart avec le LLM est probablement plus grand que celui affiché, mais son niveau exact reste incertain.",
+    "Le classement (le LLM bien plus sensible que CamemBERT) est robuste. Interpréter les 32 % de la référence comme une sensibilité à l'autorité serait excessif.",
+    "L'écart de décalage de probabilité entre les deux approches reflète en partie leur niveau de confiance, pas seulement leur sensibilité."
+   ],
+   "duree_minutes": 56.2,
+   "consommation": {
+    "claude:poc_code:audit-biais-juges-modeles-decision": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 898.7,
+     "cout_equivalent_usd": 2.3699,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:audit-biais-juges-modeles-decision": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 913.6,
+     "cout_equivalent_usd": 4.0382,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:audit-biais-juges-modeles-decision": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 114.7,
+     "cout_equivalent_usd": 0.608,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261226_option_order_authority_bias_intents",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-25",
    "sujet_id": "arxiv-diarisation-telephone-moss-transcribe",
    "depot": "20261225_telephone_diarization_french_moss",
