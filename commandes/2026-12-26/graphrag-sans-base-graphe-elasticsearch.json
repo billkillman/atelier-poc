@@ -1,0 +1,399 @@
+{
+ "version": 1,
+ "jour": "2026-12-26",
+ "sujet_id": "graphrag-sans-base-graphe-elasticsearch",
+ "depot": "20261226_dual_index_triplets_french_retrieval",
+ "fiche": {
+  "sujet_id": "graphrag-sans-base-graphe-elasticsearch",
+  "titre": "GraphRAG sans base de graphe : des triplets dans un second index Elasticsearch améliorent le retrieval, preuve hors ligne",
+  "en_une_phrase": "Stocker des triplets extraits par LLM dans un second index du même moteur de recherche donne +9,1 points de recall@10, hors ligne, sur un corpus coréen ; gain de réponse incertain.",
+  "probleme": "Le GraphRAG enrichit le RAG avec des relations extraites par LLM, mais exige souvent une base de graphe ou un algorithme de parcours. Les équipes qui exploitent déjà un moteur de recherche textuel hésitent à ajouter cette infrastructure.",
+  "comment_ca_marche": "Hors ligne, un LLM lit chaque document et en extrait des triplets (sujet, relation, objet), par exemple « forfait X / inclut / option Y ».\n1. Un filtre retire le bruit et les doublons.\n2. Chaque triplet est reformulé en une courte phrase, indexée dans un **second index** du même cluster, avec l'identifiant du document source.\n\nEn ligne :\n1. La question part en parallèle vers l'index de texte et l'index de triplets.\n2. Chacun applique le même pipeline hybride : BM25 (recherche par mots-clés), recherche vectorielle (embeddings) et reranker (modèle qui reclasse les candidats).\n3. Les deux listes sont fusionnées, dédoublonnées par document, puis transmises au LLM de réponse.\n\nChaque index a son propre quota de résultats : c'est ce qui fait la différence.",
+  "demarche_experimentale": "Étude hors ligne sur un instantané de 26 044 documents de support client coréen (762 questions pour le retrieval), puis MultiHop-RAG et HotpotQA. Comparaison au texte seul, à l'insertion dans les documents, au pool unique, avec témoin à tokens égaux, et à HippoRAG2.",
+  "resultats": [
+   {
+    "metrique": "recall@10 (762 questions)",
+    "valeur": "71,4 contre 62,3 (+9,1 pts)",
+    "comparaison": "texte seul ; insertion dans les documents : 60,4 ; pool unique : 55,5",
+    "conditions": "Corpus industriel coréen, hors ligne",
+    "citation": "inlining the identical verbalized triplets into document bodies lowers retrieval below the text-only baseline, while indexing them separately raises recall@10 by +9.1pp on a 762-query gold set."
+   },
+   {
+    "metrique": "Précision des réponses",
+    "valeur": "+4,6 pts en moyenne (+2,4 à +7,1)",
+    "comparaison": "texte seul ; 6 runs open-weights : +3,9 pts, p=0,13, non concluant",
+    "conditions": "4 runs GPT-5.1, 170 questions validées",
+    "citation": "answer accuracy rises +4.6pp on average over four GPT-5.1 runs (+2.4 to +7.1pp, every run positive)"
+   },
+   {
+    "metrique": "Précision MultiHop-RAG (officielle)",
+    "valeur": "+1,82 pt (Qwen3.5) et +4,83 pts (Llama)",
+    "comparaison": "HippoRAG2 avec même reranker et même LLM",
+    "conditions": "2 255 questions ; Qwen3.5-27B sans contexte fait déjà 77,4, mieux que les deux bras avec retrieval",
+    "citation": "the dual index leads end-to-end by +1.82pp and +4.83pp with two answer LLMs; on HotpotQA there is no end-to-end gain"
+   }
+  ],
+  "limites": [
+   "Aucun déploiement : étude hors ligne sur un instantané figé de corpus coréen, aucune synchronisation avec un corpus qui évolue testée (limite des auteurs).",
+   "Gain de réponse de taille incertaine : p=0,13 avec les modèles open-weights ; perte sur ESCI à tokens égaux ; aucun gain sur HotpotQA. Les auteurs ignorent ce qui prédit le gain.",
+   "Extraction coûteuse : environ 12 heures GPU pour 26 000 documents avec un LLM de 27 Md de paramètres sur 2 GPU RTX 5090. Un taxonomie de 26 relations a été définie à la main (auteurs)."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "+9,1 pts",
+    "libelle": "recall@10 (part des bons documents retrouvés dans le top 10) : 62,3 à 71,4, corpus industriel"
+   },
+   {
+    "valeur": "+4,6 pts",
+    "libelle": "précision des réponses, moyenne de 4 runs GPT-5.1, de +2,4 à +7,1"
+   },
+   {
+    "valeur": "−1,9 pt",
+    "libelle": "recall@10 si les triplets sont insérés dans les documents (60,4 contre 62,3)"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Insérer les triplets dans les documents baisse le recall@10 sous la référence texte seul, tandis qu'un index séparé le relève de 9,1 points.",
+    "citation": "inlining the identical verbalized triplets into document bodies lowers retrieval below the text-only baseline, while indexing them separately raises recall@10 by +9.1pp on a 762-query gold set."
+   },
+   {
+    "affirmation": "Le gain de précision des réponses est de +4,6 points en moyenne avec GPT-5.1, mais incertain avec les modèles open-weights.",
+    "citation": "six open-weights runs average +3.9pp (sign test p=0.13), so the direction is consistent but the size is uncertain."
+   },
+   {
+    "affirmation": "Rien n'est déployé : l'étude est hors ligne sur un instantané.",
+    "citation": "Nothing reported in this paper runs in production, as the abstract states."
+   },
+   {
+    "affirmation": "Sous contrôle à tokens égaux, l'index gagne sur quatre corpus sur cinq et perd sur ESCI.",
+    "citation": "Under the token-matched control the second index gains on four of five corpora and loses on ESCI (−0.69pp)"
+   },
+   {
+    "affirmation": "Le coût d'extraction est d'environ 12 heures GPU pour 26 000 documents.",
+    "citation": "the 26K-document industrial corpus took ≈6 h of wall-clock time with 15 parallel workers—12 GPU-hours, or 1.7 GPU-seconds per document"
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Triplet (S,R,O)",
+    "definition": "Fait sous forme sujet, relation, objet, par exemple « forfait X inclut option Y », extrait d'un texte par un LLM."
+   },
+   {
+    "terme": "GraphRAG",
+    "definition": "RAG enrichi par des relations entre entités extraites des documents, souvent stockées dans un graphe de connaissances."
+   },
+   {
+    "terme": "BM25",
+    "definition": "Algorithme classique de recherche par mots-clés, qui classe les documents selon la fréquence des termes de la requête."
+   },
+   {
+    "terme": "Reranker",
+    "definition": "Modèle qui relit chaque candidat avec la question et le reclasse plus finement que la première recherche."
+   },
+   {
+    "terme": "recall@10",
+    "definition": "Part des documents pertinents présents dans les 10 premiers résultats : plus haut = mieux."
+   },
+   {
+    "terme": "HippoRAG2",
+    "definition": "Méthode de GraphRAG qui construit un graphe d'entités et le parcourt par PageRank personnalisé pour retrouver les passages."
+   },
+   {
+    "terme": "pp",
+    "definition": "Point de pourcentage : écart absolu entre deux pourcentages."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "GraphRAG Without a Graph Database: Dual-Index Triplet Retrieval on a Standard Search Engine",
+    "url": "https://arxiv.org/abs/2612.40121",
+    "type": "primaire",
+    "date": "2026-12-24"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-24",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un second index de triplets extraits par un petit LLM améliore-t-il le recall@10 d'un retrieval hybride français sur questions multi-sauts ?",
+  "hypothese": "Sur des questions multi-sauts en français, l'ajout d'un second index de triplets verbalisés (BM25 + vecteurs + reranker, fusion dédoublonnée par document) augmente le recall@10 d'au moins 5 points par rapport au retrieval hybride sur le texte seul, avec une latence de requête en hausse de moins de 5 %.",
+  "reference": {
+   "nom": "Retrieval hybride texte seul",
+   "description": "Index unique de documents : BM25 et recherche vectorielle fusionnées (RRF), puis reranking d'un cross-encoder.",
+   "implementation": "BM25 via rank-bm25 en mémoire (équivalent du BM25 Elasticsearch), embeddings sentence-transformers OrdalieTech/Solon-embeddings-base-0.1 avec similarité cosinus, fusion RRF des 50 meilleurs candidats, reranking BAAI/bge-reranker-v2-m3, top-10.",
+   "modeles_hf": [
+    "OrdalieTech/Solon-embeddings-base-0.1",
+    "BAAI/bge-reranker-v2-m3"
+   ],
+   "modeles_hf_sandbox": [
+    "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "embeddings"
+  },
+  "nouvelle": {
+   "nom": "Double index texte + triplets",
+   "description": "Un LLM extrait des triplets (sujet, relation, objet) de chaque document ; ils sont verbalisés en phrases courtes et indexés à part avec l'identifiant du document. La requête interroge les deux index avec le même pipeline hybride ; les listes sont fusionnées et dédoublonnées par document.",
+   "implementation": "Extraction avec Qwen/Qwen3-1.7B (transformers, génération par lots, sans mode réflexion, sortie JSON, max 100 nouveaux tokens), filtre des triplets vides ou en double, verbalisation par gabarit. Second index avec mêmes BM25, Solon et reranker ; quota de 10 par index, fusion par document (meilleur rang), top-10 final. Témoin à tokens égaux : texte seul avec quota élargi. Mesure de la latence des requêtes.",
+   "modeles_hf": [
+    "Qwen/Qwen3-1.7B",
+    "OrdalieTech/Solon-embeddings-base-0.1",
+    "BAAI/bge-reranker-v2-m3"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen3-0.6B",
+    "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "llmaas"
+  },
+  "jeu_public": {
+   "hub_id": "Mvanypersele/hotpotqa-fr-abstracts",
+   "config": "filtered_qwen_v2",
+   "split_evaluation": "test",
+   "split_entrainement": "",
+   "colonnes_utiles": "Questions : _id, question, answer, supporting_facts, context (10 paragraphes dont 2 pertinents). Les qrels et le corpus sont construits depuis context et supporting_facts (titres des paragraphes pertinents), sans dépendre de la config corpus ; la config corpus_filtered_qwen_v2 sert de vérification croisée.",
+   "representativite": "Seul jeu français natif vérifié à questions multi-sauts avec corpus de la taille visée (quelques milliers de documents) et assez de questions pour un test apparié de +5 points de recall@10.",
+   "ecarts_donnees_reelles": "Wikipédia et non documents de support ; questions générées par un LLM (une sur six ambiguë) ; type bridge, réponses courtes ; la source ne montre pas de gain de bout en bout sur HotpotQA : un résultat nul ne réfute pas l'approche sur des documents métier. Corpus restreint aux paragraphes des questions échantillonnées.",
+   "jeux_explores": [
+    {
+     "nom": "Mvanypersele/hotpotqa-fr-abstracts",
+     "url": "https://huggingface.co/datasets/Mvanypersele/hotpotqa-fr-abstracts",
+     "acces": "hub_libre",
+     "adequation": "Multi-saut français natif, ~956 questions de test, corpus ~5 400 abstracts.",
+     "decision": "retenu",
+     "raison": "Meilleure puissance statistique et taille de corpus proche de celle visée ; licence cc-by-sa-4.0."
+    },
+    {
+     "nom": "CATIE-AQ/NanoBEIR-fr",
+     "url": "https://huggingface.co/datasets/CATIE-AQ/NanoBEIR-fr",
+     "acces": "hub_libre",
+     "adequation": "Qrels prêts, HotpotQA et FiQA traduits.",
+     "decision": "ecarte",
+     "raison": "50 requêtes par sous-jeu : trop peu pour +5 points ; licence non précisée ; traduction automatique."
+    },
+    {
+     "nom": "vidore/vidore_v3_finance_fr",
+     "url": "https://huggingface.co/datasets/vidore/vidore_v3_finance_fr",
+     "acces": "hub_libre",
+     "adequation": "Rapports financiers français, 1 920 questions, cc-by-4.0.",
+     "decision": "ecarte",
+     "raison": "Qrels au niveau page, peu de multi-documents, chiffres et tableaux mal captés par des triplets ; piste de confirmation ultérieure."
+    },
+    {
+     "nom": "yixuantt/MultiHopRAG",
+     "url": "https://huggingface.co/datasets/yixuantt/MultiHopRAG",
+     "acces": "hub_libre",
+     "adequation": "Jeu de la source, multi-documents.",
+     "decision": "ecarte",
+     "raison": "Anglais, presse, partiellement saturé par la connaissance du LLM."
+    },
+    {
+     "nom": "mteb/BSARDRetrieval",
+     "url": "https://huggingface.co/datasets/mteb/BSARDRetrieval",
+     "acces": "hub_libre",
+     "adequation": "Textes juridiques français, plusieurs articles pertinents.",
+     "decision": "ecarte",
+     "raison": "Licence non commerciale, 22 633 articles : extraction trop longue pour le budget."
+    },
+    {
+     "nom": "ThomasCdnns/qonto-open-qa",
+     "url": "https://huggingface.co/datasets/ThomasCdnns/qonto-open-qa",
+     "acces": "hub_libre",
+     "adequation": "FAQ de support en français.",
+     "decision": "ecarte",
+     "raison": "Une réponse par question, aucun jugement multi-documents, droits sur le contenu incertains."
+    }
+   ]
+  },
+  "metriques": [
+   "recall_at_10",
+   "recall_at_10_both_gold",
+   "mrr_at_10",
+   "query_latency_ms",
+   "extraction_seconds_per_doc",
+   "triplets_per_doc"
+  ],
+  "metrique_principale": "recall_at_10",
+  "sens": "max",
+  "protocole": "Questions du split test échantillonnées ; corpus = union des paragraphes de contexte des questions retenues. Recall@10 au niveau document (part des 2 documents pertinents retrouvés) et variante « les deux retrouvés ». Comparaison appariée par question avec bootstrap (intervalle à 95 %) et test de permutation ; bras : texte seul, texte seul à quota élargi (témoin à tokens égaux), double index. Latence médiane par requête mesurée sur les mêmes requêtes. Échelle réduite : 100 questions et ~500 documents ; échelle complète : 250 questions et ~2 500 documents.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Extracteur Qwen3-0.6B (au lieu de Qwen3-1.7B) et reranker multilingue MiniLM (au lieu de bge-reranker-v2-m3), 100 questions, ~500 documents, 60 tokens générés max. Calcul GPU complet : 2 500 documents × ~300 tokens (entrée + sortie) ≈ 750 k tokens ÷ 700 tokens/s ≈ 18 min, plus embeddings et reranking (~250×2×50 paires, quelques minutes) : tient dans 45 min ; d'où 250 questions et non les 956 du test. Limite : un extracteur de 1,7 Md est bien plus faible que le 27 Md de la source, ce qui sous-estime probablement le gain.",
+  "dependances": [
+   "rank-bm25"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "doc_id",
+     "type": "string",
+     "description": "Identifiant unique du document ou passage"
+    },
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Texte du document (anonymisé)"
+    },
+    {
+     "colonne": "query_id",
+     "type": "string",
+     "description": "Identifiant de la question"
+    },
+    {
+     "colonne": "query",
+     "type": "string",
+     "description": "Question d'un utilisateur"
+    },
+    {
+     "colonne": "relevant_doc_ids",
+     "type": "list[string]",
+     "description": "Identifiants des documents nécessaires à la réponse (au moins 2 pour les questions multi-documents)"
+    },
+    {
+     "colonne": "reference_answer",
+     "type": "string",
+     "description": "Réponse de référence rédigée par un expert"
+    }
+   ],
+   "volume_conseille": "5 000 documents et 200 à 300 questions annotées, dont au moins la moitié nécessitant plusieurs documents.",
+   "metriques_metier": "recall@10 par document, taux de questions dont tous les documents pertinents sont retrouvés, latence de requête, coût d'extraction par document, exactitude de la réponse sur un sous-échantillon relu par des experts.",
+   "garde_fous": "Pas de données personnelles dans les documents indexés ; extraction par un LLM interne uniquement ; relecture humaine d'un échantillon de triplets ; contrôle de la synchronisation de l'index de triplets quand un document change.",
+   "prescriptions": [
+    "Au moins 200 questions annotées, dont 100 multi-documents, pour détecter +5 points avec un test apparié.",
+    "Qrels établis par deux annotateurs indépendants, désaccords arbitrés ; accord mesuré.",
+    "Corpus de 5 000 documents au moins, incluant des distracteurs proches (versions anciennes, produits voisins).",
+    "Questions rédigées par des conseillers ou tirées de requêtes réelles, pas générées à partir des documents.",
+    "Documents anonymisés, texte brut ou markdown propre, un identifiant stable par document.",
+    "Questions de développement (réglages) séparées des questions de test, jamais utilisées pour ajuster le prompt d'extraction.",
+    "Mesurer séparément coût d'extraction et latence en ligne sur le même matériel."
+   ],
+   "preparation": "Extraire d'une base documentaire interne (FAQ, procédures, documents officiels) un corpus d'environ 5 000 documents nettoyés. Faire écrire ou sélectionner des questions réelles par des experts métier, avec les documents nécessaires pour y répondre. Séparer développement et test, et ajouter des documents distracteurs proches."
+  },
+  "duree_estimee_minutes": 180,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "OrdalieTech/Solon-embeddings-base-0.1": {
+    "id": "OrdalieTech/Solon-embeddings-base-0.1",
+    "sha": "d9cfe58bd70941b8642f2b97c5949041dc829d08",
+    "tache": "sentence-similarity",
+    "bibliotheque": "transformers",
+    "parametres": 278043648,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr",
+     "en"
+    ]
+   },
+   "BAAI/bge-reranker-v2-m3": {
+    "id": "BAAI/bge-reranker-v2-m3",
+    "sha": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "tache": "text-classification",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 567755777,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1": {
+    "id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "sha": "1427fd652930e4ba29e8149678df786c240d8825",
+    "tache": "text-ranking",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 117641603,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en",
+     "ar",
+     "zh",
+     "nl",
+     "fr",
+     "de",
+     "hi",
+     "in"
+    ]
+   },
+   "Qwen/Qwen3-1.7B": {
+    "id": "Qwen/Qwen3-1.7B",
+    "sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 2031739904,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "Mvanypersele/hotpotqa-fr-abstracts",
+   "config": "filtered_qwen_v2",
+   "splits": [
+    "train",
+    "validation",
+    "test"
+   ],
+   "licence": "cc-by-sa-4.0",
+   "colonnes": {
+    "_id": "Value",
+    "question": "Value",
+    "answer": "Value",
+    "type": "Value",
+    "level": "Value",
+    "supporting_facts": "List",
+    "context": "List"
+   },
+   "exemple": {
+    "_id": "ec0b9bd1b7c8052f932e30ba",
+    "question": "Quel gouvernement a promulgué la loi introduisant le « Référé pénal environnemental » ?",
+    "answer": "Cresson",
+    "type": "bridge",
+    "level": "hard"
+   },
+   "lignes": {
+    "train": 29080,
+    "validation": 929,
+    "test": 956
+   }
+  },
+  "paquets": {
+   "rank-bm25": {
+    "paquet": "rank-bm25",
+    "derniere_version": "0.2.2",
+    "licence": "Apache2.0",
+    "auteur": "D. Brown",
+    "source": "https://github.com/dorianbrown/rank_bm25"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}

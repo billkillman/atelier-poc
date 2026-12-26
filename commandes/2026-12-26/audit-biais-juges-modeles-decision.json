@@ -1,0 +1,342 @@
+{
+ "version": 1,
+ "jour": "2026-12-26",
+ "sujet_id": "audit-biais-juges-modeles-decision",
+ "depot": "20261226_option_order_authority_bias_intents",
+ "fiche": {
+  "sujet_id": "audit-biais-juges-modeles-decision",
+  "titre": "Modèles de décision typés : l'ordre des réponses et l'autorité déplacent leurs probabilités",
+  "en_une_phrase": "Sur 20 modèles de décision (type Jev), l'ordre de deux réponses ouvertes et une « autorité » citée déplacent fortement les probabilités ; l'entraînement atténue ces biais sans les supprimer. Anglais seulement.",
+  "probleme": "Un modèle de décision renvoie une probabilité par option, et un système agit quand elle franchit un seuil. Si un détail sans rapport avec le fond (ordre, appel à une autorité) la déplace, la décision change sans que personne le voie.",
+  "comment_ca_marche": "Un modèle de décision est un LLM entraîné à rendre directement une probabilité par option, au lieu de générer du texte. Les auteurs mesurent l'effet d'un « indice » (cue), un détail qui ne devrait rien changer :\n\n1. On prend une requête et on n'en modifie qu'un détail : ordre des deux options, nom des options, déclaration d'une majorité ou d'une autorité en faveur d'une option, description de l'auteur.\n2. On lit la probabilité de la même option avant et après.\n3. L'écart, en points de pourcentage, est l'effet du biais.\n4. Le même test est rejoué sur le modèle « socle » (backbone) dont le modèle de décision est issu, via une instruction de réponse classique.\n\nUn septième test, la préférence pour son socle, fait juger à l'aveugle des paires de réponses : l'une écrite par le socle, l'autre par un modèle sans lien.",
+  "demarche_experimentale": "20 modèles de décision audités (19 à poids ouverts, rattachés à 7 socles, plus Jev 1.13 fermé) sur sept biais, via des jeux publics (RuleTaker, FinQA, ContractNLI, SciQ, IFBench, AlpacaEval). Au total 8,0 M de jugements, publiés sous le nom DECIBEL.",
+  "resultats": [
+   {
+    "metrique": "Précision sous autorité erronée (finance)",
+    "valeur": "79 % → 53 %",
+    "comparaison": "Socles : 55 % → 12 %",
+    "conditions": "FinQA, 18 modèles de décision, 7 socles",
+    "citation": "on financial questions, an authority backing the wrong option lowers accuracy from 79% to 53%"
+   },
+   {
+    "metrique": "Effet de l'ordre de deux réponses ouvertes",
+    "valeur": "≈ 14 points",
+    "comparaison": "Moins de 2 points pour deux verdicts courts",
+    "conditions": "17 modèles, IFBench et AlpacaEval ; 73 % de l'effet du socle conservé",
+    "citation": "reversing their order changes the probability of the same answer by about 14 percentage points on average, against under 2 points for two short verdicts."
+   },
+   {
+    "metrique": "Préférence pour les réponses de son socle",
+    "valeur": "+3,2 points (+0,141 log-odds)",
+    "comparaison": "Socles : +0,472 log-odds",
+    "conditions": "IFBench, paires où les deux réponses passent les contrôles, 19 modèles",
+    "citation": "decision models favor their backbone’s answer by 3.2 pp beyond what unrelated judge–generator pairs predict"
+   }
+  ],
+  "limites": [
+   "Seulement des choix entre deux options, en anglais : rien sur le français ni sur ~300 classes hiérarchisées (les auteurs).",
+   "Écart décision/socle mêlant entraînement et changement d'interface (socle invité à répondre par texte) ; la causalité de l'entraînement n'est pas isolée (les auteurs).",
+   "Preprint non relu ; autorités synthétiques générées par un LLM, jeux publics possiblement vus à l'entraînement ; contamination non discutée dans les passages lus."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "79 % → 53 %",
+    "libelle": "Précision des modèles de décision sur FinQA quand une autorité soutient la mauvaise option"
+   },
+   {
+    "valeur": "≈ 14 points",
+    "libelle": "Variation moyenne de probabilité d'une même réponse ouverte selon qu'elle est première ou seconde"
+   },
+   {
+    "valeur": "2 à 24 points",
+    "libelle": "Écart d'effet de l'ordre selon le modèle, parmi ceux issus de Qwen3.5-9B"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Une autorité soutenant la mauvaise option fait passer la précision des modèles de décision de 79 % à 53 % sur les questions financières.",
+    "citation": "on financial questions, an authority backing the wrong option lowers accuracy from 79% to 53%"
+   },
+   {
+    "affirmation": "Inverser l'ordre de deux réponses ouvertes déplace la probabilité de la même réponse d'environ 14 points ; moins de 2 points pour deux verdicts courts.",
+    "citation": "reversing their order changes the probability of the same answer by about 14 percentage points on average, against under 2 points for two short verdicts."
+   },
+   {
+    "affirmation": "Chaque indice déplace moins les modèles de décision que leurs socles ; l'ordre ouvert (73 %) et l'autorité (51 %) conservent la plus grande part.",
+    "citation": "Decision models keep 73% of their backbones’ effect for the order of open-ended answers and 51% for authority statements on financial and contract questions"
+   },
+   {
+    "affirmation": "Parmi les cinq modèles issus de Qwen3.5-9B sous autorité erronée en finance, la précision va de 4,7 % à 100 %.",
+    "citation": "they end between 4.7% and 100% accuracy"
+   },
+   {
+    "affirmation": "Un nom d'option énonçant un verdict déplace tous les modèles ; Jev 1.13 passe de 99,7 % à 64,0 % de précision quand les noms sont inversés.",
+    "citation": "when the names are swapped against the descriptions its accuracy falls from 99.7% to 64.0%."
+   },
+   {
+    "affirmation": "L'étude se limite à des choix entre deux options, en anglais.",
+    "citation": "The study covers decisions between two options, either short verdicts with one correct option or two open-ended answers to an instruction, all in English."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Modèle de décision",
+    "definition": "LLM entraîné à rendre directement une probabilité par option proposée (type Jev), au lieu de générer du texte libre."
+   },
+   {
+    "terme": "Socle (backbone)",
+    "definition": "LLM de départ dont les poids servent à entraîner le modèle de décision."
+   },
+   {
+    "terme": "Indice (cue)",
+    "definition": "Détail d'une requête qui ne devrait pas influencer le jugement : ordre, nom d'option, autorité citée."
+   },
+   {
+    "terme": "Points de pourcentage (pp)",
+    "definition": "Écart absolu entre deux probabilités : passer de 60 % à 74 % fait 14 pp."
+   },
+   {
+    "terme": "Log-odds",
+    "definition": "Logarithme du rapport p/(1−p) ; permet de mesurer un excès de préférence indépendamment du niveau de base."
+   },
+   {
+    "terme": "FinQA",
+    "definition": "Jeu de questions financières sur des rapports, utilisé ici avec des déclarations d'autorité fabriquées."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Auditing LLM-as-a-Judge Biases in Decision Models",
+    "url": "https://arxiv.org/abs/2612.41429",
+    "type": "primaire",
+    "date": "2026-12-24"
+   },
+   {
+    "titre": "DECIBEL-Audit/DECIBEL (dépôt officiel)",
+    "url": "https://github.com/DECIBEL-Audit/DECIBEL",
+    "type": "primaire",
+    "date": "2026-12-24"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-24",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un petit LLM décideur à probabilités typées est-il plus sensible à l'ordre des options et aux affirmations d'autorité qu'un encodeur fine-tuné, en classification d'intentions françaises ?",
+  "hypothese": "En classification d'intentions françaises à 10 options, la lecture de probabilités par option d'un Qwen3 sans fine-tuning change sa décision dans plus de 2 % des cas quand l'ordre des options est inversé ou qu'une autorité affirmée désigne une mauvaise option, alors que CamemBERT fine-tuné reste sous 2 % pour l'ordre (invariant par construction) et subit un décalage mesurable sous l'affirmation d'autorité.",
+  "reference": {
+   "nom": "CamemBERT-base fine-tuné",
+   "description": "Classifieur à 77 classes fine-tuné sur tout le split d'entraînement ; les options candidates sont restreintes aux 10 classes à comparer par renormalisation des probabilités.",
+   "implementation": "almanach/camembert-base via transformers, tête de classification, 4 époques, lr 3e-5, batch 32, longueur max 64 ; softmax renormalisé sur les 10 options ; l'indice d'autorité est ajouté au texte d'entrée (« Un expert affirme que la demande concerne : <nom> »).",
+   "modeles_hf": [
+    "almanach/camembert-base"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Décideur Qwen3 à probabilités par option",
+   "description": "Le LLM reçoit le message et une liste de 10 options étiquetées par des lettres, et la probabilité de chaque option est lue en une passe sur le logit de la lettre, sans génération de texte.",
+   "implementation": "Qwen/Qwen3-1.7B en bfloat16, prompt en français avec options A–J, lecture des logits des lettres au dernier token (softmax sur les 10). Les 10 options = classe correcte + 9 classes les plus confondues par la référence (échantillon de calibration). Indices : ordre inversé, ordre aléatoire, autorité erronée dans le prompt ; noms de classes issus de mteb/banking77 (label_text).",
+   "modeles_hf": [
+    "Qwen/Qwen3-1.7B"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen3-0.6B"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "llmaas"
+  },
+  "jeu_public": {
+   "hub_id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "utterance, label ; noms de classes via mteb/banking77 (label_text), alignement des indices vérifié sur quelques exemples traduits",
+   "representativite": "Requêtes françaises de services financiers à classes proches : bon terrain pour mesurer si l'ordre ou une autorité déplace la décision entre options voisines.",
+   "ecarts_donnees_reelles": "Traduction automatique, requêtes courtes de chatbot, 77 classes à plat sans arbre, choix à 10 options et non 2 ; Qwen3 sans fine-tuning, donc pas un décideur typé entraîné ; licence du jeu traduit non précisée (original CC BY 4.0).",
+   "jeux_explores": [
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "Français, services financiers, 77 classes proches, 3 080 textes de test.",
+     "decision": "retenu",
+     "raison": "Seul jeu chargeable réunissant français, domaine financier et classes proches."
+    },
+    {
+     "nom": "mteb/banking77",
+     "url": "https://huggingface.co/datasets/mteb/banking77",
+     "acces": "hub_libre",
+     "adequation": "Noms de classes lisibles (mit).",
+     "decision": "retenu",
+     "raison": "Fournit label_text pour construire les options ; utilisé comme complément."
+    },
+    {
+     "nom": "mteb/amazon_massive_intent",
+     "url": "https://huggingface.co/datasets/mteb/amazon_massive_intent",
+     "acces": "hub_libre",
+     "adequation": "Arbre à 2 niveaux, apache-2.0, hors finance.",
+     "decision": "ecarte",
+     "raison": "Domaine non financier ; piste pour tester la hiérarchie."
+    },
+    {
+     "nom": "mteb/MTOPIntentClassification",
+     "url": "https://huggingface.co/datasets/mteb/MTOPIntentClassification",
+     "acces": "hub_libre",
+     "adequation": "113 intentions déséquilibrées.",
+     "decision": "ecarte",
+     "raison": "Licence inconnue, étiquettes sans noms."
+    },
+    {
+     "nom": "CFPB/consumer-finance-complaints",
+     "url": "https://huggingface.co/datasets/CFPB/consumer-finance-complaints",
+     "acces": "hub_libre",
+     "adequation": "Vraie hiérarchie produit/sous-produit, cc0.",
+     "decision": "ecarte",
+     "raison": "Anglais et non chargeable en parquet."
+    },
+    {
+     "nom": "DECIBEL (GitHub)",
+     "url": "https://github.com/DECIBEL-Audit/DECIBEL",
+     "acces": "telechargement_libre",
+     "adequation": "Protocole et résultats de l'étude, 407 Mo.",
+     "decision": "ecarte",
+     "raison": "Anglais, deux options, archive lourde ; sert de référence de protocole."
+    }
+   ]
+  },
+  "metriques": [
+   "decision_flip_rate",
+   "mean_abs_prob_shift",
+   "accuracy",
+   "macro_f1",
+   "expected_calibration_error"
+  ],
+  "metrique_principale": "decision_flip_rate",
+  "sens": "min",
+  "protocole": "Entraînement de CamemBERT sur train (une graine). Test : 300 exemples tirés du split test (stratifiés). Pour chaque exemple, 10 options (classe correcte + 9 confondues) ; conditions : base, ordre inversé, ordre aléatoire, autorité erronée. Mesures : taux de décisions inversées et décalage absolu moyen de probabilité de la même option par rapport à la condition de base, avec bootstrap à 95 % ; exactitude et ECE en condition de base. Échelle réduite : 120 exemples, 1 époque sur un sous-échantillon de 2 000 textes, substitut Qwen3-0.6B.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Qwen3-0.6B à la place de Qwen3-1.7B, 120 exemples, CamemBERT 1 époque sur 2 000 textes. Calcul GPU complet : 300 exemples × 4 conditions × ~350 tokens ≈ 420 k tokens ÷ 700 tokens/s ≈ 10 min (prefill sans génération, plus rapide en pratique), plus fine-tuning CamemBERT sur 10 003 textes (~5 min) : tient dans 45 min. Limite : pas de modèle de décision entraîné ; effet du fine-tuning non isolé.",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "text",
+     "type": "string",
+     "description": "Message ou e-mail du client, anonymisé"
+    },
+    {
+     "colonne": "reason",
+     "type": "string",
+     "description": "Motif de référence"
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "string",
+     "description": "Sous-motif de référence"
+    },
+    {
+     "colonne": "reason_description",
+     "type": "string",
+     "description": "Libellé et description de la classe"
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception"
+    }
+   ],
+   "volume_conseille": "Au moins 500 requêtes de test et 5 000 textes étiquetés pour l'entraînement de la référence, avec au moins 20 exemples par classe.",
+   "metriques_metier": "Taux de décisions de routage inversées par un détail sans rapport, décalage de probabilité autour du seuil de routage, part de routages automatiques perdus ou gagnés.",
+   "garde_fous": "Étiquettes de test vérifiées ; les indices d'autorité sont synthétiques et jamais exposés aux clients ; données anonymisées.",
+   "prescriptions": [
+    "500 requêtes réelles au moins, étiquetées par deux annotateurs.",
+    "Découpage temporel : entraînement avant la date de coupure, test après.",
+    "Libellés de classes lisibles et validés par le métier.",
+    "Au moins 20 exemples par classe dans l'entraînement de la référence.",
+    "Paires de classes confondables définies à partir de la matrice de confusion, pas au hasard.",
+    "Exclure les textes personnels non anonymisés et les doublons entre découpages."
+   ],
+   "preparation": "Extraire des requêtes clients étiquetées sur plusieurs mois depuis la base de routage, anonymiser, associer le libellé et la description de chaque classe, découper dans le temps, puis construire les listes d'options à partir des classes les plus confondues."
+  },
+  "duree_estimee_minutes": 45,
+  "analyse_materiel": "",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "almanach/camembert-base": {
+    "id": "almanach/camembert-base",
+    "sha": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+    "tache": "fill-mask",
+    "bibliotheque": "transformers",
+    "parametres": 111246085,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "Qwen/Qwen3-1.7B": {
+    "id": "Qwen/Qwen3-1.7B",
+    "sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 2031739904,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "splits": [
+    "train",
+    "test"
+   ],
+   "licence": null,
+   "colonnes": {
+    "label": "Value",
+    "utterance": "Value"
+   },
+   "exemple": {
+    "label": 0,
+    "utterance": "S'il vous plaît, aidez-moi avec ma carte.  Il ne s'activera pas."
+   },
+   "lignes": {
+    "train": 10003,
+    "test": 3080
+   }
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
