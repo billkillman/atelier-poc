@@ -5,11 +5,11 @@
  "depot": "20261227_typed_decision_model_camembert_banking77",
  "titre": "Un modèle de décision typé ouvert (Beveridge-Large-C, anglais) rivalise-t-il avec un CamemBERT fine-tuné sur 77 intentions proches en français, en précision, calibration et part de décisions automatisables ?",
  "debut": "2026-12-27T02:00:06Z",
- "maj": "2026-12-27T02:14:41Z",
+ "maj": "2026-12-27T02:19:03Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 1 : correction du notebook (il ne respecte pas les règles de l'atelier (contrôle avant exécution))",
- "iteration": 1,
+ "detail": "itération 2 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
+ "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
  "etapes": [
@@ -57,6 +57,6 @@
   }
  ],
  "progression": 0.172,
- "estimation_fin": "2026-12-27T04:14:41Z",
+ "estimation_fin": "2026-12-27T04:40:41Z",
  "resultat": null
 }
