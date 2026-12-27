@@ -2,6 +2,34 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-27",
+   "sujet_id": "beveridge-decision-ouvert-bev",
+   "depot": "20261227_typed_decision_model_camembert_banking77",
+   "titre": "Un modèle de décision typé ouvert (Beveridge-Large-C, anglais) rivalise-t-il avec un CamemBERT fine-tuné sur 77 intentions proches en français, en précision, calibration et part de décisions automatisables ?",
+   "statut": "echec",
+   "iterations": 3,
+   "raison": "la phase publique a échoué",
+   "cause": "methode",
+   "duree_minutes": 30.2,
+   "consommation": {
+    "claude:poc_code:beveridge-decision-ouvert-bev": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 874.8,
+     "cout_equivalent_usd": 3.1258,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:beveridge-decision-ouvert-bev": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 574.3,
+     "cout_equivalent_usd": 2.501,
+     "recherches_web": 0
+    }
+   },
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-26",
    "sujet_id": "graphrag-sans-base-graphe-elasticsearch",
    "depot": "20261226_dual_index_triplets_french_retrieval",
