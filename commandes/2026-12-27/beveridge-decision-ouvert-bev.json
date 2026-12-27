@@ -1,0 +1,347 @@
+{
+ "version": 1,
+ "jour": "2026-12-27",
+ "sujet_id": "beveridge-decision-ouvert-bev",
+ "depot": "20261227_typed_decision_model_camembert_banking77",
+ "fiche": {
+  "sujet_id": "beveridge-decision-ouvert-bev",
+  "titre": "Beveridge : un encodeur ouvert de 0,4 Md rend des probabilités calibrées, mais en anglais seulement",
+  "en_une_phrase": "Équivalent ouvert (Apache 2.0) de Jev : un encodeur de 0,4 Md bat des LLM géants sur des documents d'exploitation générés, mais reste faible sur Banking77, sans test en français.",
+  "probleme": "Les LLM utilisés comme classifieurs sont lents (4 à 7 s par décision via API), leur texte libre doit être analysé, et leurs confiances déclarées ne correspondent pas à leur taux de réussite. Il manque un modèle ouvert qui rend directement une probabilité fiable par option.",
+  "comment_ca_marche": "Le modèle reçoit un document et jusqu'à 15 questions typées : oui/non, choix parmi des options décrites, ou niveau sur une échelle. Il ne génère aucun texte.\n\n1. Un analyseur déterministe repère montants, dates et nombres. Il les ajoute comme valeurs numériques aux représentations des mots du texte.\n2. Un moteur de règles, sans paramètre appris, calcule des faits exacts : comparaisons, sommes, comptages.\n3. L'encodeur ModernBERT-large (un modèle de type BERT récent, 28 couches) lit questions, options et document en une seule passe.\n4. Un petit réseau de 3,5 M de paramètres choisit les faits utiles et sort une probabilité par option, recalibrée par un paramètre de « température » ajusté après l'entraînement.",
+  "demarche_experimentale": "Comparaison sur 19 jeux de test retenus à part, avec les mêmes requêtes pour tous, contre Jev (API commerciale) et cinq LLM (31 à 675 Md) interrogés sans raisonnement. Trois jeux sont générés par les auteurs ; les autres sont publics.",
+  "resultats": [
+   {
+    "metrique": "Précision, Beveridge-Bench (2 700 documents générés, 5 700 questions) : plus haut = mieux",
+    "valeur": "93,0 %",
+    "comparaison": "gpt-oss 120B 91,1 % ; Jev 87,9 % ; Pro-C 91,9 %",
+    "conditions": "Large-C 0,4 Md, jeu généré par les auteurs, anglais",
+    "citation": "Beveridge-Bench | 93.0 | 91.9 | 87.9 | 83.7 | 74.6 | 91.1 | 88.9 | 70.6"
+   },
+   {
+    "metrique": "Part des décisions automatisables à 95 % de précision",
+    "valeur": "76 %",
+    "comparaison": "Jev 59 % ; Beveridge-Pro-C 69 % ; cinq LLM 0 %",
+    "conditions": "10 238 réponses par système ; confiances égales traitées ensemble",
+    "citation": "Beveridge-Large-C | 76% | 93% | 87.0"
+   },
+   {
+    "metrique": "Précision sur Banking77, intentions internes : plus haut = mieux",
+    "valeur": "63,6 %",
+    "comparaison": "Jev 79,2 % ; gpt-oss 120B 81,0 % ; Pro-C 70,6 %",
+    "conditions": "500 questions, anglais, Large-C",
+    "citation": "Banking77 | 63.6 | 70.6 | 79.2 | 75.8 | 71.2 | 81.0 | 78.8 | 69.2"
+   }
+  ],
+  "limites": [
+   "Auto-rapporté, sans reproduction indépendante : les trois jeux où Large-C gagne sont en partie générés par les auteurs, et les LLM sont testés zero-shot avec un seul format de prompt (auteurs).",
+   "Anglais seul, entrées tronquées à 4 096 tokens, 6 à 15 questions non testées (auteurs). Aucun test en français ni sur les 300 classes hiérarchisées.",
+   "Les ablations montrent que le cœur récursif n'apporte rien mesurable, et que les faits exacts portent le gain : l'avantage vient surtout des documents chiffrés, pas du texte général."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "93,0 %",
+    "libelle": "précision de Beveridge-Large-C (0,4 Md) sur le banc maison, contre 91,1 % pour le meilleur LLM testé"
+   },
+   {
+    "valeur": "76 %",
+    "libelle": "décisions automatisables à 95 % de précision, contre 0 % pour les cinq LLM généralistes"
+   },
+   {
+    "valeur": "63,6 %",
+    "libelle": "précision sur Banking77 (77 intentions internes), contre 79,2 % pour Jev"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Beveridge-Large-C a 398 M de paramètres : 3,5 M de réseau de décision ajoutés à ModernBERT-large.",
+    "citation": "Beveridge-Large-C (398M parameters) adds a 3.5M-parameter decision network to ModernBERT-large"
+   },
+   {
+    "affirmation": "Large-C atteint 93,0 % sur le banc des auteurs, contre 91,1 % pour le meilleur des cinq LLM.",
+    "citation": "the 0.4B model reaches 93.0% on our operations-document benchmark against 91.1% for the best of five general LLMs (31B–675B)"
+   },
+   {
+    "affirmation": "Large-C automatise 76 % des décisions à 95 % de précision, aucun LLM testé n'en automatise.",
+    "citation": "it can hand over 76% of decisions automatically at 95% accuracy, where no general LLM we tested can hand over any."
+   },
+   {
+    "affirmation": "Le cœur récursif n'apporte aucun gain mesurable.",
+    "citation": "with one step instead of three, accuracy is unchanged on all three tests (to one decimal)"
+   },
+   {
+    "affirmation": "Les modèles sont limités à l'anglais et à 4 096 tokens.",
+    "citation": "Scope: English only; inputs beyond 4,096 tokens are truncated; no images."
+   },
+   {
+    "affirmation": "Poids et code sont sous Apache-2.0 ; les données d'entraînement ne sont pas publiées.",
+    "citation": "Weights and inference code are released under Apache-2.0."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "System One",
+    "definition": "Modèle qui répond vite, en une passe, sans raisonner ni écrire de texte, par analogie avec la pensée rapide et automatique."
+   },
+   {
+    "terme": "ECE",
+    "definition": "Erreur de calibration attendue : écart moyen entre confiance annoncée et taux de réussite réel. Plus bas = mieux."
+   },
+   {
+    "terme": "Calibration",
+    "definition": "Propriété d'un modèle dont les probabilités correspondent à la fréquence réelle de réussite : 80 % de confiance signifie environ 80 % de bonnes réponses."
+   },
+   {
+    "terme": "ModernBERT",
+    "definition": "Encodeur de type BERT récent, à contexte long, qui lit un texte pour en produire des représentations numériques."
+   },
+   {
+    "terme": "LoRA",
+    "definition": "Méthode de fine-tuning qui n'entraîne qu'un petit adaptateur ajouté au modèle gelé."
+   },
+   {
+    "terme": "Jev",
+    "definition": "Modèle de décision typé commercial de TypeSafe AI, accessible par API, référence de comparaison de l'article."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Beveridge: Open Weight System One Decision Models with Calibrated Probabilities",
+    "url": "https://arxiv.org/pdf/2611.18655",
+    "type": "primaire",
+    "date": "2026-10"
+   }
+  ]
+ },
+ "plan": {
+  "titre": "Un modèle de décision typé ouvert (Beveridge-Large-C, anglais) rivalise-t-il avec un CamemBERT fine-tuné sur 77 intentions proches en français, en précision, calibration et part de décisions automatisables ?",
+  "hypothese": "Sur Banking77 traduit en français, Beveridge-Large-C utilisé sans entraînement (77 options décrites) reste sous 70 % d'accuracy (63,6 % publié en anglais) et sous un CamemBERT-base fine-tuné avec 20 exemples par classe (accuracy ≥ 80 %). Sa calibration (ECE ≤ 0,05) doit être meilleure ou égale à celle du classifieur recalibré par température, et sa part de décisions à 95 % de précision est mesurée contre celle de ce classifieur.",
+  "reference": {
+   "nom": "CamemBERT-base fine-tuné",
+   "description": "Classifieur à tête linéaire sur CamemBERT-base, fine-tuné avec 5 et 20 exemples par classe puis sur tout l'entraînement, calibré par température.",
+   "implementation": "transformers AutoModelForSequenceClassification (almanach/camembert-base), 77 sorties, lr 3e-5, batch 32, 5 époques (3 en dessous de 20 par classe), longueur max 64 ; température ajustée en minimisant la NLL sur une part de train mise de côté.",
+   "modeles_hf": [
+    "almanach/camembert-base"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "pytorch_tensorflow",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Beveridge-Large-C (décision typée, sans entraînement)",
+   "description": "Encodeur ModernBERT-large avec réseau de décision : une question à choix parmi 77 options décrites renvoie une probabilité calibrée par option, sans génération de texte. Poids utilisés tels quels.",
+   "implementation": "Paquet PyPI bev-decisions (publié par l'auteur du modèle), bev.load('sathiskumarjothi0/Beveridge-Large-C'), model.decide_batch avec une question « choice » dont les options sont les noms de classes de mteb/banking77 (mis en forme lisible) ; textes français tels quels. Contrôle de reproduction sur les textes anglais de mteb/banking77. Si le nombre d'options dépasse la limite du modèle, repli en deux étapes (≤15 familles par k-means sur embeddings des noms, puis choix dans la famille), signalé dans le notebook. Probabilité = probabilities de l'option choisie ; bev.gate pour le seuil.",
+   "modeles_hf": [
+    "sathiskumarjothi0/Beveridge-Large-C"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "utterance, label (noms de classes via mteb/banking77 : label_text, ordre supposé identique, vérifié par concordance d'effectifs)",
+   "representativite": "Seul banc français chargeable à classes nombreuses, proches et du domaine financier ; permet de comparer à un classifieur supervisé aux mêmes exemples et de mesurer calibration et précision à seuil, même sans hiérarchie.",
+   "ecarts_donnees_reelles": "Traduction automatique, 77 classes au lieu de ~300, étiquette plate (aucune hiérarchie motif/sous-motif), requêtes très courtes, ni e-mails ni pièces jointes, classes équilibrées, licence de la traduction non précisée ; Beveridge est anglais seul, donc le résultat mesure aussi la robustesse au français.",
+   "jeux_explores": [
+    {
+     "nom": "DeepPavlov/banking77_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/banking77_fr",
+     "acces": "hub_libre",
+     "adequation": "77 intentions financières proches en français, 10 003 train / 3 080 test.",
+     "decision": "retenu",
+     "raison": "Meilleur banc français proche du cas d'usage ; pas de split validation, découpé depuis train."
+    },
+    {
+     "nom": "mteb/banking77",
+     "url": "https://huggingface.co/datasets/mteb/banking77",
+     "acces": "hub_libre",
+     "adequation": "Version anglaise avec noms de classes ; contrôle de reproduction du 63,6 % publié.",
+     "decision": "retenu",
+     "raison": "Fournit les libellés des options et le contrôle de reproduction (usage secondaire)."
+    },
+    {
+     "nom": "Mouwiya/cfpb-consumer-complaints",
+     "url": "https://huggingface.co/datasets/Mouwiya/cfpb-consumer-complaints",
+     "acces": "hub_libre",
+     "adequation": "Réclamations financières à deux niveaux, déséquilibrées.",
+     "decision": "ecarte",
+     "raison": "Anglais, 16 M de lignes à filtrer, textes longs : hors budget ; à réserver à un test de cohérence hiérarchique ultérieur."
+    },
+    {
+     "nom": "DeepPavlov/clinc150_fr",
+     "url": "https://huggingface.co/datasets/DeepPavlov/clinc150_fr",
+     "acces": "hub_libre",
+     "adequation": "150 intentions en français.",
+     "decision": "ecarte",
+     "raison": "Classes plus distinctes que proches, domaines non fournis, traduction."
+    },
+    {
+     "nom": "mteb/amazon_massive_intent",
+     "url": "https://huggingface.co/datasets/mteb/amazon_massive_intent",
+     "acces": "hub_libre",
+     "adequation": "Arbre scénario → intention en français, 60 classes.",
+     "decision": "ecarte",
+     "raison": "Hors domaine financier ; utile plus tard pour la cohérence parent/enfant."
+    },
+    {
+     "nom": "cassandra-themis/QR-AN",
+     "url": "https://huggingface.co/datasets/cassandra-themis/QR-AN",
+     "acces": "hub_libre",
+     "adequation": "Texte administratif français à nombreux thèmes.",
+     "decision": "ecarte",
+     "raison": "Domaine parlementaire, étiquette plate, textes longs."
+    },
+    {
+     "nom": "Muennighoff/multi_eurlex",
+     "url": "https://huggingface.co/datasets/Muennighoff/multi_eurlex",
+     "acces": "telechargement_libre",
+     "adequation": "Hiérarchie EUROVOC à 3 niveaux en français.",
+     "decision": "ecarte",
+     "raison": "Jeu à script, multi-étiquettes, documents très longs."
+    }
+   ]
+  },
+  "metriques": [
+   "accuracy",
+   "macro_f1",
+   "expected_calibration_error",
+   "auto_rate_at_95_precision",
+   "precision_at_confidence_0_8",
+   "inference_ms_per_example"
+  ],
+  "metrique_principale": "macro_f1",
+  "sens": "max",
+  "protocole": "Évaluation sur le split test de DeepPavlov/banking77_fr : échantillon stratifié fixe de 1 000 requêtes à l'échelle complète (200 en réduit), commun aux deux approches. Entraînement sur le split train (10 003 requêtes) : budgets de 5 et 20 exemples par classe tirés du train, plus train complet ; 10 % du train sont mis de côté pour calibrer la température et les seuils (le jeu n'a pas de split validation). Beveridge : une passe sans entraînement, options en anglais, texte français ; contrôle sur le texte anglais de mteb/banking77 (accuracy attendue ~63,6 %). Mesures : accuracy, macro-F1, ECE (15 intervalles), part de décisions automatisables à 95 % de précision (seuil choisi sur la part de calibration, appliqué au test). Intervalles de confiance par bootstrap (1 000 rééchantillons). Courbe de macro-F1 selon les exemples par classe, Beveridge en ligne horizontale.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "Échelle réduite : 200 requêtes de test, budgets de 5 et 20 par classe seulement avec 1 époque et longueur max 48, pas de train complet ; mêmes modèles (Beveridge 0,4 Md et CamemBERT-base 0,11 Md tiennent sur CPU). Coût GPU complet : CamemBERT 3 entraînements ≈ (385 + 1 540 + 9 000 exemples) × 5 époques ≈ 55 000 passes courtes de ~25 tokens, quelques minutes sur T4 ; Beveridge 1 000 FR + 1 000 EN requêtes de ~40 tokens plus 77 options (~600 tokens par passe) ≈ 1,2 M tokens, ~10 minutes à débit T4 conservateur ; total sous 30 min.",
+  "dependances": [
+   "bev-decisions"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "text",
+     "type": "str",
+     "description": "Texte du message ou de l'e-mail, anonymisé"
+    },
+    {
+     "colonne": "reason",
+     "type": "str",
+     "description": "Motif (niveau 1) validé"
+    },
+    {
+     "colonne": "sub_reason",
+     "type": "str",
+     "description": "Sous-motif (niveau 2) validé"
+    },
+    {
+     "colonne": "reason_description",
+     "type": "str",
+     "description": "Libellé ou description lisible du motif, utilisé comme option"
+    },
+    {
+     "colonne": "sub_reason_description",
+     "type": "str",
+     "description": "Description lisible du sous-motif"
+    },
+    {
+     "colonne": "received_at",
+     "type": "datetime",
+     "description": "Date de réception, pour le découpage temporel"
+    }
+   ],
+   "volume_conseille": "10 000 à 30 000 textes étiquetés, au moins 30 par sous-motif pour les classes évaluées ; test d'au moins 20 textes par sous-motif.",
+   "metriques_metier": "Macro-F1 au niveau sous-motif, cohérence motif/sous-motif (taux de paires valides), part de messages routés automatiquement à 95 % de précision, erreur de calibration, latence par message.",
+   "garde_fous": "Beveridge n'est testé qu'en anglais : le résultat sur du français ne se généralise pas. Pas de décision automatique réelle ; mesure hors ligne seulement. Supprimer toute donnée personnelle avant extraction.",
+   "prescriptions": [
+    "Au moins 30 textes étiquetés par sous-motif pour l'évaluation, avec les classes rares reportées à part.",
+    "Étiquettes validées par deux annotateurs sur un échantillon, avec accord inter-annotateurs (kappa) rapporté.",
+    "Découpage temporel : entraînement et calibration sur la période ancienne, test sur les derniers mois.",
+    "Fournir pour chaque motif et sous-motif une description d'une phrase, dans la langue des textes et en anglais, car Beveridge exploite les options décrites.",
+    "Textes de moins de 4 096 tokens ; e-mails nettoyés des signatures et des citations.",
+    "Anonymisation des noms, IBAN, numéros de carte et adresses avant sortie de l'environnement source ; exclure les pièces jointes.",
+    "Préciser si la taxonomie a changé durant la période et exclure les libellés obsolètes."
+   ],
+   "preparation": "Extraire les messages entrants des canaux écrits sur 6 à 12 mois avec leur motif et sous-motif validés, joindre les descriptions de classes de la taxonomie, filtrer les textes vides ou trop longs, dédoublonner, puis échantillonner en stratifiant par sous-motif en conservant les classes rares."
+  },
+  "duree_estimee_minutes": 90,
+  "analyse_materiel": "Un entraînement PyTorch de CamemBERT sur 10 000 exemples et l'inférence d'un modèle de 0,4 Md sur 2 000 requêtes avec 77 options dépassent les 20 minutes sur 2 cœurs : GPU T4 nécessaire.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "almanach/camembert-base": {
+    "id": "almanach/camembert-base",
+    "sha": "a75967561c78f2aa81cc41045378d3b4ee25af9e",
+    "tache": "fill-mask",
+    "bibliotheque": "transformers",
+    "parametres": 111246085,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   },
+   "sathiskumarjothi0/Beveridge-Large-C": {
+    "id": "sathiskumarjothi0/Beveridge-Large-C",
+    "sha": "7cb0d24cce8572b8803a738c083b2419cdc40a8a",
+    "tache": "text-classification",
+    "bibliotheque": "bev-decisions",
+    "parametres": 398229261,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "DeepPavlov/banking77_fr",
+   "config": "default",
+   "splits": [
+    "train",
+    "test"
+   ],
+   "licence": null,
+   "colonnes": {
+    "label": "Value",
+    "utterance": "Value"
+   },
+   "exemple": {
+    "label": 0,
+    "utterance": "S'il vous plaît, aidez-moi avec ma carte.  Il ne s'activera pas."
+   },
+   "lignes": {
+    "train": 10003,
+    "test": 3080
+   }
+  },
+  "paquets": {
+   "bev-decisions": {
+    "paquet": "bev-decisions",
+    "derniere_version": "0.2.5",
+    "licence": "",
+    "auteur": "Dr. Sathiskumar JOTHI",
+    "source": "https://bev.sjothi.com"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
