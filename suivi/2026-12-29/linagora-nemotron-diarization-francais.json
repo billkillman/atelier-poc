@@ -5,10 +5,10 @@
  "depot": "20261229_nemotron_diarization_telephone_french",
  "titre": "Un modèle de diarisation en flux ouvert de ~100 M de paramètres (Nemotron 3) bat-il une chaîne VAD + ECAPA + clustering sur des appels français à 8 kHz ?",
  "debut": "2026-12-29T02:03:43Z",
- "maj": "2026-12-29T02:28:56Z",
+ "maj": "2026-12-29T02:29:32Z",
  "statut": "en_cours",
- "etape": "essai",
- "detail": "itération 3 : phase privée sur données factices, contre le faux service",
+ "etape": "revue_prealable",
+ "detail": "relecture de la méthode sur l'échelle réduite",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -23,15 +23,15 @@
   {
    "code": "essai",
    "libelle": "Exécution à échelle réduite",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-29T02:14:34Z",
-   "fin": null
+   "fin": "2026-12-29T02:29:32Z"
   },
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-29T02:29:32Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.315,
- "estimation_fin": "2026-12-29T03:54:34Z",
+ "progression": 0.824,
+ "estimation_fin": "2026-12-29T02:51:32Z",
  "resultat": null
 }
