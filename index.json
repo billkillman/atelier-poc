@@ -2,6 +2,83 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-29",
+   "sujet_id": "linagora-nemotron-diarization-francais",
+   "depot": "20261229_nemotron_diarization_telephone_french",
+   "titre": "Un modèle de diarisation en flux ouvert de ~100 M de paramètres (Nemotron 3) bat-il une chaîne VAD + ECAPA + clustering sur des appels français à 8 kHz ?",
+   "statut": "valide",
+   "niveau_sandbox": "complet",
+   "echelle": "complete",
+   "materiel": "CPU, 4 cœurs",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "cpu",
+    "raison_materiel": "Nemotron fait ~100 M de paramètres et la référence ECAPA ~20 M : inférence seule, 51 appels de 3 minutes (≈2,5 h d'audio) à un RTF CPU attendu de 0,03 à 0,08, donc quelques minutes, plus l'installation de NeMo ; le CPU du sandbox suffit.",
+    "raison": ""
+   },
+   "iterations": 3,
+   "metrique_principale": "der_collar0",
+   "sens": "min",
+   "approches": [
+    {
+     "nom": "VAD + ECAPA + clustering",
+     "role": "reference",
+     "valeur": 30.42864230910279,
+     "ic95": [
+      25.27593554001739,
+      35.62754844040997
+     ]
+    },
+    {
+     "nom": "Nemotron 3 Diarization",
+     "role": "nouvelle",
+     "valeur": 17.161032691676194,
+     "ic95": [
+      15.88902988462925,
+      18.507519300281142
+     ]
+    }
+   ],
+   "n_exemples": 31,
+   "jeu": "diarizers-community/simsamu",
+   "synthese": "der_collar0 : Nemotron 3 Diarization 17,2 contre 30,4 pour VAD + ECAPA + clustering (31 exemples, CPU, 4 cœurs).",
+   "conclusion": "À l'échelle complète (31 appels simulés à 8 kHz, tronqués à 3 minutes, sur CPU), Nemotron obtient un DER de 17,2 %, contre 30,4 % pour VAD + ECAPA + clustering. L'écart apparié est de −13,3 points (IC95 de −18,2 à −8,2). Mais ce gain vient surtout de la confusion de locuteurs : la référence crée 3 à 14 locuteurs sur des appels à 2, ce qui indique un réglage défaillant. Le bon comptage de Nemotron (96,8 %) équivaut à répondre toujours « 2 ». Sur CPU, il n'est pas plus rapide que la référence (RTF 0,096 contre 0,074). Ces chiffres ne sont pas comparables à la source, qui compare à pyannote sur GPU et trouve un écart d'environ 1 point. Ils confirment seulement que Nemotron bat cette chaîne-là, à confirmer sur des appels réels.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Nemotron fait nettement mieux que cette chaîne classique, mais la référence est mal calibrée (nombre de locuteurs aberrant), ce qui gonfle l'écart. Sur CPU, aucun avantage de vitesse.",
+   "libelle_metrique": "DER, collar 0 (%)",
+   "reserves": [
+    "Les 13 points de gain sont très probablement gonflés par une référence qui crée des locuteurs en trop. Face à une chaîne mieux réglée ou à pyannote, l'écart réel serait nettement plus faible. La source donne d'ailleurs environ 1 point d'écart avec pyannote 3.1.",
+    "Le taux de bon comptage ne prouve pas que Nemotron sache détecter 3 locuteurs ou plus (transferts, tiers). Il ne dit que ce que dirait un modèle qui répond toujours « 2 »."
+   ],
+   "duree_minutes": 44.4,
+   "consommation": {
+    "claude:poc_code:linagora-nemotron-diarization-francais": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 650.6,
+     "cout_equivalent_usd": 1.7934,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:linagora-nemotron-diarization-francais": {
+     "appels": 3,
+     "echecs": 0,
+     "secondes": 733.3,
+     "cout_equivalent_usd": 3.3989,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:linagora-nemotron-diarization-francais": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 75.2,
+     "cout_equivalent_usd": 0.5129,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261229_nemotron_diarization_telephone_french",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-27",
    "sujet_id": "beveridge-decision-ouvert-bev",
    "depot": "20261227_typed_decision_model_camembert_banking77",
