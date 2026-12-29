@@ -1,0 +1,374 @@
+{
+ "version": 1,
+ "jour": "2026-12-29",
+ "sujet_id": "linagora-nemotron-diarization-francais",
+ "depot": "20261229_nemotron_diarization_telephone_french",
+ "fiche": {
+  "sujet_id": "linagora-nemotron-diarization-francais",
+  "titre": "Diarisation : Nemotron 3 va ~20 fois plus vite que pyannote, mais n'est devant que sur certains corpus français",
+  "en_une_phrase": "Benchmark LINAGORA : Nemotron 3 Diarization est bien meilleur sur réunions et vidéos, à égalité sur appels d'urgence 8 kHz, moins bon sur radio. Licence et streaming non confirmés.",
+  "probleme": "Dans un appel de centre de contact, il faut savoir qui parle quand pour vérifier qui a prononcé une mention obligatoire. La diarisation fait ce découpage par locuteur. Peu de comparaisons existent sur du français, et encore moins sur du téléphone 8 kHz.",
+  "comment_ca_marche": "LINAGORA (éditeur français) fournit LinTO, un service de diarisation en conteneurs Docker, avec plusieurs moteurs interchangeables. Le benchmark les fait tourner sur cinq corpus annotés à la main, puis compare leurs sorties aux annotations.\n\n1. Chaque moteur reçoit un fichier audio, avec ou sans le nombre de locuteurs.\n2. Il renvoie des segments « locuteur X parle de t1 à t2 ».\n3. On mesure le DER (taux d'erreur de diarisation : parole manquée, fausse alarme ou locuteur confondu, rapportés à la durée de parole ; plus bas = mieux).\n4. On mesure aussi le facteur temps réel (RTF : durée de calcul divisée par durée d'audio ; plus bas = plus rapide).\n\nNemotron 3 Diarization (NVIDIA) détecte seul le nombre de locuteurs, jusqu'à 8, et ignore le nombre fourni.",
+  "demarche_experimentale": "Cinq corpus : ETAPE (3 enregistrements radio), LINAGORA (10 réunions), SUMM-RE (34 réunions simulées), Simsamu (23 appels d'urgence simulés, seul corpus à 8 kHz) et VoxConverse (232 vidéos YouTube). Moteurs testés avec et sans nombre de locuteurs connu.",
+  "resultats": [
+   {
+    "metrique": "DER, nombre de locuteurs connu (plus bas = mieux)",
+    "valeur": "Nemotron : 19,08 SUMM-RE, 8,24 VoxConverse, 17,29 Simsamu",
+    "comparaison": "pyannote 3.1 (linto-pyannote 1.1.0) : 34,08 SUMM-RE, 13,67 VoxConverse, 18,35 Simsamu",
+    "conditions": "Nemotron ignore le nombre fourni ; il perd sur ETAPE (23,34 contre 12,49) et LINAGORA (36,08 contre 33,66)",
+    "citation": "| linto-nemotron 1.1.0 ⁽¹⁾ | 23.34 | 36.08 | **19.08** | 17.29 | **8.24** |"
+   },
+   {
+    "metrique": "DER, nombre de locuteurs inconnu",
+    "valeur": "Nemotron : 17,29 sur Simsamu",
+    "comparaison": "pyannote 2.1 : 16,75 ; pyannote 3.1 : 17,78 ; community-1 : 19,25",
+    "conditions": "Sur ETAPE, LINAGORA et le détecteur simple ou pyannote community-1 font mieux ou égal selon le corpus",
+    "citation": "| linto-pyannote 1.0.0 (pyannote 2.1)| 15.06 | 32.24 | 45.57 | **16.75** | 14.23 |"
+   },
+   {
+    "metrique": "Facteur temps réel (plus bas = plus rapide) et VRAM",
+    "valeur": "Nemotron : 0,0008 à 0,0010 ; 3,8 Go",
+    "comparaison": "pyannote community-1 : 0,0208 à 0,0220 ; 3,7 Go",
+    "conditions": "GPU RTX 4090 portable, 16 Go, nombre de locuteurs inconnu",
+    "citation": "| linto-nemotron 1.1.0 | RTF 0.0008 | RTF 0.0008 | RTF 0.0009 | RTF 0.0010 | RTF 0.0010 | 3.8 GB |"
+   }
+  ],
+  "limites": [
+   "Corpus Simsamu : appels simulés (23), pas de vrais appels internes. ETAPE n'a que 3 enregistrements. Benchmark porté par LINAGORA, qui développe LinTO.",
+   "Nemotron plafonne à 8 locuteurs : 61 fichiers VoxConverse et 2 des 3 fichiers ETAPE en ont plus (aveu des auteurs), ce qui explique en partie sa note sur ETAPE.",
+   "Les écarts dépendent aussi des annotations (parole manquée sur LINAGORA) et de la version de pyannote : community-1 chute quand on lui donne le nombre de locuteurs (note des auteurs)."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "17,29 contre 18,35",
+    "libelle": "Erreur de diarisation (DER, plus bas = mieux) sur appels 8 kHz Simsamu : Nemotron contre pyannote 3.1"
+   },
+   {
+    "valeur": "0,0010 contre 0,0220",
+    "libelle": "Facteur temps réel sur Simsamu (plus bas = plus rapide) : Nemotron contre pyannote community-1"
+   },
+   {
+    "valeur": "23,34 contre 12,49",
+    "libelle": "DER sur radio ETAPE : Nemotron nettement moins bon que pyannote 3.1"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Nemotron ignore le nombre de locuteurs fourni et en détecte jusqu'à 8.",
+    "citation": "It finds the number of speakers by itself, up to 8, and ignores the given number: both rows are the same."
+   },
+   {
+    "affirmation": "Sur Simsamu (appels simulés 8 kHz), Nemotron obtient un DER de 17,29, contre 18,35 pour pyannote 3.1, nombre de locuteurs connu.",
+    "citation": "| linto-pyannote 1.1.0 (pyannote 3.1)| 12.49 | 33.66 | 34.08 | 18.35 | 13.67 |"
+   },
+   {
+    "affirmation": "Simsamu est le seul corpus d'origine en 8 kHz, avec 23 appels d'urgence simulés.",
+    "citation": "Simsamu: corpus of 23 simulated emergency calls, with 2 (sometimes 3) participants. Only corpus where original files have a sampling rate of 8kHz (others use 16 kHz)."
+   },
+   {
+    "affirmation": "Nemotron est environ 20 fois plus rapide que pyannote community-1 sur RTX 4090 portable, pour une VRAM comparable.",
+    "citation": "| linto-pyannote 2.3.0 | RTF 0.0215 | RTF 0.0215 | RTF 0.0208 | RTF 0.0218 | RTF 0.0220 | 3.7 GB |"
+   },
+   {
+    "affirmation": "Sur ETAPE, 2 des 3 fichiers dépassent 8 locuteurs, ce qui pénalise Nemotron.",
+    "citation": "as well as 2 of the 3 ETAPE files (14 and 13) and 3 of the 10 LINAGORA files (9, 10 and 13)."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Diarisation",
+    "definition": "Découpage d'un enregistrement en segments attribués à chaque locuteur (« qui parle quand »), sans connaître leur identité."
+   },
+   {
+    "terme": "DER",
+    "definition": "Diarization Error Rate : part de la parole mal traitée (manquée, fausse alarme, locuteur confondu). Plus bas = mieux."
+   },
+   {
+    "terme": "RTF",
+    "definition": "Real Time Factor : durée de calcul divisée par durée d'audio. 0,001 signifie une heure d'audio traitée en 3,6 secondes."
+   },
+   {
+    "terme": "pyannote",
+    "definition": "Bibliothèque open source de diarisation, référence du domaine ; plusieurs versions comparées ici (2.1, 3.1, community-1)."
+   },
+   {
+    "terme": "Nemotron 3 Diarization",
+    "definition": "Modèle de diarisation de NVIDIA, intégré à LinTO ; trouve seul jusqu'à 8 locuteurs."
+   },
+   {
+    "terme": "Simsamu",
+    "definition": "Corpus de 23 appels d'urgence simulés, seul corpus du benchmark en 8 kHz (qualité téléphonique)."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Benchmark of Linto AI Speaker Diarization (README, linagora-labs)",
+    "url": "https://raw.githubusercontent.com/linagora-labs/speaker-diarization-benchmark/5b4b4734e26cdafdbd482cd536e1e0fa0d87d188/README.md",
+    "type": "primaire",
+    "date": ""
+   }
+  ]
+ },
+ "plan": {
+  "titre": "Un modèle de diarisation en flux ouvert de ~100 M de paramètres (Nemotron 3) bat-il une chaîne VAD + ECAPA + clustering sur des appels français à 8 kHz ?",
+  "hypothese": "Sur 51 appels simulés en français dégradés au canal téléphonique, Nemotron-3-Diarization obtient un DER (collar 0) inférieur d'au moins 5 points à celui de VAD + ECAPA + clustering, retrouve le bon nombre de locuteurs sur au moins 85 % des appels et tourne à un facteur temps réel inférieur à 0,1 sur CPU.",
+  "reference": {
+   "nom": "VAD + ECAPA + clustering",
+   "description": "Détection d'activité vocale, embeddings de locuteur ECAPA-TDNN par fenêtres glissantes, puis clustering agglomératif avec choix du nombre de locuteurs par seuil.",
+   "implementation": "silero-vad pour les segments de parole ; speechbrain/spkrec-ecapa-voxceleb pour des embeddings sur fenêtres de 1,5 s (pas de 0,75 s) ; clustering agglomératif scikit-learn (distance cosinus, seuil de distance fixé sur des appels de développement distincts de l'évaluation) ; sortie en segments (début, fin, locuteur).",
+   "modeles_hf": [
+    "speechbrain/spkrec-ecapa-voxceleb"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Nemotron 3 Diarization (Sortformer en flux)",
+   "description": "Modèle de diarisation de bout en bout de ~100 M de paramètres, qui estime directement l'activité de chaque locuteur (jusqu'à 8) trame par trame, en flux, sans clustering.",
+   "implementation": "NeMo : SortformerEncLabelModel.from_pretrained('nvidia/Nemotron-3-Diarization'), réglages hors ligne de la fiche (chunk_len=340, chunk_right_context=40, fifo_len=40, spkcache_update_period=300), puis diarize(audio=[...], batch_size=1) ; installation de la fiche : Cython et packaging puis nemo-toolkit[asr]. Le modèle n'est pas restreint ; si le téléchargement ou l'installation de NeMo échoue, le notebook le signale et s'arrête proprement.",
+   "modeles_hf": [
+    "nvidia/Nemotron-3-Diarization"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "diarizers-community/simsamu",
+   "config": "default",
+   "split_evaluation": "train",
+   "split_entrainement": "",
+   "colonnes_utiles": "audio, timestamps_start, timestamps_end, speakers",
+   "representativite": "Appels français à deux rôles (conseiller/appelant) sur canal téléphonique avec tours annotés : le plus proche public d'un échange agent-client, et le même jeu que l'expérience antérieure pour comparer les chiffres.",
+   "ecarts_donnees_reelles": "Appels simulés de régulation médicale, vocabulaire médical, 61 appels, audio livré en 16 kHz puis dégradé en 8 kHz artificiellement ; pas de vrais appels de services financiers, peu de chevauchements.",
+   "jeux_explores": [
+    {
+     "nom": "diarizers-community/simsamu",
+     "url": "https://huggingface.co/datasets/diarizers-community/simsamu",
+     "acces": "hub_libre",
+     "adequation": "61 appels FR à deux rôles, tours annotés, licence MIT, même jeu que l'expérience antérieure.",
+     "decision": "retenu",
+     "raison": "Seul jeu libre combinant français, appels à deux et tours annotés ; comparabilité avec le résultat du 25/12."
+    },
+    {
+     "nom": "medkit/simsamu",
+     "url": "https://huggingface.co/datasets/medkit/simsamu",
+     "acces": "hub_libre",
+     "adequation": "Version source avec .m4a, RTTM et mots horodatés.",
+     "decision": "ecarte",
+     "raison": "Même contenu ; lecture de fichiers bruts plus lourde, rien de plus pour le DER."
+    },
+    {
+     "nom": "linagora/SUMM-RE",
+     "url": "https://huggingface.co/datasets/linagora/SUMM-RE",
+     "acces": "hub_libre",
+     "adequation": "Réunions à 4 en large bande, très volumineux (120 Go).",
+     "decision": "ecarte",
+     "raison": "Hors cas d'usage téléphonique à deux ; trop lourd pour le budget."
+    },
+    {
+     "nom": "BrunoHays/Accueil_UBS",
+     "url": "https://huggingface.co/datasets/BrunoHays/Accueil_UBS",
+     "acces": "hub_libre",
+     "adequation": "Vrais appels de standard avec étiquettes spk mais en extraits sans chevauchements.",
+     "decision": "ecarte",
+     "raison": "Extraits isolés : DER biaisé."
+    },
+    {
+     "nom": "ggfox00000/stt-cefc-fr-test",
+     "url": "https://huggingface.co/datasets/ggfox00000/stt-cefc-fr-test",
+     "acces": "hub_libre",
+     "adequation": "901 enregistrements d'oral spontané avec locuteurs, 19,8 Go.",
+     "decision": "ecarte",
+     "raison": "Pas du téléphone, licence NC incertaine, trop volumineux."
+    },
+    {
+     "nom": "RATP-DECODA",
+     "url": "https://gitlab.lis-lab.fr/decoda/decoda-public",
+     "acces": "restreint",
+     "adequation": "74 h d'appels réels de service client avec tours de parole.",
+     "decision": "ecarte",
+     "raison": "Audio sous licence recherche non commerciale (SLDR sldr000847) : non chargeable ; piste pour la suite après validation juridique."
+    },
+    {
+     "nom": "InfoBayAI/French_Call_Center_Audio_Dataset_Dual_Channel",
+     "url": "https://huggingface.co/datasets/InfoBayAI/French_Call_Center_Audio_Dataset_Dual_Channel",
+     "acces": "compte_requis",
+     "adequation": "Appels de centre d'appels à deux canaux : référence de locuteurs dérivable.",
+     "decision": "ecarte",
+     "raison": "Gated automatique, licence non vérifiée."
+    }
+   ]
+  },
+  "metriques": [
+   "der_collar0",
+   "der_collar0_25",
+   "speaker_count_accuracy",
+   "real_time_factor",
+   "missed_speech_rate",
+   "false_alarm_rate",
+   "speaker_confusion_rate"
+  ],
+  "metrique_principale": "der_collar0",
+  "sens": "min",
+  "protocole": "Le jeu n'a qu'un split « train » (61 appels) : 51 appels servent à l'évaluation (même sélection que l'expérience antérieure) et les 10 restants, disjoints, au réglage du seuil de clustering de la référence. Chaque appel est tronqué à 3 minutes et dégradé au canal téléphonique (8 kHz, bande 300–3400 Hz, codec simulé par telephone_channel()). Les deux systèmes reçoivent le même audio sans nombre de locuteurs. DER calculé par pyannote.metrics à collar 0 et 0,25 s, chevauchements inclus. Écart apparié par appel, intervalle de confiance à 95 % par bootstrap (2 000 rééchantillonnages) et test de Wilcoxon. RTF mesuré sur CPU, une inférence par appel. Échelle réduite : 20 appels tronqués à 15 s, seuil réglé sur 5 appels de développement.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "Mêmes modèles ; seulement 20 appels de 15 s pour tenir en 15 minutes avec l'installation de NeMo.",
+  "dependances": [
+   "Cython",
+   "packaging",
+   "nemo-toolkit[asr]",
+   "silero-vad",
+   "speechbrain",
+   "pyannote.metrics"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "call_id",
+     "type": "string",
+     "description": "Identifiant pseudonymisé de l'appel"
+    },
+    {
+     "colonne": "audio_path",
+     "type": "string",
+     "description": "Chemin du fichier audio (mono ou deux canaux)"
+    },
+    {
+     "colonne": "segment_start",
+     "type": "float",
+     "description": "Début d'un tour de parole de référence en secondes"
+    },
+    {
+     "colonne": "segment_end",
+     "type": "float",
+     "description": "Fin du tour de parole en secondes"
+    },
+    {
+     "colonne": "speaker_role",
+     "type": "string",
+     "description": "Rôle du locuteur : agent, customer ou other"
+    }
+   ],
+   "volume_conseille": "100 à 200 appels (au moins 10 h) annotés, dont 20 % avec chevauchements ou 3 locuteurs.",
+   "metriques_metier": "DER à collar 0 ; taux d'appels avec le bon nombre de locuteurs ; part de mots (mentions obligatoires) attribuée au bon rôle ; coût de calcul par heure d'audio.",
+   "garde_fous": "Annotation de référence par des humains, jamais produite par l'un des systèmes comparés ; aucune donnée personnelle dans les fichiers de sortie publiés ; traitement local uniquement.",
+   "prescriptions": [
+    "Au moins 100 appels et 10 h d'audio annotés, sur plusieurs mois pour couvrir les motifs d'appel.",
+    "Annotation des tours par deux annotateurs sur 10 % des appels pour estimer l'accord (DER inter-annotateurs).",
+    "Audio 8 kHz natif conservé tel quel ; pas de rééchantillonnage préalable ; indiquer si les canaux sont séparés (la séparation donne une référence gratuite à ne pas utiliser en entrée).",
+    "Inclure des appels avec transfert, tiers ou conférence (3 locuteurs ou plus) et des chevauchements.",
+    "Appels de développement (réglage du seuil de la référence) distincts de ceux d'évaluation, découpage par client.",
+    "Anonymisation des segments sensibles (numéros de carte, identité) par masquage sans couper la durée.",
+    "Exclure les appels de moins de 20 s et ceux sans agent identifiable."
+   ],
+   "preparation": "Extraire d'un stockage d'enregistrements un échantillon stratifié par motif d'appel et par durée, joindre aux métadonnées de l'appel (rôles, canaux), faire annoter les tours par des humains, anonymiser et fixer un découpage par client."
+  },
+  "duree_estimee_minutes": 18,
+  "analyse_materiel": "Nemotron fait ~100 M de paramètres et la référence ECAPA ~20 M : inférence seule, 51 appels de 3 minutes (≈2,5 h d'audio) à un RTF CPU attendu de 0,03 à 0,08, donc quelques minutes, plus l'installation de NeMo ; le CPU du sandbox suffit.",
+  "type_exemples": "enregistrements_longs"
+ },
+ "faits": {
+  "modeles": {
+   "speechbrain/spkrec-ecapa-voxceleb": {
+    "id": "speechbrain/spkrec-ecapa-voxceleb",
+    "sha": "0f99f2d0ebe89ac095bcc5903c4dd8f72b367286",
+    "tache": null,
+    "bibliotheque": "speechbrain",
+    "parametres": null,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   },
+   "nvidia/Nemotron-3-Diarization": {
+    "id": "nvidia/Nemotron-3-Diarization",
+    "sha": "52a432672732425e4c19765b9fec9b5810e6f4ba",
+    "tache": "voice-activity-detection",
+    "bibliotheque": "nemo",
+    "parametres": 99226504,
+    "licence": "openmdw-1.1",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "diarizers-community/simsamu",
+   "config": "default",
+   "splits": [
+    "train"
+   ],
+   "licence": "mit",
+   "colonnes": {
+    "audio": "Audio",
+    "timestamps_start": "List",
+    "timestamps_end": "List",
+    "speakers": "List"
+   },
+   "exemple": {},
+   "lignes": {
+    "train": 61
+   }
+  },
+  "paquets": {
+   "Cython": {
+    "paquet": "Cython",
+    "derniere_version": "3.3.2",
+    "licence": "Apache-2.0",
+    "auteur": "Robert Bradshaw, Stefan Behnel, David Woods, Greg Ewing, et ",
+    "source": "https://cython.org/"
+   },
+   "packaging": {
+    "paquet": "packaging",
+    "derniere_version": "26.4",
+    "licence": "",
+    "auteur": "Donald Stufft <donald@stufft.io>",
+    "source": "https://github.com/pypa/packaging"
+   },
+   "nemo-toolkit[asr]": {
+    "paquet": "nemo-toolkit",
+    "derniere_version": "3.1.0",
+    "licence": "Copyright (c) 2019-2026 NVIDIA CORPORATION & AFFILIATES. All",
+    "auteur": "NVIDIA",
+    "source": "https://github.com/NVIDIA-NeMo/Speech"
+   },
+   "silero-vad": {
+    "paquet": "silero-vad",
+    "derniere_version": "6.3",
+    "licence": "",
+    "auteur": "Silero Team <hello@silero.ai>",
+    "source": "https://github.com/snakers4/silero-vad"
+   },
+   "speechbrain": {
+    "paquet": "speechbrain",
+    "derniere_version": "1.1.2",
+    "licence": "Apache-2.0",
+    "auteur": "Mirco Ravanelli, Titouan Parcollet, Adel Moumen, Sylvain de ",
+    "source": "https://speechbrain.github.io/"
+   },
+   "pyannote.metrics": {
+    "paquet": "pyannote.metrics",
+    "derniere_version": "4.3.0",
+    "licence": "",
+    "auteur": "Hervé BREDIN <herve@pyannote.ai>",
+    "source": ""
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
