@@ -5,10 +5,10 @@
  "depot": "20261229_nemotron_diarization_telephone_french",
  "titre": "Un modèle de diarisation en flux ouvert de ~100 M de paramètres (Nemotron 3) bat-il une chaîne VAD + ECAPA + clustering sur des appels français à 8 kHz ?",
  "debut": "2026-12-29T02:03:43Z",
- "maj": "2026-12-29T02:47:20Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-29T02:48:04Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,54 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-29T02:47:20Z",
-   "fin": null
+   "fin": "2026-12-29T02:47:59Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-29T02:47:59Z",
+   "fin": "2026-12-29T02:48:04Z"
   }
  ],
- "progression": 0.976,
- "estimation_fin": "2026-12-29T02:50:20Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261229_nemotron_diarization_telephone_french",
+  "depot": "20261229_nemotron_diarization_telephone_french",
+  "en_bref": "Nemotron fait nettement mieux que cette chaîne classique, mais la référence est mal calibrée (nombre de locuteurs aberrant), ce qui gonfle l'écart. Sur CPU, aucun avantage de vitesse.",
+  "synthese": "der_collar0 : Nemotron 3 Diarization 17,2 contre 30,4 pour VAD + ECAPA + clustering (31 exemples, CPU, 4 cœurs).",
+  "metrique_principale": "der_collar0",
+  "libelle_metrique": "DER, collar 0 (%)",
+  "sens": "min",
+  "approches": [
+   {
+    "nom": "VAD + ECAPA + clustering",
+    "role": "reference",
+    "valeur": 30.42864230910279,
+    "ic95": [
+     25.27593554001739,
+     35.62754844040997
+    ]
+   },
+   {
+    "nom": "Nemotron 3 Diarization",
+    "role": "nouvelle",
+    "valeur": 17.161032691676194,
+    "ic95": [
+     15.88902988462925,
+     18.507519300281142
+    ]
+   }
+  ],
+  "n_exemples": 31,
+  "jeu": "diarizers-community/simsamu",
+  "materiel": "CPU, 4 cœurs",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
