@@ -2,6 +2,129 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-30",
+   "sujet_id": "embeddings-compression-negation",
+   "depot": "20261230_french_embedding_quantization_negation",
+   "titre": "La quantification d'embeddings français (int8, int4, binaire) inverse-t-elle des décisions fines de négation que le score de recherche ne révèle pas ?",
+   "statut": "valide",
+   "niveau_sandbox": "complet",
+   "echelle": "reduite",
+   "materiel": "CPU du sandbox",
+   "echelle_complete": {
+    "statut": "echec",
+    "materiel_requis": "cpu",
+    "raison_materiel": "Solon-large (≈560 M de paramètres) encode environ 15 000 textes courts et 190 passages tronqués à 256 jetons ; sur 2 cœurs cela reste de l'ordre de 10 minutes, sans entraînement, donc le CPU suffit.",
+    "raison": "délai dépassé (1200 s pour une cellule) (cellule 45, section reference)"
+   },
+   "iterations": 3,
+   "metrique_principale": "flip_rate",
+   "sens": "min",
+   "approches": [
+    {
+     "nom": "Solon float32",
+     "role": "reference",
+     "valeur": 0.0,
+     "ic95": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "nom": "int8",
+     "role": "nouvelle",
+     "valeur": 0.0,
+     "ic95": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "nom": "int4",
+     "role": "nouvelle",
+     "valeur": 0.02,
+     "ic95": [
+      0.006666666666666667,
+      0.03666666666666667
+     ]
+    },
+    {
+     "nom": "binaire 1 bit",
+     "role": "nouvelle",
+     "valeur": 0.04,
+     "ic95": [
+      0.016666666666666666,
+      0.06333333333333334
+     ]
+    },
+    {
+     "nom": "binaire + reclassement int8 (top 20)",
+     "role": "nouvelle",
+     "valeur": 0.0,
+     "ic95": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "nom": "troncature 512",
+     "role": "nouvelle",
+     "valeur": 0.03,
+     "ic95": [
+      0.013333333333333334,
+      0.05
+     ]
+    },
+    {
+     "nom": "troncature 256",
+     "role": "nouvelle",
+     "valeur": 0.05333333333333334,
+     "ic95": [
+      0.03,
+      0.08333333333333333
+     ]
+    }
+   ],
+   "n_exemples": 300,
+   "jeu": "facebook/xnli (triplets) + google-research-datasets/paws-x + mteb/SyntecRetrieval",
+   "synthese": "flip_rate : troncature 256 0,0533 contre 0 pour Solon float32 (300 exemples, échelle réduite, CPU du sandbox).",
+   "conclusion": "À l'échelle réduite (300 triplets XNLI français, 200 paires, 90 passages), la comparaison est équitable : mêmes vecteurs, mêmes exemples, formats compressés après coup. Le binaire inverse environ 4 % des décisions (intervalle 1,7 à 6,3 %), loin des 10 % de l'hypothèse. L'int8 n'en inverse aucune sur 300 triplets, et le binaire garde environ 98 % du nDCG@10. L'hypothèse n'est donc pas confirmée sur ces données. Ces triplets sont faciles (exactitude float32 de 0,87) et la sous-population de négation est petite (103 triplets), donc ce résultat ne réfute pas l'effet de la source sur des négations fines. Le reclassement et la latence ne sont pas informatifs sur un corpus de 90 passages. Le test sur données internes est nécessaire pour trancher.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "Sur ces triplets français faciles, le binaire inverse peu de décisions et l'int8 aucune : l'hypothèse n'est pas confirmée. Le test manque de puissance sur de vraies négations fines, donc l'effet de la source n'est ni confirmé ni réfuté.",
+   "libelle_metrique": "taux d'inversion (triplets)",
+   "reserves": [
+    "« int8 sans inversion » signifie ici moins d'environ 1 % d'inversions sur 300 triplets, pas exactement zéro. Le plancher de bruit à 0 ne prouve pas que l'int8 soit équivalent au float32 sur d'autres données.",
+    "Ces chiffres ne montrent pas que le reclassement du top 20 corrige les erreurs du binaire. Ils montrent seulement que l'int8 est fidèle au float32. L'affirmation de la source reste non testée ici.",
+    "Le faible taux d'inversion du binaire (environ 4 %) vaut pour des contradictions XNLI traduites, pas pour des négations fines. Il ne réfute pas l'effet de la source (environ 30 % sur NevIR). La question reste ouverte pour le français et pour les documents contractuels."
+   ],
+   "duree_minutes": 66.1,
+   "consommation": {
+    "claude:poc_code:embeddings-compression-negation": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 695.1,
+     "cout_equivalent_usd": 1.8928,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:embeddings-compression-negation": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 1070.2,
+     "cout_equivalent_usd": 4.8176,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:embeddings-compression-negation": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 97.0,
+     "cout_equivalent_usd": 0.5557,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261230_french_embedding_quantization_negation",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-29",
    "sujet_id": "linagora-nemotron-diarization-francais",
    "depot": "20261229_nemotron_diarization_telephone_french",
