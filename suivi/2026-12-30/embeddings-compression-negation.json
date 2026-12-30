@@ -5,11 +5,11 @@
  "depot": "20261230_french_embedding_quantization_negation",
  "titre": "La quantification d'embeddings français (int8, int4, binaire) inverse-t-elle des décisions fines de négation que le score de recherche ne révèle pas ?",
  "debut": "2026-12-30T02:06:38Z",
- "maj": "2026-12-30T02:31:59Z",
+ "maj": "2026-12-30T02:41:11Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 2 : correction du notebook (son exécution dans le sandbox a échoué ou ne remplit pas les conditions de validation)",
- "iteration": 2,
+ "detail": "itération 3 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
  "etapes": [
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.408,
- "estimation_fin": "2026-12-30T03:28:13Z",
+ "progression": 0.396,
+ "estimation_fin": "2026-12-30T03:54:13Z",
  "resultat": null
 }
