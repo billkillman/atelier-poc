@@ -5,10 +5,10 @@
  "depot": "20261230_french_embedding_quantization_negation",
  "titre": "La quantification d'embeddings français (int8, int4, binaire) inverse-t-elle des décisions fines de négation que le score de recherche ne révèle pas ?",
  "debut": "2026-12-30T02:06:38Z",
- "maj": "2026-12-30T03:11:50Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-30T03:12:45Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,99 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-30T03:11:50Z",
-   "fin": null
+   "fin": "2026-12-30T03:12:39Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-30T03:12:39Z",
+   "fin": "2026-12-30T03:12:45Z"
   }
  ],
- "progression": 0.975,
- "estimation_fin": "2026-12-30T03:14:50Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261230_french_embedding_quantization_negation",
+  "depot": "20261230_french_embedding_quantization_negation",
+  "en_bref": "Sur ces triplets français faciles, le binaire inverse peu de décisions et l'int8 aucune : l'hypothèse n'est pas confirmée. Le test manque de puissance sur de vraies négations fines, donc l'effet de la source n'est ni confirmé ni réfuté.",
+  "synthese": "flip_rate : troncature 256 0,0533 contre 0 pour Solon float32 (300 exemples, échelle réduite, CPU du sandbox).",
+  "metrique_principale": "flip_rate",
+  "libelle_metrique": "taux d'inversion (triplets)",
+  "sens": "min",
+  "approches": [
+   {
+    "nom": "Solon float32",
+    "role": "reference",
+    "valeur": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "nom": "int8",
+    "role": "nouvelle",
+    "valeur": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "nom": "int4",
+    "role": "nouvelle",
+    "valeur": 0.02,
+    "ic95": [
+     0.006666666666666667,
+     0.03666666666666667
+    ]
+   },
+   {
+    "nom": "binaire 1 bit",
+    "role": "nouvelle",
+    "valeur": 0.04,
+    "ic95": [
+     0.016666666666666666,
+     0.06333333333333334
+    ]
+   },
+   {
+    "nom": "binaire + reclassement int8 (top 20)",
+    "role": "nouvelle",
+    "valeur": 0.0,
+    "ic95": [
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "nom": "troncature 512",
+    "role": "nouvelle",
+    "valeur": 0.03,
+    "ic95": [
+     0.013333333333333334,
+     0.05
+    ]
+   },
+   {
+    "nom": "troncature 256",
+    "role": "nouvelle",
+    "valeur": 0.05333333333333334,
+    "ic95": [
+     0.03,
+     0.08333333333333333
+    ]
+   }
+  ],
+  "n_exemples": 300,
+  "jeu": "facebook/xnli (triplets) + google-research-datasets/paws-x + mteb/SyntecRetrieval",
+  "materiel": "CPU du sandbox",
+  "echelle": "reduite",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
