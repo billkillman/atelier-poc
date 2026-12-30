@@ -1,0 +1,343 @@
+{
+ "version": 1,
+ "jour": "2026-12-30",
+ "sujet_id": "embeddings-compression-negation",
+ "depot": "20261230_french_embedding_quantization_negation",
+ "fiche": {
+  "sujet_id": "embeddings-compression-negation",
+  "titre": "Quantification binaire d'embeddings : 97 % du score benchmark, mais 30 % des décisions de négation inversées",
+  "en_une_phrase": "Des codes binaires (1 bit par dimension) gardent 97 % du score benchmark mais inversent 30 % des décisions de négation en recherche, en anglais. L'int8 reste sûr ; preprint non relu.",
+  "probleme": "Les index d'embeddings sont raccourcis et quantifiés (arrondis sur moins de bits) en s'appuyant sur de faibles pertes de score benchmark. Les auteurs testent si cela masque des dégâts sur les distinctions fines : négation, exclusion, nombres.",
+  "comment_ca_marche": "Les auteurs comparent, pour chaque triplet, trois textes : une ancre (une requête), un texte de même sens et un texte de sens modifié (par exemple la version niée).\n\n1. Le modèle d'embeddings (qui transforme un texte en vecteur de nombres) encode les textes.\n2. On compare le texte le plus proche de l'ancre, en pleine précision puis après compression.\n3. Une inversion (flip) est une décision qui change : le taux d'inversion mesure leur part.\n\nExplication proposée : le code binaire ne garde que le signe de chaque coordonnée, donc il mesure des angles. Cela réduit l'écart entre requête et document, de similarité modérée. Or les écarts fins sont déjà 10 à 100 fois plus petits que les écarts grossiers.",
+  "demarche_experimentale": "Dix encodeurs (huit ouverts, deux OpenAI), 57 réglages de compression (troncature, int8, int4, 1 bit). Jeux de paires minimales (NevIR, CondaQA, ExcluIR, nombres, antonymes) comparés à des contrôles grossiers de même métrique, en anglais.",
+  "resultats": [
+   {
+    "metrique": "Taux d'inversion NevIR, binaire pleine largeur (plus bas = mieux)",
+    "valeur": "0,304 [0,263 ; 0,336]",
+    "comparaison": "Contrôle NevIR autre document : 0,035 ; SciFact : 0,070",
+    "conditions": "Moyenne de huit encodeurs ouverts, intervalle de confiance à 95 %",
+    "citation": "Binary codes change 30% of NevIR decisions and about 12% of CondaQA decisions, against at most 7% on the controls"
+   },
+   {
+    "metrique": "Réponses LLM modifiées par l'index binaire",
+    "valeur": "12,8 %",
+    "comparaison": "Reclassement int8 : 1,7 % ; exactitude −9 points sur les questions où float32 trouve le bon passage",
+    "conditions": "Qwen2.5-7B-Instruct, 600 questions CondaQA oui/non, moyenne de huit encodeurs",
+    "citation": "Binary codes change the retrieved passage for about half of the questions and the LLM's answer for one in eight"
+   },
+   {
+    "metrique": "Rappel@1 NevIR (plus haut = mieux)",
+    "valeur": "0,192 binaire",
+    "comparaison": "float32 : 0,236 ; binaire + reclassement int8 : 0,233",
+    "conditions": "Moyenne de huit encodeurs ouverts, 5 174 documents",
+    "citation": "Rescoring the top 20 candidates with int8 recovers most of the loss; deeper rescoring adds little."
+   }
+  ],
+  "limites": [
+   "Anglais uniquement et encodeurs de 110 M à 8 Md de paramètres ; aucun test sur le français ni sur Solon (limite reconnue par les auteurs).",
+   "Preprint non relu ; jeux de nombres et d'antonymes générés, validés par deux annotateurs. NevIR est proche du hasard en pleine précision, ce qui rend l'interprétation délicate.",
+   "Index jusqu'à 105 000 passages, un seul LLM générateur ; les remèdes testés ne couvrent pas les méthodes de compression apprises (limite signalée par les auteurs)."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "97 %",
+    "libelle": "du score benchmark conservé par les codes binaires pleine largeur (plus haut = mieux)"
+   },
+   {
+    "valeur": "30 %",
+    "libelle": "des décisions de négation NevIR inversées en binaire, contre au plus 7 % sur les contrôles"
+   },
+   {
+    "valeur": "1 sur 8",
+    "libelle": "réponses d'un LLM avec RAG qui changent avec un index binaire"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Les codes binaires gardent 97 % du score benchmark mais inversent 30 % des décisions de négation requête-document.",
+    "citation": "Binary codes keep 97% of benchmark performance yet reverse (flip) 30% of query–document negation decisions, against at most 7% on controls"
+   },
+   {
+    "affirmation": "Une réponse sur huit du LLM avec RAG change avec un index binaire.",
+    "citation": "Binary codes change the retrieved passage for about half of the questions and the LLM's answer for one in eight"
+   },
+   {
+    "affirmation": "L'int8 pleine largeur est sûr sur tous les jeux testés.",
+    "citation": "(i) int8 at full width was safe on every set."
+   },
+   {
+    "affirmation": "Reclasser le top 20 en int8 récupère l'essentiel de la perte.",
+    "citation": "Rescoring the top 20 candidates with int8 recovers most of the loss; deeper rescoring adds little."
+   },
+   {
+    "affirmation": "L'étude porte sur l'anglais uniquement.",
+    "citation": "We study English and ten encoders, open and commercial, from 110M to 8B parameters."
+   },
+   {
+    "affirmation": "Le fine-tuning anti-négation protège mais dégrade la recherche générale.",
+    "citation": "SciFact nDCG@10 falls by 13 to 28 points."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Flip rate (taux d'inversion)",
+    "definition": "Part des décisions (document A plus proche que B) qui changent après compression, quel que soit le sens. Plus bas = mieux."
+   },
+   {
+    "terme": "Quantification binaire",
+    "definition": "Chaque coordonnée du vecteur est réduite à son signe (1 bit) : stockage divisé par 32 par rapport au float32."
+   },
+   {
+    "terme": "int8",
+    "definition": "Quantification où chaque coordonnée est arrondie à un entier sur 8 bits, soit un stockage divisé par 4."
+   },
+   {
+    "terme": "NevIR",
+    "definition": "Jeu de test de recherche où deux documents ne diffèrent que par une négation ; la requête ne correspond qu'à l'un d'eux."
+   },
+   {
+    "terme": "Troncature Matryoshka",
+    "definition": "Entraînement qui rend utilisables les premières dimensions d'un vecteur, qu'on peut donc couper pour gagner de la place."
+   },
+   {
+    "terme": "Reclassement (rescoring)",
+    "definition": "Les meilleurs candidats d'une première recherche compressée sont reclassés avec des vecteurs plus précis, ici int8."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Small Vectors, Lost Meaning: Why Embedding Compression Reverses Fine-Grained Decisions that Benchmarks Miss",
+    "url": "https://arxiv.org/abs/2612.43014",
+    "type": "primaire",
+    "date": "2026-12-26"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-26",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "La quantification d'embeddings français (int8, int4, binaire) inverse-t-elle des décisions fines de négation que le score de recherche ne révèle pas ?",
+  "hypothese": "Sur des triplets français (ancre, même sens, sens contredit), la quantification binaire d'un encodeur Solon inverse au moins 10 % des décisions de proximité par rapport au float32 (contre moins de 3 % pour int8), alors que le nDCG@10 de recherche en conserve plus de 95 %.",
+  "reference": {
+   "nom": "Solon float32",
+   "description": "Encodeur Solon en pleine précision (float32), similarité cosinus ; décision de référence pour chaque triplet et classement de référence en recherche.",
+   "implementation": "sentence-transformers charge OrdalieTech/Solon-embeddings-large-0.1, encodage normalisé en float32, max_seq_length 256, similarité cosinus numpy.",
+   "modeles_hf": [
+    "OrdalieTech/Solon-embeddings-large-0.1"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Embeddings compressés (int8, int4, 1 bit, troncature, binaire + reclassement int8)",
+   "description": "Mêmes vecteurs compressés après coup : quantification scalaire int8 et int4, binarisation par signe avec similarité de Hamming, troncature des dimensions, et binaire suivi d'un reclassement int8 du top 20.",
+   "implementation": "Numpy pur : int8/int4 symétriques avec échelle par dimension estimée sur les vecteurs du jeu (percentile 99,9), binaire = signe de chaque coordonnée et produit scalaire sur ±1, troncature à 512 et 256 dimensions renormalisées ; reclassement du top 20 binaire par produit int8. Tests de significativité par bootstrap des taux d'inversion.",
+   "modeles_hf": [
+    "OrdalieTech/Solon-embeddings-large-0.1"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "facebook/xnli",
+   "config": "fr",
+   "split_evaluation": "test",
+   "split_entrainement": "",
+   "colonnes_utiles": "premise, hypothesis, label (0 entailment, 2 contradiction) ; en complément google-research-datasets/paws-x (fr, test : sentence1, sentence2, label) et mteb/SyntecRetrieval (corpus, queries, qrels ; split test) pour le score de recherche.",
+   "representativite": "Triplets construits avec la prémisse comme ancre, l'hypothèse entailment comme même sens et l'hypothèse contradiction comme sens modifié, avec un sous-ensemble filtré sur marqueurs de négation (ne… pas, aucun, jamais) ; PAWS-X teste les distinctions fines de structure ; Syntec donne un score de recherche français réglementaire, pour comparer la perte de score à la perte de décisions.",
+   "ecarts_donnees_reelles": "Textes traduits, courts et génériques ; contradictions pas toujours des négations et souvent plus faciles que NevIR ; Syntec ne compte que 90 articles, trop peu pour éprouver le binaire à grande échelle ; pas de domaine financier ni de montants ; pas de contrôle anglais NevIR.",
+   "jeux_explores": [
+    {
+     "nom": "facebook/xnli",
+     "url": "https://huggingface.co/datasets/facebook/xnli",
+     "acces": "hub_libre",
+     "adequation": "Triplets français construisibles, 5 010 exemples de test.",
+     "decision": "retenu",
+     "raison": "Seul grand jeu libre français permettant des paires de sens contredit."
+    },
+    {
+     "nom": "google-research-datasets/paws-x",
+     "url": "https://huggingface.co/datasets/google-research-datasets/paws-x",
+     "acces": "hub_libre",
+     "adequation": "Paires de paraphrase ou non en français, sensibilité structurelle.",
+     "decision": "retenu",
+     "raison": "Contrôle complémentaire de sens modifié sans négation."
+    },
+    {
+     "nom": "mteb/SyntecRetrieval",
+     "url": "https://huggingface.co/datasets/mteb/SyntecRetrieval",
+     "acces": "hub_libre",
+     "adequation": "Recherche française avec qrels, texte réglementaire, 90 articles.",
+     "decision": "retenu",
+     "raison": "Donne le nDCG@10 pour mesurer la perte de score face à la perte de décisions."
+    },
+    {
+     "nom": "orionweller/NevIR",
+     "url": "https://huggingface.co/datasets/orionweller/NevIR",
+     "acces": "hub_libre",
+     "adequation": "Négation en recherche, anglais.",
+     "decision": "ecarte",
+     "raison": "Anglais seulement, n'apprend rien sur Solon."
+    },
+    {
+     "nom": "mteb/MIRACLRetrieval",
+     "url": "https://huggingface.co/datasets/mteb/MIRACLRetrieval",
+     "acces": "hub_libre",
+     "adequation": "Grand corpus français avec qrels.",
+     "decision": "ecarte",
+     "raison": "Corpus trop volumineux à encoder en 20 min sur CPU."
+    },
+    {
+     "nom": "vidore/vidore_v3_finance_fr",
+     "url": "https://huggingface.co/datasets/vidore/vidore_v3_finance_fr",
+     "acces": "hub_libre",
+     "adequation": "Pages financières françaises avec questions.",
+     "decision": "ecarte",
+     "raison": "Pages longues, coût d'encodage trop élevé sur CPU et pas de paires minimales."
+    },
+    {
+     "nom": "Hartmann et al. 2021 (négation, XNLI)",
+     "url": "https://github.com/mahartmann/negationminpairs",
+     "acces": "telechargement_libre",
+     "adequation": "Paires minimales de négation en français.",
+     "decision": "ecarte",
+     "raison": "Hors Hub, format et licence non vérifiés ; piste pour la suite."
+    }
+   ]
+  },
+  "metriques": [
+   "flip_rate",
+   "triplet_accuracy",
+   "ndcg_at_10",
+   "ndcg_retention",
+   "storage_ratio"
+  ],
+  "metrique_principale": "flip_rate",
+  "sens": "min",
+  "protocole": "Triplets XNLI fr test (prémisses ayant une hypothèse entailment et une contradiction), en tout et filtrés négation ; paires PAWS-X fr test, avec flip défini sur le dépassement d'un seuil de similarité réglé sur le float32 ; Syntec : encodage corpus et requêtes. Pour chaque format, flip_rate = part des triplets dont la décision (l'ancre est plus proche du même sens que du sens modifié) diffère du float32, avec intervalles de confiance bootstrap à 95 % ; ndcg_at_10 et rétention par rapport au float32 ; contrôle grossier : ancre contre hypothèse neutre aléatoire. À l'échelle réduite : 300 triplets, 200 paires, Syntec tronqué.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "anchor",
+     "type": "string",
+     "description": "Requête ou texte de référence"
+    },
+    {
+     "colonne": "same_meaning",
+     "type": "string",
+     "description": "Texte de même sens que l'ancre"
+    },
+    {
+     "colonne": "changed_meaning",
+     "type": "string",
+     "description": "Texte ne différant que par négation, exclusion, montant ou antonyme"
+    },
+    {
+     "colonne": "change_type",
+     "type": "string",
+     "description": "negation, exclusion, number ou antonym"
+    },
+    {
+     "colonne": "query",
+     "type": "string",
+     "description": "Requête de recherche (jeu de recherche)"
+    },
+    {
+     "colonne": "passage",
+     "type": "string",
+     "description": "Passage candidat"
+    },
+    {
+     "colonne": "relevance",
+     "type": "int",
+     "description": "Jugement de pertinence 0/1"
+    }
+   ],
+   "volume_conseille": "500 à 1 000 triplets par type de changement et un corpus d'au moins 10 000 passages avec 200 requêtes jugées.",
+   "metriques_metier": "Taux d'inversion par type de changement, nDCG@10 et rappel@20 par format, gain de stockage, part des réponses de génération modifiées.",
+   "garde_fous": "Aucune donnée personnelle dans les paires ; paires écrites ou validées par deux relecteurs ; ne pas adopter un format avec flip_rate non significativement proche du float32 sur les montants et négations.",
+   "prescriptions": [
+    "Au moins 300 triplets par type de changement (négation, exclusion, montant, antonyme), validés par deux relecteurs.",
+    "Corpus de recherche d'au moins 10 000 passages issus des documents réellement indexés, pour éprouver le binaire.",
+    "Requêtes réelles avec jugements de pertinence pour au moins 200 requêtes.",
+    "Inclure des paires à montants et seuils proches typiques des documents contractuels.",
+    "Conserver les vecteurs float32 de référence calculés avec le même modèle et la même version.",
+    "Anonymiser les textes et exclure les données personnelles."
+   ],
+   "preparation": "Extraire des passages de documents internes déjà indexés ; faire écrire ou générer puis valider par deux relecteurs des paires minimales par type de changement ; constituer des requêtes avec passages pertinents par échantillonnage de requêtes réelles."
+  },
+  "duree_estimee_minutes": 14,
+  "analyse_materiel": "Solon-large (≈560 M de paramètres) encode environ 15 000 textes courts et 190 passages tronqués à 256 jetons ; sur 2 cœurs cela reste de l'ordre de 10 minutes, sans entraînement, donc le CPU suffit.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "OrdalieTech/Solon-embeddings-large-0.1": {
+    "id": "OrdalieTech/Solon-embeddings-large-0.1",
+    "sha": "9f6465f6ea2f6d10c6294bc15d84edf87d47cdef",
+    "tache": "feature-extraction",
+    "bibliotheque": "transformers",
+    "parametres": 559890432,
+    "licence": "mit",
+    "code_distant": false,
+    "langues": [
+     "fr"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "facebook/xnli",
+   "config": "fr",
+   "splits": [
+    "train",
+    "test",
+    "validation"
+   ],
+   "licence": null,
+   "colonnes": {
+    "premise": "Value",
+    "hypothesis": "Value",
+    "label": "ClassLabel"
+   },
+   "exemple": {
+    "premise": "L' écrémage conceptuel de la crème a deux dimensions fondamentales : le produit et la géographie .",
+    "hypothesis": "Le produit et la géographie sont ce qui fait travailler la crème de la crème .",
+    "label": 1
+   },
+   "etiquettes": {
+    "label": [
+     "entailment",
+     "neutral",
+     "contradiction"
+    ]
+   },
+   "lignes": {
+    "train": 392702,
+    "test": 5010,
+    "validation": 2490
+   }
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
