@@ -5,10 +5,10 @@
  "depot": "20261231_interrupted_tool_call_honest_report",
  "titre": "Un message d'état « issue inconnue » réduit-il les rejeux d'actions à effet de bord après un appel d'outil interrompu, chez un petit LLM à outils ?",
  "debut": "2026-12-31T02:07:31Z",
- "maj": "2026-12-31T02:36:28Z",
+ "maj": "2026-12-31T02:45:41Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 2 sur 3 : correction du notebook faite",
+ "detail": "itération 2 : phase publique sur le jeu public (échelle réduite, CPU)",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.359,
+ "progression": 0.442,
  "estimation_fin": "2026-12-31T03:47:38Z",
  "resultat": null
 }
