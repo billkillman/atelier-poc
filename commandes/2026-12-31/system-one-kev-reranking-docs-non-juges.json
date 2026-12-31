@@ -1,0 +1,349 @@
+{
+ "version": 1,
+ "jour": "2026-12-31",
+ "sujet_id": "system-one-kev-reranking-docs-non-juges",
+ "depot": "20261231_french_reranking_unjudged_holes_audit",
+ "fiche": {
+  "sujet_id": "system-one-kev-reranking-docs-non-juges",
+  "titre": "Reranking : un reranker dédié bat le décideur typé Kev sur dix collections, mais l'écart dépend des passages non jugés",
+  "en_une_phrase": "Une réplication à 8 milliards de paramètres confirme qu'un reranker dédié bat Kev partout, mais l'écart est sensible aux passages non jugés. Anglais seulement, un seul binôme d'auteurs.",
+  "probleme": "Pour comparer deux systèmes de reranking, les benchmarks comptent un passage non jugé par un humain comme non pertinent. Si un système ramène plus de ces passages, il est pénalisé à tort. Les auteurs mesurent l'ampleur de ce biais sur la comparaison reranker contre décideur typé.",
+  "comment_ca_marche": "Un *reranker* reçoit une requête et des passages candidats (ici les 100 premiers résultats de BM25, une recherche par mots-clés), puis les reclasse. Un *décideur typé* comme Kev répond plutôt à des questions structurées sur chaque passage (« répond-il à la requête ? ») et renvoie une probabilité par option.\n\nMéthode d'audit des auteurs :\n1. Classements fixés, ils repèrent les passages du top 10 sans jugement humain (« trous »).\n2. Un panel de deux LLM juges note ces trous, puis ses notes sont recalées sur les jugements officiels.\n3. Un « placebo » donne à chaque trou la note moyenne des passages jugés ayant la même présence dans les top 10 des systèmes, sans lire le texte.\n4. Ils mesurent de combien l'écart reranker-Kev se réduit.",
+  "demarche_experimentale": "Reproduction de la comparaison de Dinzinger et al. à 8B sur 10 collections (TREC DL19–23, 5 collections BEIR), nDCG@10, puis audit des trous sur 8 collections, avec un audit manuel de 200 passages par un seul auteur et des masquages de jugements connus.",
+  "resultats": [
+   {
+    "metrique": "nDCG@10 moyen (10 collections), plus haut = mieux",
+    "valeur": "Qwen3-Reranker-8B 59,0 ; Kev-8B 51,1 (answers) et 52,7 (relevant)",
+    "comparaison": "Le reranker devance Kev-8B sur chaque collection ; Decider v1.2 « relevant » : 59,8",
+    "conditions": "100 premiers résultats BM25, trous comptés non pertinents, Table 3",
+    "citation": "With unjudged passages counted as nonrelevant, the reranker beats both Kev and the prompted Qwen chat model in every row of the ten-collection comparison."
+   },
+   {
+    "metrique": "Part de l'écart moyen comblée après correction des trous",
+    "valeur": "Panel 51–58 % ; placebo sans lecture du texte 76–82 %",
+    "comparaison": "Le placebo comble plus que le panel, mais prédit moins bien les notes humaines",
+    "conditions": "8 collections avec négatifs jugés ; le reranker garde une avance estimée de 1,65 et 0,95 point",
+    "citation": "The placebo closed more of Kev's deficit than the calibrated panel under both wordings"
+   },
+   {
+    "metrique": "Rappel de chaîne complète@5 sur MuSiQue (multi-saut), plus haut = mieux",
+    "valeur": "73,2 % avec « needed » contre 58,7 % avec « relevant »",
+    "comparaison": "Decider, soit 8,5 points devant le reranker instruit",
+    "conditions": "600 questions mises de côté ; formulation choisie sur les données de développement",
+    "citation": "changing “relevant” to “needed” raises Decider's recall from 58.7% to 73.2%."
+   }
+  ],
+  "limites": [
+   "Un seul évaluateur humain, qui connaissait l'hypothèse ; les intervalles ne couvrent pas la variation entre évaluateurs (auteurs).",
+   "Decider n'est testé que via un endpoint hébergé ; ses données d'entraînement peuvent recouper les benchmarks (auteurs). Tout est en anglais.",
+   "Les comparaisons de notes, de jugements tardifs et de masquage sont exploratoires (auteurs) ; preprint non relu, auteurs d'une société tierce."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "10/10",
+    "libelle": "collections où Qwen3-Reranker-8B bat Kev-8B en nDCG@10 (plus haut = mieux)"
+   },
+   {
+    "valeur": "1,7×",
+    "libelle": "passages non jugés dans le top 10 de Kev-8B, par rapport au reranker (8 collections)"
+   },
+   {
+    "valeur": "51–58 %",
+    "libelle": "part de l'écart moyen comblée par un panel de deux LLM juges"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "À 8B, le reranker dédié bat Kev sur les dix collections.",
+    "citation": "With unjudged passages counted as nonrelevant, the reranker beats both Kev and the prompted Qwen chat model in every row of the ten-collection comparison."
+   },
+   {
+    "affirmation": "Kev-8B ramène environ 1,7 fois plus de passages non jugés dans son top 10 que le reranker.",
+    "citation": "Across the eight collections with judged negatives, Kev-8B has about 1.7 times as many holes as the reranker."
+   },
+   {
+    "affirmation": "Le placebo comble plus de l'écart que le panel calibré de LLM juges.",
+    "citation": "The placebo closed more of Kev's deficit than the calibrated panel under both wordings"
+   },
+   {
+    "affirmation": "Le panel dépasse la correction requise de 2–4 % contre 38–41 % pour le placebo.",
+    "citation": "the panel overshot the correction needed to restore the average gap by 2–4% and the placebo by 38–41%."
+   },
+   {
+    "affirmation": "Demander « needed » plutôt que « relevant » fait passer le rappel de chaîne complète de 58,7 % à 73,2 % pour Decider.",
+    "citation": "changing “relevant” to “needed” raises Decider's recall from 58.7% to 73.2%."
+   },
+   {
+    "affirmation": "Après correction par l'audit, le reranker garde une avance estimée en moyenne.",
+    "citation": "The reranker stayed ahead by an estimated 1.65 and 0.95 points; the interval for “relevant” includes zero"
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Reranker",
+    "definition": "Modèle qui reclasse une liste de passages candidats selon leur pertinence pour une requête, après une première recherche."
+   },
+   {
+    "terme": "Décideur typé (System One)",
+    "definition": "Modèle qui ne génère pas de texte mais répond à une question structurée par une probabilité sur des options (oui/non, note)."
+   },
+   {
+    "terme": "nDCG@10",
+    "definition": "Score de qualité d'un classement qui valorise les passages pertinents placés haut dans les 10 premiers ; plus haut = mieux."
+   },
+   {
+    "terme": "Passage non jugé (trou)",
+    "definition": "Passage retourné par un système mais jamais noté par un humain ; le scoring standard le compte comme non pertinent."
+   },
+   {
+    "terme": "AUC intra-requête",
+    "definition": "Probabilité qu'un passage pertinent soit classé avant un non pertinent pour la même requête ; 0,5 = hasard, plus haut = mieux."
+   },
+   {
+    "terme": "BM25",
+    "definition": "Méthode classique de recherche par mots-clés, utilisée ici pour produire les 100 candidats à reclasser."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "A Second Look at System One: What Reranking Benchmarks Miss",
+    "url": "https://arxiv.org/abs/2612.45640",
+    "type": "primaire",
+    "date": "2026-12-28"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-28",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "L'écart reranker dédié / décideur oui-non en français résiste-t-il à la correction des passages non jugés ?",
+  "hypothese": "Après retrait des passages non jugés du top 10 (nDCG condensé), l'écart apparié entre cross-encodeur et LLM oui/non pointwise reste supérieur à 5 points de nDCG@10 (il était de 11,4 points avec les trous comptés non pertinents dans une expérience antérieure), et la formulation « needed » change le nDCG@10 de moins de 3 points par rapport à « relevant ».",
+  "reference": {
+   "nom": "Cross-encodeur bge-reranker-v2-m3",
+   "description": "Reranker dédié multilingue qui note chaque couple requête-passage ; même référence que l'expérience antérieure.",
+   "implementation": "BM25 (rank-bm25, tokenisation minuscule sans accents) sur le corpus fr-corpus complet, top 20 par requête ; scoring des 20 candidats par BAAI/bge-reranker-v2-m3 via sentence-transformers CrossEncoder, passages tronqués à 256 tokens.",
+   "modeles_hf": [
+    "BAAI/bge-reranker-v2-m3"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "Décideur oui/non pointwise avec audit des trous",
+   "description": "Un LLM de 1,7 Md répond oui/non à « ce passage est-il pertinent / nécessaire pour répondre ? » ; le score est la probabilité de « oui ». Les classements sont ensuite évalués avec trous comptés non pertinents, trous retirés, et part de trous par système.",
+   "implementation": "Qwen/Qwen3-1.7B en bfloat16, prompt chat sans raisonnement, logit(oui) − logit(non) comme score, lots à longueurs triées. Deux formulations (« relevant », « needed ») ; la seconde sur un sous-ensemble de 75 requêtes pour le budget. Placebo : chaque trou reçoit le taux de pertinence moyen des passages jugés de même rang BM25, sans lire le texte.",
+   "modeles_hf": [
+    "Qwen/Qwen3-1.7B"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen3-0.6B"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "llmaas"
+  },
+  "jeu_public": {
+   "hub_id": "mteb/MIRACLRetrievalHardNegatives",
+   "config": "fr-corpus",
+   "split_evaluation": "dev",
+   "split_entrainement": "",
+   "colonnes_utiles": "Trois configurations distinctes, chacune chargée par son nom avec le split dev : fr-corpus (_id, title, text), fr-queries (_id, text), fr-qrels (query-id, corpus-id, score 0/1).",
+   "representativite": "Requêtes françaises écrites par des natifs, jugements 0/1 explicites qui séparent passages jugés non pertinents et trous ; même jeu que l'expérience antérieure pour comparer les chiffres.",
+   "ecarts_donnees_reelles": "Wikipédia généraliste, pas de vocabulaire réglementaire ou produit ; négatifs difficiles choisis par des systèmes précis ; contamination possible des modèles par MIRACL ; top 20 (et non 100) pour tenir le budget GPU ; Kev et Decider non testés (trop gros).",
+   "jeux_explores": [
+    {
+     "nom": "mteb/MIRACLRetrievalHardNegatives",
+     "url": "https://huggingface.co/datasets/mteb/MIRACLRetrievalHardNegatives",
+     "acces": "hub_libre",
+     "adequation": "343 requêtes, 75 357 passages, 3 429 jugements 0/1, cc-by-sa-4.0 ; configurations fr-corpus, fr-queries, fr-qrels.",
+     "decision": "retenu",
+     "raison": "Jugements négatifs explicites permettant de mesurer les trous ; même jeu que l'expérience antérieure."
+    },
+    {
+     "nom": "mteb/MIRACLRetrieval",
+     "url": "https://huggingface.co/datasets/mteb/MIRACLRetrieval",
+     "acces": "hub_libre",
+     "adequation": "Version complète, jugements plus creux.",
+     "decision": "ecarte",
+     "raison": "Corpus plus lourd, sans négatifs explicites vérifiés ; la variante HardNegatives suffit et assure la comparabilité."
+    },
+    {
+     "nom": "OrdalieTech/Ordalie-FR-Reranking-benchmark",
+     "url": "https://huggingface.co/datasets/OrdalieTech/Ordalie-FR-Reranking-benchmark",
+     "acces": "hub_libre",
+     "adequation": "1 961 requêtes, 1 positif et 8 négatifs.",
+     "decision": "ecarte",
+     "raison": "Pool fermé : aucun trou mesurable, licence inconnue."
+    },
+    {
+     "nom": "lyon-nlp/mteb-fr-reranking-syntec-s2p",
+     "url": "https://huggingface.co/datasets/lyon-nlp/mteb-fr-reranking-syntec-s2p",
+     "acces": "hub_libre",
+     "adequation": "Français réglementaire, 100 requêtes.",
+     "decision": "ecarte",
+     "raison": "Trop petit, pas de trous mesurables, licence inconnue."
+    },
+    {
+     "nom": "mteb/BSARDRetrieval",
+     "url": "https://huggingface.co/datasets/mteb/BSARDRetrieval",
+     "acces": "hub_libre",
+     "adequation": "Articles de loi belges, jugements d'experts.",
+     "decision": "ecarte",
+     "raison": "Licence cc-by-nc-sa non commerciale, 222 requêtes, jugements quasi exhaustifs."
+    },
+    {
+     "nom": "unicamp-dl/mmarco",
+     "url": "https://huggingface.co/datasets/unicamp-dl/mmarco",
+     "acces": "hub_libre",
+     "adequation": "Jugements très creux, 8,8 M passages.",
+     "decision": "ecarte",
+     "raison": "Non chargeable en parquet, traduction automatique, volumétrie."
+    }
+   ]
+  },
+  "metriques": [
+   "ndcg_at_10",
+   "ndcg_at_10_condensed",
+   "unjudged_rate_at_10",
+   "recall_at_20",
+   "latency_ms_per_pair"
+  ],
+  "metrique_principale": "ndcg_at_10",
+  "sens": "max",
+  "protocole": "150 requêtes tirées au hasard dans les 343 (au moins 100 à l'échelle réduite) ; les trois configurations fr-corpus, fr-queries et fr-qrels sont chargées séparément, split dev. BM25 top 20 sur le corpus complet ; trois classements comparés : BM25, cross-encodeur, Qwen3-1.7B oui/non. nDCG@10 avec trous comptés non pertinents (métrique principale, comparable à l'expérience antérieure) puis nDCG@10 condensé (trous retirés de la liste avant calcul), part de trous dans le top 10 par système, et correction placebo. Écarts appariés par requête avec intervalle bootstrap à 95 %. Formulations « relevant » et « needed » comparées sur 75 requêtes. Lecture de la conclusion : l'écart tient-il en condensé et en placebo.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Qwen/Qwen3-0.6B remplace Qwen3-1.7B, 100 requêtes, top 10 au lieu de 20 et passages tronqués à 128 tokens. Coût GPU complet : (150 × 20 + 75 × 20) = 4 500 passes × ~230 tokens ≈ 1,0 M tokens ; à ~1 000 tok/s (modèle de 1,7 Md, plus rapide que la référence de 700 tok/s à 2-3 Md) ≈ 17 min, plus cross-encodeur (3 000 paires, ~2 min), BM25 et chargements : sous 45 min. Top 20 au lieu de 100 par budget, limite à dire dans les résultats.",
+  "dependances": [
+   "rank-bm25"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "query_id",
+     "type": "string",
+     "description": "Identifiant de la requête."
+    },
+    {
+     "colonne": "query",
+     "type": "string",
+     "description": "Requête réelle anonymisée."
+    },
+    {
+     "colonne": "passage_id",
+     "type": "string",
+     "description": "Identifiant du passage candidat."
+    },
+    {
+     "colonne": "passage_text",
+     "type": "string",
+     "description": "Texte du passage."
+    },
+    {
+     "colonne": "relevance",
+     "type": "int",
+     "description": "Jugement humain 0/1/2 ; vide si non jugé."
+    },
+    {
+     "colonne": "bm25_rank",
+     "type": "int",
+     "description": "Rang du passage au premier étage."
+    }
+   ],
+   "volume_conseille": "200 à 500 requêtes réelles, pool d'au moins 20 passages par requête issu de l'union de plusieurs systèmes, jugements humains sur le top 10 de chaque système.",
+   "metriques_metier": "nDCG@10 avec et sans trous, taux de passages non jugés par système, latence par requête.",
+   "garde_fous": "Ne pas conclure sur un classement où la part de trous diffère de plus de 10 points entre systèmes sans la version condensée ; ne pas envoyer de texte non anonymisé au service de LLM.",
+   "prescriptions": [
+    "Constituer le pool par union des sorties d'au moins trois systèmes (lexical, dense, reranker) avant jugement.",
+    "Faire juger le top 10 de chaque système par deux annotateurs, mesurer leur accord (kappa) sur 10 % des paires.",
+    "Utiliser des requêtes d'une période distincte de celle servant à régler le prompt.",
+    "Au moins 200 requêtes pour des intervalles de moins de 4 points.",
+    "Anonymiser requêtes et passages (noms, IBAN, numéros de contrat).",
+    "Garder séparés les passages issus de documents réglementaires et de réponses types."
+   ],
+   "preparation": "Extraire un échantillon de requêtes réelles du moteur de recherche interne, récupérer les passages de plusieurs systèmes, dédupliquer, anonymiser, puis faire annoter le pool union."
+  },
+  "duree_estimee_minutes": 150,
+  "analyse_materiel": "Qwen3-1.7B dépasse 1 Md de paramètres et ~1 M de tokens de passes sont hors de portée du CPU 2 cœurs en 20 min ; GPU nécessaire, sans entraînement.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "BAAI/bge-reranker-v2-m3": {
+    "id": "BAAI/bge-reranker-v2-m3",
+    "sha": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+    "tache": "text-classification",
+    "bibliotheque": "sentence-transformers",
+    "parametres": 567755777,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen3-1.7B": {
+    "id": "Qwen/Qwen3-1.7B",
+    "sha": "70d244cc86ccca08cf5af4e1e306ecf908b1ad5e",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 2031739904,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   },
+   "Qwen/Qwen3-0.6B": {
+    "id": "Qwen/Qwen3-0.6B",
+    "sha": "c1899de289a04d12100db370d81485cdf75e47ca",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 751632384,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "mteb/MIRACLRetrievalHardNegatives",
+   "config": "fr-corpus",
+   "splits": [
+    "dev"
+   ],
+   "licence": "cc-by-sa-4.0",
+   "colonnes": {
+    "id": "Value",
+    "text": "Value",
+    "title": "Value"
+   },
+   "exemple": {
+    "id": "1279461#0",
+    "text": "Emma Watson , née le à Paris, est une actrice britannique. Elle est devenue célèbre en jouant, de son enfance en 2001 à l'âge adulte en 2011, le rôle d'Hermione",
+    "title": "Emma Watson"
+   },
+   "lignes": {
+    "dev": 75357
+   }
+  },
+  "paquets": {
+   "rank-bm25": {
+    "paquet": "rank-bm25",
+    "derniere_version": "0.2.2",
+    "licence": "Apache2.0",
+    "auteur": "D. Brown",
+    "source": "https://github.com/dorianbrown/rank_bm25"
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}

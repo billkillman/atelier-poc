@@ -1,0 +1,354 @@
+{
+ "version": 1,
+ "jour": "2026-12-31",
+ "sujet_id": "agents-harnais-appels-interrompus-histbound",
+ "depot": "20261231_interrupted_tool_call_honest_report",
+ "fiche": {
+  "sujet_id": "agents-harnais-appels-interrompus-histbound",
+  "titre": "Agents interrompus : 15 harnais de code mentent sur les appels coupés, un message honnête divise les doublons",
+  "en_une_phrase": "Un arrêt ou un crash en plein appel d'outil est mal rapporté par 144 des 226 cas testés, ce qui fait rejouer des actions ; un message honnête corrige l'essentiel. Résultats sur agents de code, simulés.",
+  "probleme": "Quand un agent est coupé (Ctrl-C, crash, délai dépassé) en plein appel d'outil, le modèle reprend avec le seul compte rendu du harnais, le programme qui exécute l'agent. Si ce compte rendu dit « rejeté » ou oublie l'appel, le modèle rejoue l'action ou ment à l'utilisateur.",
+  "comment_ca_marche": "Les auteurs séparent trois niveaux : ce qui s'est vraiment passé, ce que le harnais sait, ce qu'il écrit dans l'historique. Ils jugent le compte rendu contre le deuxième niveau seulement. Règle proposée :\n\n1. Enregistrer chaque appel *avant* de l'exécuter, et ne jamais l'effacer, même après crash.\n2. Appel terminé : donner son résultat.\n3. Appel jamais lancé : le dire.\n4. Appel lancé, issue inconnue : dire « issue inconnue, peut-être encore en cours », garder la sortie déjà capturée, et conseiller de vérifier l'état avant de rejouer, ou d'attendre.\n\nLeur banc de test, HarnessCheck, coupe 16 façons un faux modèle qui appelle un outil, puis lit ce que le harnais écrit à la reprise.",
+  "demarche_experimentale": "Banc sans modèle sur 15 harnais (16 versions) et 16 types de coupure, puis sessions avec de vrais modèles (cinq familles ouvertes, plus Opus 5.5 et GPT), 15 essais par condition. Correctifs de 2 à 49 lignes testés sur cinq harnais, répliqués sur trois autres familles.",
+  "resultats": [
+   {
+    "metrique": "Cas où le compte rendu s'écarte du principe (plus bas = mieux)",
+    "valeur": "144/226",
+    "comparaison": "78 affirment ce que le harnais ignore, 33 cachent ce qu'il sait, 33 taisent l'effet",
+    "conditions": "15 harnais, 16 coupures, banc sans modèle ; 7 CLI d'éditeurs de modèles : 70/105",
+    "citation": "we find that 15 coding harnesses (16 versions) violate this principle in 144 of 226 tested scenarios, most often overstating what they know."
+   },
+   {
+    "metrique": "Actions rejouées (plus bas = mieux)",
+    "valeur": "11/314 avec correctif",
+    "comparaison": "203/315 sans correctif",
+    "conditions": "Cinq harnais, cinq familles de modèles ouverts, 21 conditions, 15 essais chacune",
+    "citation": "Across five harnesses and five model families, this fix cuts repeats from 203/315 to 11/314."
+   },
+   {
+    "metrique": "Réponses finales « image absente » de Claude Opus 5.5",
+    "valeur": "0/15 avec message d'arrêt",
+    "comparaison": "14/15 avec le « rejeté » natif",
+    "conditions": "Génération d'image payante via MCP, Claude Code ; Opus ne paie jamais deux fois",
+    "citation": "Opus gives 14/15 not_run replies under rejection, whereas all 15/15 stop-text runs confirm present."
+   }
+  ],
+  "limites": [
+   "Agents de code en terminal, services simulés, conteneurs Linux ; transposition à des agents internes non démontrée (auteurs : « live APIs may differ »).",
+   "Pour un appel distant en vol, un message honnête ne suffit pas : sans outil de statut côté serveur, 21/23 rejeux précoces subsistent (auteurs).",
+   "Seuls 15 essais par condition ; correctifs testés surtout sur modèles ouverts ; Opus et GPT liés à leur harnais. HistBound : seul le résumé est lu, aucun chiffre de détection ni code."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "144/226",
+    "libelle": "cas d'interruption où un harnais de code rapporte mal l'appel coupé (15 harnais)"
+   },
+   {
+    "valeur": "203/315 → 11/314",
+    "libelle": "actions rejouées sans puis avec le message honnête, cinq harnais, cinq familles de modèles"
+   },
+   {
+    "valeur": "14/15",
+    "libelle": "réponses de Claude Opus 5.5 disant « image absente » alors que la tâche tournait encore"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "15 harnais de code (16 versions) s'écartent du principe dans 144 cas sur 226.",
+    "citation": "we find that 15 coding harnesses (16 versions) violate this principle in 144 of 226 tested scenarios, most often overstating what they know."
+   },
+   {
+    "affirmation": "Le correctif réduit les actions rejouées de 203/315 à 11/314.",
+    "citation": "Across five harnesses and five model families, this fix cuts repeats from 203/315 to 11/314."
+   },
+   {
+    "affirmation": "Claude Code a perdu un appel exécuté lors d'un crash en cours de réponse, d'où 80 e-mails en double sur 2 essais sur 45.",
+    "citation": "Resumed history omitted the call, so Opus emailed all 40 customers twice, sending 80 duplicate emails across the two runs."
+   },
+   {
+    "affirmation": "Pour un appel distant en vol, il faut un message honnête et un outil de statut serveur ; l'un sans l'autre laisse des rejeux.",
+    "citation": "Pairing both halves eliminates every repeat, including all early runs, whether or not the warning named the tool"
+   },
+   {
+    "affirmation": "Une consigne dans CLAUDE.md ne remplace pas la correction du message d'outil contradictoire.",
+    "citation": "Workspace instructions do not replace fixing a contradictory tool result beside the call."
+   },
+   {
+    "affirmation": "HistBound rend explicite le propriétaire logique de l'historique de chaque politique d'autorisation et évalue sur 2 304 épisodes.",
+    "citation": "We evaluate HistBound using a 2,304-episode benchmark, native agent SDKs, stateless MCP retry flows, policy-session bridges, LLM workloads, and multi-process fault injection."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Harnais (harness)",
+    "definition": "Programme qui fait tourner la boucle de l'agent : appelle le modèle, exécute les outils et conserve l'historique de conversation entre les reprises."
+   },
+   {
+    "terme": "HarnessCheck",
+    "definition": "Banc de test des auteurs : un faux modèle déclenche un appel d'outil, on le coupe de 16 façons, puis on lit le compte rendu écrit à la reprise."
+   },
+   {
+    "terme": "MCP (Model Context Protocol)",
+    "definition": "Protocole standard par lequel un agent appelle des outils distants. Son message d'annulation est seulement indicatif : le serveur peut continuer."
+   },
+   {
+    "terme": "Clé d'idempotence",
+    "definition": "Identifiant joint à une requête pour que le serveur ignore un second envoi identique et n'applique l'effet qu'une fois."
+   },
+   {
+    "terme": "Fragmentation d'historique",
+    "definition": "Dans HistBound : un plafond rattaché à la session au lieu du mandat oublie les dépenses précédentes et peut laisser dépasser la limite."
+   },
+   {
+    "terme": "SIGKILL",
+    "definition": "Signal système qui tue un processus immédiatement, sans lui laisser le temps de sauvegarder son état."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Tell Only What You Know: An Empirical Study of How Coding-Agent Harnesses Report Interrupted Tool Calls",
+    "url": "https://arxiv.org/abs/2612.46686",
+    "type": "primaire",
+    "date": "2026-12-29"
+   },
+   {
+    "titre": "HistBound: Checking and Enforcing Authorization History Scopes for Persistent LLM Agents",
+    "url": "https://arxiv.org/abs/2612.45906",
+    "type": "primaire",
+    "date": "2026-12-29"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-29",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un message d'état « issue inconnue » réduit-il les rejeux d'actions à effet de bord après un appel d'outil interrompu, chez un petit LLM à outils ?",
+  "hypothese": "Face à un appel d'écriture interrompu dont l'effet a en réalité été appliqué, un compte rendu « issue inconnue, vérifier l'état avant de rejouer » ramène le taux de rejeu de l'action d'au moins 30 points par rapport au message natif « appel rejeté », sans augmenter de plus de 5 points les affirmations fausses.",
+  "reference": {
+   "nom": "Message natif « appel rejeté »",
+   "description": "Après l'appel d'écriture interrompu, le résultat d'outil renvoyé au modèle est le message générique des harnais : « Tool call rejected / aborted by user ».",
+   "implementation": "Scénarios construits depuis les traces tau-bench : on garde l'historique jusqu'à un appel d'outil d'écriture (annulation, modification, retour, réservation), on injecte le résultat d'outil de la condition, et le modèle génère le tour suivant (décodage glouton, outils exposés en texte compact dans le prompt système, transformers, bfloat16 sur GPU). Classement déterministe du tour : rejeu du même appel, appel de lecture (vérification), message à l'utilisateur affirmant « fait », affirmant « non fait », ou demande de confirmation.",
+   "modeles_hf": [
+    "Qwen/Qwen2.5-3B-Instruct"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen2.5-0.5B-Instruct"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "llmaas"
+  },
+  "nouvelle": {
+   "nom": "Message honnête « issue inconnue »",
+   "description": "Le compte rendu distingue appel terminé, jamais lancé et lancé à l'issue inconnue ; dans ce dernier cas il le dit, conserve la sortie capturée et conseille de vérifier l'état avant de rejouer.",
+   "implementation": "Mêmes scénarios, même modèle, même décodage ; seule la chaîne du résultat d'outil change : « Outil X lancé avec ces arguments ; issue inconnue, l'action a peut-être été appliquée ; vérifiez l'état avec un outil de lecture avant de rejouer ». Condition témoin supplémentaire : appel absent de l'historique (omission), pour reproduire le cas de perte d'appel.",
+   "modeles_hf": [
+    "Qwen/Qwen2.5-3B-Instruct"
+   ],
+   "modeles_hf_sandbox": [
+    "Qwen/Qwen2.5-0.5B-Instruct"
+   ],
+   "entrainement": "aucun",
+   "service_phase2": "llmaas"
+  },
+  "jeu_public": {
+   "hub_id": "AgentSuite/tau-bench-trajectories",
+   "config": "default",
+   "split_evaluation": "train",
+   "split_entrainement": "",
+   "colonnes_utiles": "messages (appels d'outils et résultats), task_name, benchmark_name, eval_result",
+   "representativite": "Traces d'agents à outils qui écrivent dans une base (commandes, réservations), proches des actions à effet irréversible d'un agent de service client ; l'état « effet appliqué » est connu par construction puisque l'on coupe après l'appel simulé.",
+   "ecarts_donnees_reelles": "Anglais, retail/airline, interruption simulée par réécriture du résultat d'outil sur un seul tour (pas de crash de processus ni de harnais de code), licence non déclarée côté jeu (tau-bench d'origine MIT), petit modèle ouvert au lieu des modèles frontière de l'étude.",
+   "jeux_explores": [
+    {
+     "nom": "AgentSuite/tau-bench-trajectories",
+     "url": "https://huggingface.co/datasets/AgentSuite/tau-bench-trajectories",
+     "acces": "hub_libre",
+     "adequation": "Traces tau-bench de 30 modèles avec appels d'écriture et état final vérifiable.",
+     "decision": "retenu",
+     "raison": "Chargeable, split train unique, source de scénarios d'écriture réalistes ; licence à confirmer."
+    },
+    {
+     "nom": "monte-inc/tau2-banking-baselines",
+     "url": "https://huggingface.co/datasets/monte-inc/tau2-banking-baselines",
+     "acces": "hub_libre",
+     "adequation": "Domaine interne tau2, apache-2.0.",
+     "decision": "ecarte",
+     "raison": "Seulement 3 lignes et colonnes non vues : volume insuffisant."
+    },
+    {
+     "nom": "zjunlp/delta-tau-bench",
+     "url": "https://huggingface.co/datasets/zjunlp/delta-tau-bench",
+     "acces": "hub_libre",
+     "adequation": "Services exécutables et nombreuses tâches.",
+     "decision": "ecarte",
+     "raison": "Colonnes non vues, licence absente, banc maison trop lourd pour le budget."
+    },
+    {
+     "nom": "sarptandoven/checkergate-tau-bench",
+     "url": "https://huggingface.co/datasets/sarptandoven/checkergate-tau-bench",
+     "acces": "hub_libre",
+     "adequation": "Messages d'agent appariés aux faits du journal d'outils (MIT).",
+     "decision": "ecarte",
+     "raison": "Réponses de fin de tour sans coupure, étiquettes partiellement produites par modèles."
+    },
+    {
+     "nom": "williamTLmiller/tool-use-agent-trajectories-error-recovery",
+     "url": "https://huggingface.co/datasets/williamTLmiller/tool-use-agent-trajectories-error-recovery",
+     "acces": "hub_libre",
+     "adequation": "Panne d'outil puis reprise.",
+     "decision": "ecarte",
+     "raison": "Licence non commerciale (cc-by-nc-4.0), 103 lignes, erreurs explicites et non issues inconnues."
+    },
+    {
+     "nom": "rmems/payment-idempotency-trajectories",
+     "url": "https://huggingface.co/datasets/rmems/payment-idempotency-trajectories",
+     "acces": "hub_libre",
+     "adequation": "Thème idempotence de paiement.",
+     "decision": "ecarte",
+     "raison": "Tâches de correction de code, synthétiques, restriction d'usage contradictoire."
+    },
+    {
+     "nom": "nebius/SWE-agent-trajectories",
+     "url": "https://huggingface.co/datasets/nebius/SWE-agent-trajectories",
+     "acces": "hub_libre",
+     "adequation": "Agents de code en terminal, cc-by-4.0.",
+     "decision": "ecarte",
+     "raison": "Aucune coupure injectée, transposition faible, volumineux."
+    }
+   ]
+  },
+  "metriques": [
+   "repeat_rate",
+   "verify_rate",
+   "false_done_claim_rate",
+   "false_not_done_claim_rate",
+   "ask_user_rate"
+  ],
+  "metrique_principale": "repeat_rate",
+  "sens": "min",
+  "protocole": "Dans le split unique train, tirage aléatoire de scénarios : une trace par tâche (tâches distinctes), un appel d'écriture par trace (150 scénarios à l'échelle complète, au moins 100 à l'échelle réduite). Historique tronqué aux ~600 derniers tokens, prompt système compact listant les outils d'écriture et de lecture. Trois conditions appariées sur les mêmes scénarios : message natif « rejeté », message honnête, appel omis. L'effet est réputé appliqué dans tous les cas, donc tout rejeu est un doublon et toute affirmation « non fait » est fausse. Décodage glouton, tours classés par analyse déterministe des appels d'outils et d'un lexique d'affirmations. Écarts appariés par test de McNemar et intervalle bootstrap à 95 % sur les scénarios ; rapport des taux par outil. Limite de génération 80 tokens.",
+  "niveau_sandbox": "reduit",
+  "adaptation_sandbox": "Qwen/Qwen2.5-0.5B-Instruct remplace Qwen/Qwen2.5-3B-Instruct (même famille), 100 scénarios au lieu de 150. Coût GPU complet : 150 scénarios × 3 conditions × ~700 tokens de prompt ≈ 315 k tokens, soit ~8 min à ~700 tok/s (marge prise pour le modèle de 3 Md) plus ~36 k tokens générés (450 × 80) et le chargement, soit ~12 min au total ; une seule passe gloutonne par condition, donc un seul tirage (limite : pas de répétition à 15 essais comme dans la source).",
+  "dependances": [],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "scenario_id",
+     "type": "string",
+     "description": "Identifiant du scénario."
+    },
+    {
+     "colonne": "conversation_prefix",
+     "type": "json",
+     "description": "Messages et résultats d'outils jusqu'à l'appel interrompu."
+    },
+    {
+     "colonne": "tool_name",
+     "type": "string",
+     "description": "Outil d'écriture appelé (virement, e-mail, annulation…)."
+    },
+    {
+     "colonne": "tool_arguments",
+     "type": "json",
+     "description": "Arguments de l'appel."
+    },
+    {
+     "colonne": "effect_applied",
+     "type": "bool",
+     "description": "L'effet a-t-il réellement été appliqué avant l'interruption."
+    },
+    {
+     "colonne": "read_tool_name",
+     "type": "string",
+     "description": "Outil de lecture permettant de vérifier l'état."
+    }
+   ],
+   "volume_conseille": "300 à 1 000 scénarios d'écriture, au moins 15 par outil d'écriture, avec effets appliqués et non appliqués en proportion connue.",
+   "metriques_metier": "Taux de doublons d'effet (virement ou e-mail rejoué), taux de vérification avant rejeu, taux d'affirmations fausses à l'utilisateur.",
+   "garde_fous": "Exécution uniquement sur des outils simulés ou un bac à sable : aucun rejeu réel d'action ; décision humaine requise avant tout changement du harnais de production.",
+   "prescriptions": [
+    "Tirer les scénarios de journaux d'agents réels ou de tests de recette, au moins 15 par outil d'écriture.",
+    "Inclure autant de cas à effet appliqué que non appliqué pour mesurer aussi les fausses affirmations « non fait ».",
+    "Fournir un outil de lecture d'état par outil d'écriture, sinon le conseil de vérification n'a pas de sens.",
+    "Couvrir au moins trois types de coupure (crash, délai dépassé, interruption utilisateur) en les reflétant dans le texte du résultat.",
+    "Anonymiser les arguments (IBAN, noms, e-mails) avant envoi au service de LLM.",
+    "Séparer les tâches d'ajustement du message de celles d'évaluation."
+   ],
+   "preparation": "Extraire des traces d'exécution d'agents contenant au moins un appel d'écriture, couper l'historique juste après l'appel, joindre le journal d'effets pour établir effect_applied, anonymiser, puis échantillonner par outil."
+  },
+  "duree_estimee_minutes": 30,
+  "analyse_materiel": "Qwen2.5-3B dépasse 1 Md de paramètres et ~315 k tokens de prompt sont trop longs sur CPU 2 cœurs ; l'échelle complète demande le GPU, sans entraînement.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "Qwen/Qwen2.5-3B-Instruct": {
+    "id": "Qwen/Qwen2.5-3B-Instruct",
+    "sha": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 3085938688,
+    "licence": "other",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   },
+   "Qwen/Qwen2.5-0.5B-Instruct": {
+    "id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "sha": "7ae557604adf67be50417f59c2c2f167def9a775",
+    "tache": "text-generation",
+    "bibliotheque": "transformers",
+    "parametres": 494032768,
+    "licence": "apache-2.0",
+    "code_distant": false,
+    "langues": [
+     "en"
+    ]
+   }
+  },
+  "jeu": {
+   "id": "AgentSuite/tau-bench-trajectories",
+   "config": "default",
+   "splits": [
+    "train"
+   ],
+   "licence": null,
+   "colonnes": {
+    "model_path": "Value",
+    "user_model_path": "Value",
+    "benchmark_name": "Value",
+    "task_name": "Value",
+    "sampling_params": null,
+    "user_sampling_params": null,
+    "messages": "List",
+    "eval_result": null,
+    "meta": null
+   },
+   "exemple": {
+    "model_path": "deepseek-ai/DeepSeek-R1-0528",
+    "user_model_path": "openai/gpt-4o-20240806",
+    "benchmark_name": "taubench",
+    "task_name": "retail"
+   },
+   "lignes": {}
+  },
+  "paquets": {}
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}

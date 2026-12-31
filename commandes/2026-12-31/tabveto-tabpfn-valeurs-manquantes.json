@@ -1,0 +1,415 @@
+{
+ "version": 1,
+ "jour": "2026-12-31",
+ "sujet_id": "tabveto-tabpfn-valeurs-manquantes",
+ "depot": "20261231_tabpfn_missingness_shift_veto",
+ "fiche": {
+  "sujet_id": "tabveto-tabpfn-valeurs-manquantes",
+  "titre": "TabPFN passe sous le hasard quand les cases vides changent de sens ; TabVeto limite les dégâts",
+  "en_une_phrase": "Sur des tables aux blancs injectés, l'AUROC de TabPFN tombe de 95,6 à 41,1 quand le lien blancs-étiquette s'inverse ; TabVeto corrige, mais preprint, tables publiques, pas de code annoncé.",
+  "probleme": "Un modèle tabulaire pré-entraîné comme TabPFN lit les cases vides comme un indice sur l'étiquette, à partir de son contexte (les lignes d'exemple fournies). Si l'habitude de saisie change (autre agence, autre formulaire), il suit l'ancien lien et se trompe, parfois pire que le hasard.",
+  "comment_ca_marche": "TabPFN est un modèle qui prédit directement un lot de lignes à partir d'exemples étiquetés (le contexte), sans entraînement. TabVeto le laisse gelé et procède en deux temps.\n\n1. **Demander** : un second TabPFN, l'arbitre, ne voit que les colonnes toujours remplies. On mesure, sans étiquettes, à quel point les blancs du lot concordent avec l'arbitre (pente d'une régression). Cette pente estime le pouvoir prédictif des blancs sur ce lot, comparé à celui du contexte.\n2. **Décider** : si l'ancien lien est contredit (facteur de Bayes ≥ 3, mesure du poids de la preuve) ou si les blancs sont nouveaux, on corrige. Sinon on garde la sortie de TabPFN.\n3. **Corriger** : on égalise les taux de blancs entre classes dans le contexte, puis on réapprend ces taux sur le lot si deux contrôles de validité passent.",
+  "demarche_experimentale": "14 tables publiques OpenML-CC18 sans blancs d'origine, auxquelles l'auteur injecte des blancs liés à la classe (80 % à 10 %, ou 65 % à 25 %), puis inverse le lien. Test sur blancs réels : 6 sources, 48 paires. AUROC moyen sur 3 découpages.",
+  "resultats": [
+   {
+    "metrique": "AUROC TabPFN (plus haut = mieux), blancs inversés",
+    "valeur": "41,1 contre 95,6 à habitude inchangée",
+    "comparaison": "XGBoost : 40,8 ; MICE : 61,4 ; QDMAC : 46,1",
+    "conditions": "14 tables OpenML-CC18, réglage fort, blancs injectés",
+    "citation": "its AUROC drops from 95.6 under the old habit to 72.8 when blanks no longer depend on the label, and to 41.1 when the dependence is reversed"
+   },
+   {
+    "metrique": "AUROC moyen sur cinq niveaux de décalage",
+    "valeur": "86,8 (fort), 84,7 (faible)",
+    "comparaison": "CART+QDMAC : 82,2 et 82,4 ; TabPFN : 70,0 et 74,9",
+    "conditions": "14 tables fixées avant téléchargement, 3 découpages, intervalle bootstrap",
+    "citation": "It reaches 86.8 in the strong setting and 84.7 in the weak one, against 82.2 and 82.4 for CART+QDMAC, the strongest baseline in both."
+   },
+   {
+    "metrique": "Perte moyenne d'AUROC sur blancs réels",
+    "valeur": "−0,1 pt (pire paire −2,7)",
+    "comparaison": "corrections toujours actives : −1,0 à −1,5 pt",
+    "conditions": "6 sources, 48 paires contexte-lot ; TabVeto agit dans 35 runs sur 144",
+    "citation": "It loses 0.1 points on average and 2.7 on its worst pair, the only pair on which it loses more than 2."
+   }
+  ],
+  "limites": [
+   "Les blancs des 14 tables sont plantés par l'auteur, avec une règle simple ; les blancs réels (6 sources) sont moins nombreux, et la correction y gagne peu.",
+   "Sans colonnes toujours remplies et informatives, l'arbitre est faible : sur une paire COVID-19, TabVeto perd 2,66 points (l'auteur reconnaît que ce test n'est pas passé).",
+   "Preprint d'un seul auteur, non relu ; tables petites (2 000 lignes de contexte au plus), pas de données internes. TabVeto coûte 24 passes au lieu de 8."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "95,6 → 41,1",
+    "libelle": "AUROC de TabPFN (plus haut = mieux) quand le lien blancs-étiquette est inversé, 14 tables"
+   },
+   {
+    "valeur": "86,8 vs 82,2",
+    "libelle": "AUROC moyen de TabVeto contre la meilleure correction, réglage fort, sur cinq niveaux de décalage"
+   },
+   {
+    "valeur": "−0,1 pt",
+    "libelle": "perte moyenne de TabVeto sur blancs réels, contre 1,0 à 1,5 pour les corrections toujours actives"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Sur 14 tables publiques avec blancs contrôlés, l'AUROC de TabPFN passe de 95,6 à 41,1 quand le lien blancs-étiquette est inversé.",
+    "citation": "On 14 public tables with controlled blanks, its AUROC falls from 95.6 to 41.1, below chance, when the relation between blanks and labels reverses."
+   },
+   {
+    "affirmation": "TabVeto atteint 86,8 d'AUROC moyen contre 82,2 pour la meilleure baseline et 70,0 pour TabPFN (réglage fort).",
+    "citation": "TabVeto averages 86.8 AUROC over five degrees of shift, against 82.2 for the strongest baseline and 70.0 for TabPFN."
+   },
+   {
+    "affirmation": "Sur blancs réels, les corrections toujours actives perdent 1,0 à 1,5 point en moyenne ; TabVeto 0,1.",
+    "citation": "corrections that are always on lose 1.0 to 1.5 points on average and more than 2 points on up to 10 of 48 pairs. TabVeto avoids most of this harm, losing 0.1 points on average"
+   },
+   {
+    "affirmation": "XGBoost subit la même chute (40,8) quand l'habitude est inversée, réglage fort.",
+    "citation": "In the strong setting XGBoost falls to 40.8 when the habit is reversed."
+   },
+   {
+    "affirmation": "TabVeto requiert 24 passes au lieu de 8 et ne ré-entraîne jamais TabPFN.",
+    "citation": "With eight ensemble members this makes 24 forward passes instead of 8, and TabPFN is never trained."
+   },
+   {
+    "affirmation": "Sur une paire COVID-19, l'arbitre est faible et TabVeto perd 2,66 points, au-delà du seuil fixé.",
+    "citation": "One pair loses 2.66 points where we had allowed 2, so this test is not passed."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "TabPFN",
+    "definition": "Modèle de fondation tabulaire : prédit un lot de lignes en une passe à partir d'exemples étiquetés fournis en contexte, sans entraînement sur la tâche."
+   },
+   {
+    "terme": "AUROC",
+    "definition": "Mesure de la qualité du classement des cas positifs avant les négatifs : 50 = hasard, 100 = parfait. Plus haut = mieux."
+   },
+   {
+    "terme": "Imputation (MICE)",
+    "definition": "Remplacement des valeurs manquantes par des valeurs estimées ; MICE le fait colonne par colonne, de façon itérative."
+   },
+   {
+    "terme": "Facteur de Bayes",
+    "definition": "Rapport de vraisemblance entre deux hypothèses. Un seuil de 3 est un niveau usuel de preuve positive."
+   },
+   {
+    "terme": "Décalage de manquance",
+    "definition": "Changement de la manière dont les cases sont laissées vides (autre formulaire, autre site), alors que la population reste la même."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "TabVeto: Overruling Missing Values That Switch Sides in TabPFN",
+    "url": "https://arxiv.org/abs/2612.46917",
+    "type": "primaire",
+    "date": "2026-12-29"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-29",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "TabPFN-v2 et XGBoost résistent-ils à un changement de sens des valeurs manquantes entre contexte et lot, et un arbitre de blancs simplifié aide-t-il ?",
+  "hypothese": "Sur un décalage contrôlé (lien blancs-étiquette inversé), TabPFN-v2 et XGBoost perdent chacun plus de 15 points d'AUROC ; l'arbitre de blancs simplifié récupère au moins 5 points pour TabPFN-v2 sans perdre plus de 1 point sur le décalage temporel naturel.",
+  "reference": {
+   "nom": "XGBoost réglé",
+   "description": "Gradient boosting avec gestion native des valeurs manquantes, réglage léger par validation croisée sur le contexte.",
+   "implementation": "xgboost.XGBClassifier (API scikit-learn), tree_method hist, NaN conservés, petite grille (profondeur 3-6, 200-400 arbres, learning_rate 0,05-0,1) sélectionnée par validation croisée à 3 plis sur le contexte.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "TabPFN-v2 avec arbitre de blancs (TabVeto simplifié)",
+   "description": "TabPFN-v2 gelé ; un second TabPFN, l'arbitre, ne voit que les colonnes toujours remplies ; la concordance entre blancs du lot et arbitre estime si le lien blancs-étiquette tient encore ; si non, le contexte est rééquilibré avant prédiction. Réimplémentation simplifiée (seuils fixés a priori), non fidèle à tous les contrôles du preprint.",
+   "implementation": "Paquet PyPI tabpfn, poids Prior-Labs/TabPFN-v2-clf, 8 estimateurs. Étape 1 : prédiction de l'arbitre sur les colonnes toujours remplies ; régression logistique du logit du TabPFN complet sur le logit de l'arbitre dans le lot (pente), comparée à la pente obtenue en validation croisée dans le contexte. Étape 2 : si la pente du lot est inférieure à 50 % de celle du contexte, correction. Étape 3 : rééchantillonnage du contexte pour égaliser les taux de blancs entre classes, colonne par colonne, puis nouvelle prédiction. Ablation : TabPFN-v2 seul. Passes avant comptées.",
+   "modeles_hf": [
+    "Prior-Labs/TabPFN-v2-clf"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "deburky/home-credit-credit-risk-model-stability",
+   "config": "default",
+   "split_evaluation": "train",
+   "split_entrainement": "train",
+   "colonnes_utiles": "WEEK_NUM, date_decision, target, prédicteurs numériques et catégoriels (empl_employedtotal_800L, familystate_447L, requesttype_4525192L, age, credamount_770A, totaldebt_9A…)",
+   "representativite": "Crédit à la consommation réel avec 23 à 57 % de blancs sur plusieurs colonnes et une dimension temporelle ; permet de mesurer le lien blancs-défaut par période puis d'ajouter une inversion contrôlée sur des colonnes toujours remplies.",
+   "ecarts_donnees_reelles": "Jeu retraité par un tiers sans tables secondaires, crédit à la consommation hors France, licence « other » (règles Kaggle, usage commercial à valider), contexte limité à ~5 000 lignes, dérive naturelle des blancs non démontrée (mesurée en première étape), injection plantée par règle simple comme dans la source. Le jeu n'a qu'un split train : le découpage temporel est fait dans le code sur WEEK_NUM.",
+   "jeux_explores": [
+    {
+     "nom": "deburky/home-credit-credit-risk-model-stability",
+     "url": "https://huggingface.co/datasets/deburky/home-credit-credit-risk-model-stability",
+     "acces": "hub_libre",
+     "adequation": "522 596 demandes, vrais blancs, WEEK_NUM.",
+     "decision": "retenu",
+     "raison": "Seul jeu réunissant crédit, blancs réels et temps ; licence à valider."
+    },
+    {
+     "nom": "jlh/home-credit",
+     "url": "https://huggingface.co/datasets/jlh/home-credit",
+     "acces": "hub_libre",
+     "adequation": "307 511 demandes, 122 colonnes, blancs structurels.",
+     "decision": "ecarte",
+     "raison": "Pas de dimension temporelle ; même source."
+    },
+    {
+     "nom": "scikit-learn/credit-card-clients",
+     "url": "https://huggingface.co/datasets/scikit-learn/credit-card-clients",
+     "acces": "hub_libre",
+     "adequation": "30 000 lignes, cc0, sans blancs ; jeu de l'expérience antérieure.",
+     "decision": "ecarte",
+     "raison": "Sans blancs réels ; reste l'option de table propre pour injection."
+    },
+    {
+     "nom": "cestwc/bank-marketing",
+     "url": "https://huggingface.co/datasets/cestwc/bank-marketing",
+     "acces": "hub_libre",
+     "adequation": "Blancs codés en modalité, décalage de canal plausible.",
+     "decision": "ecarte",
+     "raison": "Tâche marketing, blancs à reconstruire, fuite via duration."
+    },
+    {
+     "nom": "scikit-learn/adult-census-income",
+     "url": "https://huggingface.co/datasets/scikit-learn/adult-census-income",
+     "acces": "hub_libre",
+     "adequation": "Blancs « ? », cc0.",
+     "decision": "ecarte",
+     "raison": "Hors crédit, peu de colonnes toujours remplies informatives."
+    },
+    {
+     "nom": "algcache/GiveMeSomeCredit",
+     "url": "https://huggingface.co/datasets/algcache/GiveMeSomeCredit",
+     "acces": "hub_libre",
+     "adequation": "Blancs classiques de revenu.",
+     "decision": "ecarte",
+     "raison": "Zip brut, non chargeable en parquet."
+    },
+    {
+     "nom": "TheFinAI/en-lendingclub",
+     "url": "https://huggingface.co/datasets/TheFinAI/en-lendingclub",
+     "acces": "compte_requis",
+     "adequation": "Dérive temporelle 2007-2018.",
+     "decision": "ecarte",
+     "raison": "Gated (formulaire), format texte."
+    }
+   ]
+  },
+  "metriques": [
+   "roc_auc",
+   "roc_auc_drop_vs_unshifted",
+   "missing_label_correlation_gap",
+   "expected_calibration_error",
+   "forward_passes"
+  ],
+  "metrique_principale": "roc_auc",
+  "sens": "max",
+  "protocole": "Un seul split Hub (train) ; le découpage est fait dans le code. Deux scénarios. A (naturel) : mesure par semaine (WEEK_NUM) du taux de blancs et de son lien avec la cible, puis contexte = 5 000 lignes tirées des semaines les plus anciennes, lot = 2 000 lignes des semaines les plus récentes. B (contrôlé) : sélection de 3 colonnes numériques toujours remplies ; dans le contexte elles sont blanchies avec probabilité 0,8 si défaut et 0,1 sinon ; dans le lot : même lien (témoin), lien indépendant, lien inversé. Méthodes : XGBoost, TabPFN-v2 seul, TabPFN-v2 + arbitre. Trois tirages de lignes ; AUROC moyen avec intervalle bootstrap, perte par rapport au témoin, appariement par lot. Les blancs réels du jeu sont conservés. Échelle réduite : contexte de quelques centaines de lignes, lot de 200 lignes, un tirage.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "",
+  "dependances": [
+   "tabpfn"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "application_id",
+     "type": "string",
+     "description": "Identifiant pseudonymisé du dossier."
+    },
+    {
+     "colonne": "decision_date",
+     "type": "date",
+     "description": "Date de décision pour le découpage temporel."
+    },
+    {
+     "colonne": "channel",
+     "type": "string",
+     "description": "Canal ou version de formulaire de saisie."
+    },
+    {
+     "colonne": "default_flag",
+     "type": "int",
+     "description": "Défaut observé à l'horizon défini (0/1)."
+    },
+    {
+     "colonne": "features",
+     "type": "colonnes numériques/catégorielles avec valeurs vides",
+     "description": "Variables du modèle de scoring, blancs conservés tels quels."
+    }
+   ],
+   "volume_conseille": "Au moins 20 000 dossiers sur 12 mois, au moins 500 défauts par période de test, au moins 2 canaux ou versions de formulaire.",
+   "metriques_metier": "AUROC, Gini, perte d'AUROC entre périodes, calibration, écart de taux de blancs par période.",
+   "garde_fous": "Exclure variables protégées et leurs proxys ; un modèle de scoring de crédit aux particuliers est à haut risque (AI Act) : expérience exploratoire, pas de mise en production sans validation de risque de modèle.",
+   "prescriptions": [
+    "Découpage strictement temporel : contexte et entraînement avant la date de coupure, lot après.",
+    "Choisir un changement connu de formulaire ou de canal pour avoir un vrai décalage de blancs.",
+    "Conserver les valeurs vides telles quelles, sans imputation préalable.",
+    "Au moins 500 défauts dans le lot pour un intervalle d'AUROC de ±2 points.",
+    "Garder au moins trois colonnes toujours remplies et informatives pour l'arbitre.",
+    "Pseudonymiser les identifiants et exclure variables sensibles.",
+    "Documenter le sens métier de chaque colonne vide."
+   ],
+   "preparation": "Extraire les dossiers de crédit avec date de décision, canal et issue observée, joindre les variables du modèle actuel sans imputation, filtrer les dossiers à issue non mûre, puis découper par période et canal."
+  },
+  "duree_estimee_minutes": 40,
+  "analyse_materiel": "TabPFN-v2 avec 5 000 lignes de contexte, 24 passes par ajustement, sur 3 tirages × 2 scénarios × plusieurs lots dépasse 20 min sur CPU 2 cœurs ; GPU utile, mais aucun entraînement PyTorch (inférence seule).",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "Prior-Labs/TabPFN-v2-clf": {
+    "id": "Prior-Labs/TabPFN-v2-clf",
+    "sha": "275f19d2add9c2c0de38f9ebaded3856599fa2e7",
+    "tache": "tabular-classification",
+    "bibliotheque": "tabpfn",
+    "parametres": null,
+    "licence": "other",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "deburky/home-credit-credit-risk-model-stability",
+   "config": "default",
+   "splits": [
+    "train"
+   ],
+   "licence": "other",
+   "colonnes": {
+    "case_id": "Value",
+    "date_decision": "Value",
+    "MONTH": "Value",
+    "WEEK_NUM": "Value",
+    "target": "Value",
+    "maxdpdfrom6mto36m_3546853P": "Value",
+    "maxdpdlast12m_727P": "Value",
+    "maxdpdlast24m_143P": "Value",
+    "maxdpdlast3m_392P": "Value",
+    "maxdpdlast6m_474P": "Value",
+    "numinstls_657L": "Value",
+    "numinstlsallpaid_934L": "Value",
+    "pctinstlsallpaidlat10d_839L": "Value",
+    "totalsettled_863A": "Value",
+    "totaldebt_9A": "Value",
+    "currdebt_22A": "Value",
+    "credamount_770A": "Value",
+    "mobilephncnt_593L": "Value",
+    "homephncnt_628L": "Value",
+    "numactivecreds_622L": "Value",
+    "applicationcnt_361L": "Value",
+    "applications30d_658L": "Value",
+    "applicationscnt_1086L": "Value",
+    "applicationscnt_464L": "Value",
+    "applicationscnt_629L": "Value",
+    "avgdbddpdlast24m_3658932P": "Value",
+    "amtinstpaidbefduel24m_4187115A": "Value",
+    "maxdbddpdlast1m_3658939P": "Value",
+    "maxdbddpdtollast12m_3658940P": "Value",
+    "maxdbddpdtollast6m_4187119P": "Value",
+    "numinstpaidlate1d_3546852L": "Value",
+    "numberofqueries_373L": "Value",
+    "days120_123L": "Value",
+    "days180_256L": "Value",
+    "days30_165L": "Value",
+    "days90_310L": "Value",
+    "days360_512L": "Value",
+    "sex_738L": "Value",
+    "education_927M": "Value",
+    "incometype_1044T": "Value",
+    "familystate_447L": "Value",
+    "empl_employedtotal_800L": "Value",
+    "language1_981M": "Value",
+    "mainoccupationinc_384A": "Value",
+    "age": "Value",
+    "maritalst_385M": "Value",
+    "requesttype_4525192L": "Value",
+    "description_5085714M": "Value"
+   },
+   "exemple": {
+    "case_id": 40626,
+    "date_decision": "2019-12-18",
+    "MONTH": "2019-12",
+    "WEEK_NUM": 50,
+    "target": 0,
+    "maxdpdfrom6mto36m_3546853P": 0.0,
+    "maxdpdlast12m_727P": 0.0,
+    "maxdpdlast24m_143P": 0.0,
+    "maxdpdlast3m_392P": 0.0,
+    "maxdpdlast6m_474P": 0.0,
+    "numinstls_657L": 0.0,
+    "numinstlsallpaid_934L": null,
+    "pctinstlsallpaidlat10d_839L": null,
+    "totalsettled_863A": 0.0,
+    "totaldebt_9A": 0.0,
+    "currdebt_22A": 0.0,
+    "credamount_770A": 36000.0,
+    "mobilephncnt_593L": 1.0,
+    "homephncnt_628L": 0.0,
+    "numactivecreds_622L": 0.0,
+    "applicationcnt_361L": 0.0,
+    "applications30d_658L": 0.0,
+    "applicationscnt_1086L": 0.0,
+    "applicationscnt_464L": 1.0,
+    "applicationscnt_629L": 0.0,
+    "avgdbddpdlast24m_3658932P": null,
+    "amtinstpaidbefduel24m_4187115A": null,
+    "maxdbddpdlast1m_3658939P": null,
+    "maxdbddpdtollast12m_3658940P": null,
+    "maxdbddpdtollast6m_4187119P": null,
+    "numinstpaidlate1d_3546852L": null,
+    "numberofqueries_373L": 20.0,
+    "days120_123L": 8.0,
+    "days180_256L": 11.0,
+    "days30_165L": 4.0,
+    "days90_310L": 7.0,
+    "days360_512L": 20.0,
+    "sex_738L": "F",
+    "education_927M": "P97_36_170",
+    "incometype_1044T": "EMPLOYED",
+    "familystate_447L": "SINGLE",
+    "empl_employedtotal_800L": "MORE_ONE",
+    "language1_981M": "P209_127_106",
+    "mainoccupationinc_384A": 40000.0,
+    "age": 29.0,
+    "maritalst_385M": "a7fcb6e5",
+    "requesttype_4525192L": "DEDUCTION_6",
+    "description_5085714M": "a55475b1"
+   },
+   "lignes": {
+    "train": 522596
+   }
+  },
+  "paquets": {
+   "tabpfn": {
+    "paquet": "tabpfn",
+    "derniere_version": "10.5.0",
+    "licence": "",
+    "auteur": "Prior Labs <opensource@priorlabs.ai>",
+    "source": ""
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
