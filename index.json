@@ -3,6 +3,84 @@
  "pocs": [
   {
    "jour": "2026-12-31",
+   "sujet_id": "system-one-kev-reranking-docs-non-juges",
+   "depot": "20261231_french_reranking_unjudged_holes_audit",
+   "titre": "L'écart reranker dédié / décideur oui-non en français résiste-t-il à la correction des passages non jugés ?",
+   "statut": "valide",
+   "niveau_sandbox": "reduit",
+   "echelle": "complete",
+   "materiel": "GPU T4 (Google Colab)",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "gpu",
+    "raison_materiel": "Qwen/Qwen3-1.7B (2.0 Md de paramètres) trop gros pour le CPU du sandbox",
+    "raison": ""
+   },
+   "iterations": 1,
+   "metrique_principale": "ndcg_at_10",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "Cross-encodeur bge-reranker-v2-m3",
+     "role": "reference",
+     "valeur": 0.2536142835728241,
+     "ic95": [
+      0.2039465562528285,
+      0.3076562523791994
+     ]
+    },
+    {
+     "nom": "Décideur oui/non « relevant »",
+     "role": "nouvelle",
+     "valeur": 0.20125905829525245,
+     "ic95": [
+      0.1536054940990296,
+      0.24992310772576593
+     ]
+    }
+   ],
+   "n_exemples": 150,
+   "jeu": "mteb/MIRACLRetrievalHardNegatives",
+   "synthese": "ndcg_at_10 : Décideur oui/non « relevant » 0,201 contre 0,254 pour Cross-encodeur bge-reranker-v2-m3 (150 exemples, GPU T4 (Google Colab)).",
+   "conclusion": "À l'échelle complète (150 requêtes, top 20 BM25, GPU), le cross-encodeur devance le décideur Qwen3-1.7B de 5,2 points de nDCG@10 en lecture standard (0,254 contre 0,201). En lecture condensée, l'écart tombe à environ 0,7 point, IC [-0,38 ; 1,83], et le placebo le ramène à environ 0,3 point. L'hypothèse « écart condensé supérieur à 5 points » est donc réfutée, et la formulation « needed » change peu le résultat (+0,3 point, IC [-0,61 ; 1,48], sur 75 requêtes). La conclusion reste fragile : environ 80 % du top 10 n'a jamais été jugé, le décideur n'ajoute pas plus de trous que le reranker (rapport de 1,04, contre environ 1,7 dans la source), et la relevance des trous n'est pas mesurée. L'écart est donc sensible aux trous, comme dans la source, mais on ne peut pas affirmer qu'il est nul. À l'échelle réduite, les trois systèmes partageaient le même top 10 et les chiffres ne valaient que pour le code.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "partiellement",
+   "en_bref": "L'avance du reranker dédié sur le décideur oui/non fond presque entièrement une fois les passages non jugés retirés. Mais ils dominent le top 10, la pertinence des trous n'est pas mesurée, et le décideur est petit : ce n'est pas une égalité démontrée.",
+   "libelle_metrique": "nDCG@10 (trous non pertinents)",
+   "reserves": [
+    "Environ quatre cinquièmes du top 10 n'ont jamais été jugés. L'avance du reranker dédié se réduit à moins d'un point une fois les trous corrigés, mais cette mesure est très incertaine. On ne peut pas conclure à une égalité des deux approches.",
+    "Le décideur ne ramène presque pas plus de passages non jugés que le reranker. L'explication « l'écart vient des trous » reste donc une hypothèse non vérifiée ici.",
+    "Le chiffre « placebo » ne confirme rien de plus que le condensé. Il surestime la part de l'écart due aux trous."
+   ],
+   "duree_minutes": 38.7,
+   "consommation": {
+    "claude:poc_code:system-one-kev-reranking-docs-non-juges": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 812.2,
+     "cout_equivalent_usd": 2.1637,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:system-one-kev-reranking-docs-non-juges": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 256.9,
+     "cout_equivalent_usd": 1.1909,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:system-one-kev-reranking-docs-non-juges": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 104.8,
+     "cout_equivalent_usd": 0.5583,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261231_french_reranking_unjudged_holes_audit",
+   "tentatives": 1
+  },
+  {
+   "jour": "2026-12-31",
    "sujet_id": "agents-harnais-appels-interrompus-histbound",
    "depot": "20261231_interrupted_tool_call_honest_report",
    "titre": "Un message d'état « issue inconnue » réduit-il les rejeux d'actions à effet de bord après un appel d'outil interrompu, chez un petit LLM à outils ?",
