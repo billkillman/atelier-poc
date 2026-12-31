@@ -5,10 +5,10 @@
  "depot": "20261231_tabpfn_missingness_shift_veto",
  "titre": "TabPFN-v2 et XGBoost résistent-ils à un changement de sens des valeurs manquantes entre contexte et lot, et un arbitre de blancs simplifié aide-t-il ?",
  "debut": "2026-12-31T04:06:53Z",
- "maj": "2026-12-31T04:59:06Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-31T05:00:36Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,63 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-31T04:59:06Z",
-   "fin": null
+   "fin": "2026-12-31T05:00:30Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-31T05:00:30Z",
+   "fin": "2026-12-31T05:00:36Z"
   }
  ],
- "progression": 0.975,
- "estimation_fin": "2026-12-31T05:02:06Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261231_tabpfn_missingness_shift_veto",
+  "depot": "20261231_tabpfn_missingness_shift_veto",
+  "en_bref": "Les deux modèles passent nettement sous le hasard quand les blancs s'inversent, et l'arbitre corrige en grande partie. Mais il dégrade un peu le cas naturel, et l'on ne sait pas si la détection apporte plus qu'une correction systématique.",
+  "synthese": "roc_auc : TabPFN-v2 + arbitre (TabVeto simplifié) 0,693 contre 0,035 pour TabPFN-v2 seul (ablation) (6000 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "roc_auc",
+  "libelle_metrique": "AUROC, lot au lien inversé",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "XGBoost réglé",
+    "role": "reference",
+    "valeur": 0.04087511111111111,
+    "ic95": [
+     0.03574565587757502,
+     0.045471387658200725
+    ]
+   },
+   {
+    "nom": "TabPFN-v2 seul (ablation)",
+    "role": "reference",
+    "valeur": 0.0350048888888889,
+    "ic95": [
+     0.030452421406947806,
+     0.03907741688760116
+    ]
+   },
+   {
+    "nom": "TabPFN-v2 + arbitre (TabVeto simplifié)",
+    "role": "nouvelle",
+    "valeur": 0.6930222222222223,
+    "ic95": [
+     0.6779013466300992,
+     0.7079980144378276
+    ]
+   }
+  ],
+  "n_exemples": 6000,
+  "jeu": "deburky/home-credit-credit-risk-model-stability",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
