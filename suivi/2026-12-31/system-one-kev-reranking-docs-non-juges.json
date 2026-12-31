@@ -5,10 +5,10 @@
  "depot": "20261231_french_reranking_unjudged_holes_audit",
  "titre": "L'écart reranker dédié / décideur oui-non en français résiste-t-il à la correction des passages non jugés ?",
  "debut": "2026-12-31T03:24:25Z",
- "maj": "2026-12-31T03:52:56Z",
+ "maj": "2026-12-31T03:53:44Z",
  "statut": "en_cours",
- "etape": "revue_prealable",
- "detail": "relecture de la méthode sur l'échelle réduite",
+ "etape": "complete",
+ "detail": "sur GPU GPU T4 (Google Colab)",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -30,15 +30,15 @@
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-31T03:52:56Z",
-   "fin": null
+   "fin": "2026-12-31T03:53:44Z"
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2026-12-31T03:53:44Z",
    "fin": null
   },
   {
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.249,
- "estimation_fin": "2026-12-31T06:26:56Z",
+ "progression": 0.254,
+ "estimation_fin": "2026-12-31T06:26:44Z",
  "resultat": null
 }
