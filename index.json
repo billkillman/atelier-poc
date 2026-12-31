@@ -3,6 +3,94 @@
  "pocs": [
   {
    "jour": "2026-12-31",
+   "sujet_id": "tabveto-tabpfn-valeurs-manquantes",
+   "depot": "20261231_tabpfn_missingness_shift_veto",
+   "titre": "TabPFN-v2 et XGBoost résistent-ils à un changement de sens des valeurs manquantes entre contexte et lot, et un arbitre de blancs simplifié aide-t-il ?",
+   "statut": "valide",
+   "niveau_sandbox": "complet",
+   "echelle": "complete",
+   "materiel": "GPU T4 (Google Colab)",
+   "echelle_complete": {
+    "statut": "valide",
+    "materiel_requis": "gpu",
+    "raison_materiel": "échelle complète estimée à 40 min sur CPU, au-delà du budget de 20 min",
+    "raison": ""
+   },
+   "iterations": 2,
+   "metrique_principale": "roc_auc",
+   "sens": "max",
+   "approches": [
+    {
+     "nom": "XGBoost réglé",
+     "role": "reference",
+     "valeur": 0.04087511111111111,
+     "ic95": [
+      0.03574565587757502,
+      0.045471387658200725
+     ]
+    },
+    {
+     "nom": "TabPFN-v2 seul (ablation)",
+     "role": "reference",
+     "valeur": 0.0350048888888889,
+     "ic95": [
+      0.030452421406947806,
+      0.03907741688760116
+     ]
+    },
+    {
+     "nom": "TabPFN-v2 + arbitre (TabVeto simplifié)",
+     "role": "nouvelle",
+     "valeur": 0.6930222222222223,
+     "ic95": [
+      0.6779013466300992,
+      0.7079980144378276
+     ]
+    }
+   ],
+   "n_exemples": 6000,
+   "jeu": "deburky/home-credit-credit-risk-model-stability",
+   "synthese": "roc_auc : TabPFN-v2 + arbitre (TabVeto simplifié) 0,693 contre 0,035 pour TabPFN-v2 seul (ablation) (6000 exemples, GPU T4 (Google Colab)).",
+   "conclusion": "À l'échelle complète (phase publique, GPU, 5 000 lignes de contexte, 3 tirages), XGBoost et TabPFN-v2 s'effondrent quand le lien blancs-étiquette s'inverse : AUROC d'environ 0,04 contre 0,98 au témoin, donc très en dessous du hasard. L'arbitre simplifié remonte TabPFN à 0,69 (+66 points, mais encore 29 sous le témoin) et se déclenche à raison sur les lots inversés, jamais sur le témoin. Sur le décalage temporel naturel, il perd 1,4 point (IC −1,9 à −0,9), donc le critère « pas plus d'un point » n'est pas tenu. Les intervalles sont trop étroits (3 contextes, mêmes colonnes) et des variantes de comparaison manquent, donc l'apport propre de l'arbitre reste à établir.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "partiellement",
+   "en_bref": "Les deux modèles passent nettement sous le hasard quand les blancs s'inversent, et l'arbitre corrige en grande partie. Mais il dégrade un peu le cas naturel, et l'on ne sait pas si la détection apporte plus qu'une correction systématique.",
+   "libelle_metrique": "AUROC, lot au lien inversé",
+   "reserves": [
+    "L'arbitre simplifié corrige à tort un décalage temporel réel mais bénin et y perd environ un point et demi d'AUROC. Le critère « ne rien perdre en conditions naturelles » n'est pas satisfait.",
+    "Les intervalles affichés ne reflètent que le hasard des lignes du lot. L'incertitude réelle, due au choix du contexte et des colonnes, est plus grande, surtout pour les écarts de l'ordre d'un point.",
+    "On ne sait pas si le gain vient de la détection par l'arbitre ou simplement du fait de neutraliser les blancs. Le gain de +66 points est gonflé par une base à l'envers : la méthode reste 29 points sous le témoin.",
+    "Le sens de l'effet (effondrement sous le hasard pour XGBoost comme pour TabPFN) est reproduit. Les amplitudes ne sont pas comparables à celles de la source et surestiment l'effet attendu en pratique."
+   ],
+   "duree_minutes": 53.7,
+   "consommation": {
+    "claude:poc_code:tabveto-tabpfn-valeurs-manquantes": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 670.0,
+     "cout_equivalent_usd": 1.796,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:tabveto-tabpfn-valeurs-manquantes": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 472.9,
+     "cout_equivalent_usd": 2.1971,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:tabveto-tabpfn-valeurs-manquantes": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 167.1,
+     "cout_equivalent_usd": 0.5985,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20261231_tabpfn_missingness_shift_veto",
+   "tentatives": 1
+  },
+  {
+   "jour": "2026-12-31",
    "sujet_id": "system-one-kev-reranking-docs-non-juges",
    "depot": "20261231_french_reranking_unjudged_holes_audit",
    "titre": "L'écart reranker dédié / décideur oui-non en français résiste-t-il à la correction des passages non jugés ?",
