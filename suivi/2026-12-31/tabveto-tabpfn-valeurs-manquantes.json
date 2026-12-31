@@ -5,10 +5,10 @@
  "depot": "20261231_tabpfn_missingness_shift_veto",
  "titre": "TabPFN-v2 et XGBoost résistent-ils à un changement de sens des valeurs manquantes entre contexte et lot, et un arbitre de blancs simplifié aide-t-il ?",
  "debut": "2026-12-31T04:06:53Z",
- "maj": "2026-12-31T04:26:21Z",
+ "maj": "2026-12-31T04:30:16Z",
  "statut": "en_cours",
  "etape": "essai",
- "detail": "itération 2 sur 3 : correction du notebook faite",
+ "detail": "itération 2 : phase publique sur le jeu public (échelle réduite, CPU)",
  "iteration": 2,
  "iterations_max": 3,
  "sous_progression": null,
@@ -56,7 +56,7 @@
    "fin": null
   }
  ],
- "progression": 0.275,
+ "progression": 0.308,
  "estimation_fin": "2026-12-31T05:54:03Z",
  "resultat": null
 }
