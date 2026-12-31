@@ -2,6 +2,34 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2026-12-31",
+   "sujet_id": "agents-harnais-appels-interrompus-histbound",
+   "depot": "20261231_interrupted_tool_call_honest_report",
+   "titre": "Un message d'état « issue inconnue » réduit-il les rejeux d'actions à effet de bord après un appel d'outil interrompu, chez un petit LLM à outils ?",
+   "statut": "echec",
+   "iterations": 3,
+   "raison": "la phase publique a échoué",
+   "cause": "methode",
+   "duree_minutes": 73.7,
+   "consommation": {
+    "claude:poc_code:agents-harnais-appels-interrompus-histbound": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 846.9,
+     "cout_equivalent_usd": 2.2408,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:agents-harnais-appels-interrompus-histbound": {
+     "appels": 4,
+     "echecs": 0,
+     "secondes": 2067.2,
+     "cout_equivalent_usd": 9.2281,
+     "recherches_web": 0
+    }
+   },
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-30",
    "sujet_id": "embeddings-compression-negation",
    "depot": "20261230_french_embedding_quantization_negation",
