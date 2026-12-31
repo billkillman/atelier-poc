@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "jour": "2026-12-31",
+ "sujet_id": "tabveto-tabpfn-valeurs-manquantes",
+ "depot": "20261231_tabpfn_missingness_shift_veto",
+ "titre": "TabPFN-v2 et XGBoost résistent-ils à un changement de sens des valeurs manquantes entre contexte et lot, et un arbitre de blancs simplifié aide-t-il ?",
+ "debut": "2026-12-31T04:06:53Z",
+ "maj": "2026-12-31T04:06:53Z",
+ "statut": "en_cours",
+ "etape": "ecriture",
+ "detail": "le modèle écrit le notebook : protocole, deux approches, évaluation",
+ "iteration": 0,
+ "iterations_max": 3,
+ "sous_progression": null,
+ "etapes": [
+  {
+   "code": "ecriture",
+   "libelle": "Écriture du notebook",
+   "statut": "en_cours",
+   "debut": "2026-12-31T04:06:53Z",
+   "fin": null
+  },
+  {
+   "code": "essai",
+   "libelle": "Exécution à échelle réduite",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue_prealable",
+   "libelle": "Relecture avant l'échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "complete",
+   "libelle": "Échelle complète",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "revue",
+   "libelle": "Revue de méthode",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  },
+  {
+   "code": "publication",
+   "libelle": "Publication",
+   "statut": "a_venir",
+   "debut": null,
+   "fin": null
+  }
+ ],
+ "progression": 0.0,
+ "estimation_fin": "2026-12-31T05:41:53Z",
+ "resultat": null
+}
