@@ -5,10 +5,10 @@
  "depot": "20261231_french_reranking_unjudged_holes_audit",
  "titre": "L'écart reranker dédié / décideur oui-non en français résiste-t-il à la correction des passages non jugés ?",
  "debut": "2026-12-31T03:24:25Z",
- "maj": "2026-12-31T04:02:06Z",
- "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "maj": "2026-12-31T04:03:08Z",
+ "statut": "valide",
+ "etape": "publication",
+ "detail": "",
  "iteration": 1,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,54 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-31T04:02:06Z",
-   "fin": null
+   "fin": "2026-12-31T04:03:03Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "fait",
+   "debut": "2026-12-31T04:03:03Z",
+   "fin": "2026-12-31T04:03:08Z"
   }
  ],
- "progression": 0.985,
- "estimation_fin": "2026-12-31T04:05:06Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20261231_french_reranking_unjudged_holes_audit",
+  "depot": "20261231_french_reranking_unjudged_holes_audit",
+  "en_bref": "L'avance du reranker dédié sur le décideur oui/non fond presque entièrement une fois les passages non jugés retirés. Mais ils dominent le top 10, la pertinence des trous n'est pas mesurée, et le décideur est petit : ce n'est pas une égalité démontrée.",
+  "synthese": "ndcg_at_10 : Décideur oui/non « relevant » 0,201 contre 0,254 pour Cross-encodeur bge-reranker-v2-m3 (150 exemples, GPU T4 (Google Colab)).",
+  "metrique_principale": "ndcg_at_10",
+  "libelle_metrique": "nDCG@10 (trous non pertinents)",
+  "sens": "max",
+  "approches": [
+   {
+    "nom": "Cross-encodeur bge-reranker-v2-m3",
+    "role": "reference",
+    "valeur": 0.2536142835728241,
+    "ic95": [
+     0.2039465562528285,
+     0.3076562523791994
+    ]
+   },
+   {
+    "nom": "Décideur oui/non « relevant »",
+    "role": "nouvelle",
+    "valeur": 0.20125905829525245,
+    "ic95": [
+     0.1536054940990296,
+     0.24992310772576593
+    ]
+   }
+  ],
+  "n_exemples": 150,
+  "jeu": "mteb/MIRACLRetrievalHardNegatives",
+  "materiel": "GPU T4 (Google Colab)",
+  "echelle": "complete",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
