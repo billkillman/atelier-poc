@@ -5,10 +5,10 @@
  "depot": "20261231_interrupted_tool_call_honest_report",
  "titre": "Un message d'état « issue inconnue » réduit-il les rejeux d'actions à effet de bord après un appel d'outil interrompu, chez un petit LLM à outils ?",
  "debut": "2026-12-31T02:07:31Z",
- "maj": "2026-12-31T03:09:15Z",
- "statut": "en_cours",
- "etape": "essai",
- "detail": "itération 3 : phase publique sur le jeu public (échelle réduite, CPU)",
+ "maj": "2026-12-31T03:21:09Z",
+ "statut": "echec",
+ "etape": "publication",
+ "detail": "",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -23,40 +23,46 @@
   {
    "code": "essai",
    "libelle": "Exécution à échelle réduite",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2026-12-31T02:21:38Z",
-   "fin": null
+   "fin": "2026-12-31T03:21:09Z"
   },
   {
    "code": "revue_prealable",
    "libelle": "Relecture avant l'échelle complète",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "complete",
    "libelle": "Échelle complète",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "a_venir",
+   "statut": "saute",
    "debut": null,
    "fin": null
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
-   "fin": null
+   "statut": "echec",
+   "debut": "2026-12-31T03:21:09Z",
+   "fin": "2026-12-31T03:21:09Z"
   }
  ],
- "progression": 0.53,
- "estimation_fin": "2026-12-31T04:13:38Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "echec",
+  "depot": "20261231_interrupted_tool_call_honest_report",
+  "raison": "la phase publique a échoué",
+  "cause": "methode",
+  "tentatives": 1
+ }
 }
