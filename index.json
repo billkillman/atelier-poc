@@ -2,6 +2,101 @@
  "version": 1,
  "pocs": [
   {
+   "jour": "2027-01-02",
+   "sujet_id": "tabulaire-anova-fonctionnelle-kumo",
+   "depot": "20270102_tabpfn_functional_anova_xgboost",
+   "titre": "Un score additif par ANOVA fonctionnelle sur modèle tabulaire gelé (TabPFN) perd-il beaucoup de précision face à XGBoost ?",
+   "statut": "valide",
+   "niveau_sandbox": "complet",
+   "echelle": "reduite",
+   "materiel": "CPU du sandbox",
+   "echelle_complete": {
+    "statut": "echec",
+    "materiel_requis": "cpu",
+    "raison_materiel": "TabPFN v2 fait environ 7 M de paramètres et s'utilise en contexte sans entraînement ; environ 100 à 200 petits ajustements sur 1 000 à 2 000 lignes et 1 à 2 variables, soit quelques minutes par découpage sur 2 cœurs : le CPU suffit.",
+    "raison": "délai dépassé (1200 s pour une cellule) (cellule 65, section new_approach)"
+   },
+   "iterations": 3,
+   "metrique_principale": "rmse",
+   "sens": "min",
+   "approches": [
+    {
+     "nom": "XGBoost",
+     "role": "reference",
+     "valeur": 0.6581556635326842,
+     "ic95": [
+      0.5828014364508741,
+      0.7331442173974687
+     ]
+    },
+    {
+     "nom": "fANOVA TabPFN + paires",
+     "role": "nouvelle",
+     "valeur": 0.6787092972359093,
+     "ic95": [
+      0.6126324857616191,
+      0.745857595758964
+     ]
+    },
+    {
+     "nom": "fANOVA TabPFN sans paire",
+     "role": "nouvelle",
+     "valeur": 0.6270319466973988,
+     "ic95": [
+      0.5745947955658908,
+      0.681058462089536
+     ]
+    },
+    {
+     "nom": "Splines additives (témoin)",
+     "role": "reference",
+     "valeur": 0.6727984055343066,
+     "ic95": [
+      0.6123949598372797,
+      0.7353581502723353
+     ]
+    }
+   ],
+   "n_exemples": 500,
+   "jeu": "gvlassis/california_housing (AUC : scikit-learn/credit-card-clients)",
+   "synthese": "rmse : fANOVA TabPFN sans paire 0,627 contre 0,673 pour Splines additives (témoin) (500 exemples, échelle réduite, CPU du sandbox).",
+   "conclusion": "À l'échelle réduite (200 lignes de développement, 4 variables, 1 découpage, TabPFN à la place de Kumo Small), le score additif sans paire obtient un RMSE de 0,627 sur California, contre 0,658 pour XGBoost. La version avec paires obtient 0,679. Sur le défaut de paiement, l'AUC est de 0,697 contre 0,716. Tous les intervalles se recouvrent, et ces chiffres ne permettent pas de trancher entre les approches. Rien ne fausse la comparaison par construction : mêmes données, mêmes entrées, XGBoost réglé par arrêt précoce, Shapley additifs vérifiés. La simulation de corrélation ne tient pas sur un seul échantillon par ρ. Le coût de la restriction additive face à un modèle libre n'est pas mesuré, et ces résultats ne se comparent pas à ceux de la source.",
+   "confiance": "moyenne",
+   "reproduit_la_source": "non_comparable",
+   "en_bref": "À cette petite échelle, le score additif lisible est proche de XGBoost, mais les écarts sont dans le bruit. On ne peut ni conclure qu'il ne coûte rien ni mesurer l'effet de la corrélation sur l'importance des variables.",
+   "libelle_metrique": "RMSE",
+   "reserves": [
+    "Le classement des approches à cette échelle est peu fiable : la différence entre le score additif et XGBoost est dans le bruit. Le chiffre ne dit pas que la lisibilité est gratuite.",
+    "Les erreurs de part d'importance affichées sont des moyennes sur deux niveaux de corrélation et sur un seul tirage. Elles ne permettent pas de dire si l'erreur augmente avec la corrélation ni quelle approche est la plus fidèle."
+   ],
+   "duree_minutes": 58.7,
+   "consommation": {
+    "claude:poc_code:tabulaire-anova-fonctionnelle-kumo": {
+     "appels": 1,
+     "echecs": 0,
+     "secondes": 901.5,
+     "cout_equivalent_usd": 2.4745,
+     "recherches_web": 0
+    },
+    "claude:poc_reparation:tabulaire-anova-fonctionnelle-kumo": {
+     "appels": 3,
+     "echecs": 0,
+     "secondes": 1194.7,
+     "cout_equivalent_usd": 5.3634,
+     "recherches_web": 0
+    },
+    "claude:poc_revue:tabulaire-anova-fonctionnelle-kumo": {
+     "appels": 2,
+     "echecs": 0,
+     "secondes": 126.9,
+     "cout_equivalent_usd": 0.6194,
+     "recherches_web": 0
+    }
+   },
+   "url": "https://github.com/billkillman/20270102_tabpfn_functional_anova_xgboost",
+   "tentatives": 1
+  },
+  {
    "jour": "2026-12-31",
    "sujet_id": "tabveto-tabpfn-valeurs-manquantes",
    "depot": "20261231_tabpfn_missingness_shift_veto",
