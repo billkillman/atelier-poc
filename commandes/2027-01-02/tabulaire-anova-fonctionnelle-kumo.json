@@ -1,0 +1,347 @@
+{
+ "version": 1,
+ "jour": "2027-01-02",
+ "sujet_id": "tabulaire-anova-fonctionnelle-kumo",
+ "depot": "20270102_tabpfn_functional_anova_xgboost",
+ "fiche": {
+  "sujet_id": "tabulaire-anova-fonctionnelle-kumo",
+  "titre": "Un modèle de fondation tabulaire gelé rend un score lisible en courbes, mais reste derrière CatBoost et Kumo libre",
+  "en_une_phrase": "Un modèle tabulaire pré-entraîné gelé (Kumo Small) sert à bâtir un score lisible, avec Shapley exacts. Mais il prédit moins bien que Kumo libre et CatBoost sur les données réelles ; preprint.",
+  "probleme": "Un score interne doit être explicable. Les Shapley usuels d'un modèle opaque sont approchés par échantillonnage. Ici, on cherche un modèle dont les composantes (courbes et surfaces) sont les vraies briques du score, tout en profitant d'un modèle de fondation tabulaire.",
+  "comment_ca_marche": "Le score est une somme : une constante, une courbe par variable et quelques surfaces pour des paires de variables (*ANOVA fonctionnelle*, décomposition unique d'une fonction en effets principaux et interactions).\n1. Pour chaque variable ou paire, on donne à Kumo Small (modèle tabulaire pré-entraîné, gelé) des exemples étiquetés ; il prédit sur une grille de 24 quantiles par variable (*apprentissage en contexte*, sans réentraînement).\n2. Chaque surface est « purifiée » : on retire ses moyennes marginales, pour ne pas compter deux fois les effets principaux.\n3. Un classement par résidus sélectionne jusqu'à trois paires.\n4. Des coefficients, estimés par régression ridge (pénalisée) ou par boosting (corrections successives des résidus), pondèrent les courbes.\n5. Les valeurs de Shapley (part de chaque variable dans une prédiction) se calculent exactement depuis les tables.",
+  "demarche_experimentale": "Simulations à six variables corrélées (10 échantillons de 500 observations, test de 1 024) et deux jeux réels : California Housing (3 découpages, 1 000 observations) et cancer du sein Wisconsin (3 découpages). Comparaison à spline, EBM, CatBoost et Kumo non restreint.",
+  "resultats": [
+   {
+    "metrique": "RMSE test simulation avec 2 interactions (plus bas = mieux)",
+    "valeur": "0,650 (paires autorisées) ; 0,771 (effets principaux seuls)",
+    "comparaison": "CatBoost 0,602 ; EBM 3 paires 0,575 ; Kumo non restreint 0,580",
+    "conditions": "10 réplicats, prédicteurs corrélés (ρ=0,5), bruit 0,5",
+    "citation": "Mean RMSE fell from 0.771 to 0.650 (Table 2)."
+   },
+   {
+    "metrique": "RMSE California Housing (unité 100 000 $)",
+    "valeur": "0,5729 avec paires",
+    "comparaison": "CatBoost 0,5552 ; EBM 3 paires 0,5725 ; Kumo non restreint 0,4643",
+    "conditions": "3 découpages, 1 000 observations de développement",
+    "citation": "Unrestricted Kumo gave the lowest average loss on both data sets."
+   },
+   {
+    "metrique": "Erreur de part d'importance (points de %) et part de X1",
+    "valeur": "1,95 (ρ=0) à 9,15 (ρ=0,9) ; X1 : 52,0 % contre 32,9 % réel",
+    "comparaison": "Erreur de prédiction quasi inchangée (RMSE 0,565 → 0,560)",
+    "conditions": "Régressions additives simulées, 10 échantillons",
+    "citation": "At the higher correlation, X1 received 52.0% of the fitted variance on average, compared with a true share of 32.9%."
+   }
+  ],
+  "limites": [
+   "Les auteurs reconnaissent que Kumo non restreint a la meilleure perte moyenne sur les deux jeux réels ; la comparaison ne mesure pas le coût de la restriction.",
+   "Avec variables corrélées, de bonnes prédictions cachent de mauvaises courbes : les erreurs se compensent, et l'importance des variables est faussée (52,0 % contre 32,9 %).",
+   "Petits jeux (1 000 observations, 3 découpages chevauchants), pas de XGBoost, pas de données internes ni françaises ; preprint non relu, sélection des paires instable (Wisconsin)."
+  ],
+  "chiffres_cles": [
+   {
+    "valeur": "0,771 → 0,650",
+    "libelle": "RMSE test (plus bas = mieux) sans puis avec interactions, simulation avec deux interactions"
+   },
+   {
+    "valeur": "0,573 vs 0,464",
+    "libelle": "RMSE California Housing, en 100 000 $ : modèle lisible contre Kumo non restreint"
+   },
+   {
+    "valeur": "52,0 % vs 32,9 %",
+    "libelle": "Part de variance attribuée à X1 contre part réelle, prédicteurs corrélés (ρ=0,9)"
+   }
+  ],
+  "affirmations_cles": [
+   {
+    "affirmation": "Le score est une somme de courbes et de surfaces issues d'appels à Kumo utilisant une ou deux variables, avec des Shapley exacts.",
+    "citation": "Each call to Kumo uses one or two predictors. [...] They also give exact Shapley values and each predictor's share of the fitted score variance."
+   },
+   {
+    "affirmation": "Autoriser des paires réduit le RMSE de 0,771 à 0,650 dans la simulation avec interactions.",
+    "citation": "Mean RMSE fell from 0.771 to 0.650 (Table 2)."
+   },
+   {
+    "affirmation": "Kumo non restreint obtient la meilleure perte moyenne sur les deux jeux réels.",
+    "citation": "Unrestricted Kumo gave the lowest average loss on both data sets."
+   },
+   {
+    "affirmation": "Sous forte corrélation, la prédiction reste bonne alors que l'importance des variables est mal estimée.",
+    "citation": "At the higher correlation, X1 received 52.0% of the fitted variance on average, compared with a true share of 32.9%."
+   },
+   {
+    "affirmation": "Sur California Housing, le modèle avec paires (0,5729) est derrière CatBoost (0,5552).",
+    "citation": "TFM-fANOVA, pairs allowed | 0.5729 | 0.1174 [...] CatBoost | 0.5552 | 0.1172"
+   },
+   {
+    "affirmation": "Un lisseur à noyau gaussien a fait mieux que Kumo scalaire avec les vraies paires, dans les 20 échantillons.",
+    "citation": "A Gaussian kernel smoother gave lower test error than scalar Kumo in all 20 samples when we estimated the coefficients in the same way."
+   }
+  ],
+  "glossaire": [
+   {
+    "terme": "Modèle de fondation tabulaire (TFM)",
+    "definition": "Réseau pré-entraîné sur de nombreux jeux de données tabulaires, qui prédit sur un nouveau jeu à partir d'exemples fournis, sans réentraînement."
+   },
+   {
+    "terme": "ANOVA fonctionnelle",
+    "definition": "Décomposition unique d'une fonction en constante, effets de chaque variable et interactions de paires, sous une distribution de référence où les variables sont indépendantes."
+   },
+   {
+    "terme": "Valeurs de Shapley",
+    "definition": "Part de chaque variable dans une prédiction individuelle ; elles s'additionnent à l'écart entre la prédiction et la valeur de base."
+   },
+   {
+    "terme": "Apprentissage en contexte",
+    "definition": "Le modèle gelé prédit à partir d'exemples étiquetés fournis au moment de la requête, sans mise à jour de ses poids."
+   },
+   {
+    "terme": "Purification",
+    "definition": "Retrait des moyennes marginales d'une surface, pour que l'interaction ne contienne plus d'effet d'une seule variable."
+   },
+   {
+    "terme": "EBM",
+    "definition": "Explainable Boosting Machine : modèle additif à base d'arbres, avec quelques interactions de paires, lisible courbe par courbe."
+   },
+   {
+    "terme": "RMSE",
+    "definition": "Racine de l'erreur quadratique moyenne de prédiction : plus bas = mieux."
+   }
+  ],
+  "sources": [
+   {
+    "titre": "Functional ANOVA Regression with a Frozen Tabular Foundation Model",
+    "url": "https://arxiv.org/abs/2612.49434",
+    "type": "primaire",
+    "date": "2026-12-30"
+   }
+  ],
+  "date_publication": {
+   "date": "2026-12-30",
+   "source": "arxiv.org"
+  }
+ },
+ "plan": {
+  "titre": "Un score additif par ANOVA fonctionnelle sur modèle tabulaire gelé (TabPFN) perd-il beaucoup de précision face à XGBoost ?",
+  "hypothese": "Le score additif (courbes 1D + au plus 3 paires) construit sur TabPFN v2 gelé reste à moins de 8 % de RMSE relatif d'XGBoost sur California Housing (1 000 lignes de développement) et à moins de 0,02 d'AUC sur le défaut de paiement, avec des Shapley exacts ; l'erreur de part d'importance augmente avec la corrélation des variables.",
+  "reference": {
+   "nom": "XGBoost",
+   "description": "Régresseur et classifieur XGBoost à arbres, non contraint, réglage modéré.",
+   "implementation": "xgboost.XGBRegressor / XGBClassifier (API scikit-learn), n_estimators via arrêt précoce sur validation interne, max_depth 4 à 6, learning_rate 0.05.",
+   "modeles_hf": [],
+   "modeles_hf_sandbox": [],
+   "entrainement": "autre",
+   "service_phase2": "aucun"
+  },
+  "nouvelle": {
+   "nom": "fANOVA additive sur TabPFN v2 gelé",
+   "description": "Score = constante + courbes par variable + jusqu'à 3 surfaces de paires, chacune obtenue par apprentissage en contexte d'un modèle tabulaire gelé sur une grille de quantiles, purifiée puis pondérée par ridge ; Shapley exacts lus sur les tables.",
+   "implementation": "Paquet tabpfn (version 2.0.x, poids téléchargés depuis Prior-Labs/TabPFN-v2-reg et TabPFN-v2-clf). Pour chaque variable, TabPFN est ajusté sur (x_j, y) et prédit sur 24 quantiles ; pour les paires sélectionnées par classement des résidus, grille 24x24 ; purification des marges ; coefficients par sklearn RidgeCV ; classification en logit de la probabilité ; Shapley exacts par formule additive (effets principaux + moitié de chaque interaction). Variante témoin : modèle additif à splines (sklearn SplineTransformer + Ridge).",
+   "modeles_hf": [
+    "Prior-Labs/TabPFN-v2-reg",
+    "Prior-Labs/TabPFN-v2-clf"
+   ],
+   "modeles_hf_sandbox": [],
+   "entrainement": "aucun",
+   "service_phase2": "aucun"
+  },
+  "jeu_public": {
+   "hub_id": "gvlassis/california_housing",
+   "config": "default",
+   "split_evaluation": "test",
+   "split_entrainement": "train",
+   "colonnes_utiles": "MedInc, HouseAge, AveRooms, AveBedrms, Population, AveOccup, Latitude, Longitude, MedHouseVal (cible)",
+   "representativite": "Variables numériques corrélées et cible continue identiques à la source, permettant de mesurer le coût de la restriction additive et la fidélité des importances ; second jeu scikit-learn/credit-card-clients (défaut de paiement, 30 000 lignes, groupes de variables corrélées) pour la classification de type scoring.",
+   "ecarts_donnees_reelles": "Données américaines (1990) et taïwanaises (2005), non françaises ; pas de déséquilibre fort ; TabPFN remplace Kumo Small (architecture et résultats non identiques) ; variables sensibles du jeu de crédit (SEX, MARRIAGE, EDUCATION) à exclure ; 1 000 lignes de développement, donc résultats spécifiques au régime petit échantillon.",
+   "jeux_explores": [
+    {
+     "nom": "gvlassis/california_housing",
+     "url": "https://huggingface.co/datasets/gvlassis/california_housing",
+     "acces": "hub_libre",
+     "adequation": "Jeu exact de la source, 16 640/2 000/2 000 lignes, RMSE comparables.",
+     "decision": "retenu",
+     "raison": "Chargeable, MIT, permet d'ajouter XGBoost."
+    },
+    {
+     "nom": "scikit-learn/credit-card-clients",
+     "url": "https://huggingface.co/datasets/scikit-learn/credit-card-clients",
+     "acces": "hub_libre",
+     "adequation": "30 000 lignes, défaut binaire, variables corrélées, CC0.",
+     "decision": "retenu",
+     "raison": "Second jeu de type scoring, licence la plus sûre."
+    },
+    {
+     "nom": "TabArena/BeyondArena",
+     "url": "https://huggingface.co/datasets/TabArena/BeyondArena",
+     "acces": "hub_libre",
+     "adequation": "Nombreux jeux de crédit (HELOC, Give Me Some Credit).",
+     "decision": "ecarte",
+     "raison": "Configuration non chargeable par le moteur et licences jeu par jeu."
+    },
+    {
+     "nom": "mstz/heloc",
+     "url": "https://huggingface.co/datasets/mstz/heloc",
+     "acces": "hub_libre",
+     "adequation": "Référence d'explicabilité du crédit, 10 459 lignes.",
+     "decision": "ecarte",
+     "raison": "Licence floue, variable de score externe à retirer ; jeu secondaire suffisant."
+    },
+    {
+     "nom": "scikit-learn/breast-cancer-wisconsin",
+     "url": "https://huggingface.co/datasets/scikit-learn/breast-cancer-wisconsin",
+     "acces": "hub_libre",
+     "adequation": "Second jeu réel de la source, 569 lignes.",
+     "decision": "ecarte",
+     "raison": "Médical, presque saturé, trop petit pour départager."
+    },
+    {
+     "nom": "algcache/GiveMeSomeCredit",
+     "url": "https://huggingface.co/datasets/algcache/GiveMeSomeCredit",
+     "acces": "telechargement_libre",
+     "adequation": "150 000 emprunteurs, déséquilibré.",
+     "decision": "ecarte",
+     "raison": "Zip illisible par le serveur de jeux, licence absente."
+    }
+   ]
+  },
+  "metriques": [
+   "rmse",
+   "r2",
+   "roc_auc",
+   "mean_abs_shapley_error_vs_xgboost_treeshap",
+   "importance_share_error",
+   "fit_seconds"
+  ],
+  "metrique_principale": "rmse",
+  "sens": "min",
+  "protocole": "California : 3 découpages aléatoires d'un sous-échantillon de développement de 1 000 lignes (train), évaluation sur tout le split test ; crédit : mêmes principes avec 2 000 lignes de développement et 5 000 lignes de test. Modèles : XGBoost, spline additive, fANOVA TabPFN sans paire puis avec jusqu'à 3 paires. Tests appariés par découpage (bootstrap des différences de RMSE). Étude de corrélation : simulation à 6 variables avec rho de 0 à 0,9 pour l'erreur de part d'importance. Échelle réduite : 200 lignes de développement, 1 découpage, 4 variables, 100 lignes de test.",
+  "niveau_sandbox": "complet",
+  "adaptation_sandbox": "",
+  "dependances": [
+   "tabpfn==2.0.9"
+  ],
+  "phase2": {
+   "donnees": [
+    {
+     "colonne": "customer_id",
+     "type": "string",
+     "description": "Identifiant pseudonymisé pour découper par client"
+    },
+    {
+     "colonne": "observation_date",
+     "type": "date",
+     "description": "Date d'observation, pour découpage temporel"
+    },
+    {
+     "colonne": "feature_1..feature_n",
+     "type": "float/catégorie",
+     "description": "Variables explicatives (30 au plus, sans variable sensible)"
+    },
+    {
+     "colonne": "target",
+     "type": "int",
+     "description": "Défaut observé à l'horizon défini (0/1)"
+    }
+   ],
+   "volume_conseille": "10 000 à 50 000 observations, au moins 500 événements de défaut, 30 variables au plus.",
+   "metriques_metier": "AUC, Gini, KS, taux de défaut par décile, stabilité des courbes d'un découpage à l'autre, écart de contribution par variable avec XGBoost + TreeSHAP.",
+   "garde_fous": "Comparer à volume identique ; exclure variables sensibles et proxys ; ne pas conclure sans découpage temporel hors période ; usage exploratoire, pas de mise en production d'un score crédit (AI Act, haut risque).",
+   "prescriptions": [
+    "Au moins 500 défauts dans le jeu de développement",
+    "Découpage temporel avec période de test postérieure, sans client commun",
+    "Variables décrites dans un dictionnaire, valeurs manquantes codées explicitement",
+    "Exclure variables sensibles (sexe, origine, etc.) et variables postérieures à la décision (fuite)",
+    "Au moins 3 découpages ou rééchantillonnages pour mesurer la variance",
+    "Poids de TabPFN copiés dans un dossier local, sans accès Internet"
+   ],
+   "preparation": "Extraire les dossiers de crédit historiques avec leur issue observée à horizon fixe, joindre les variables disponibles à la date de décision, pseudonymiser, filtrer les variables sensibles, puis échantillonner en conservant la proportion de défauts."
+  },
+  "duree_estimee_minutes": 15,
+  "analyse_materiel": "TabPFN v2 fait environ 7 M de paramètres et s'utilise en contexte sans entraînement ; environ 100 à 200 petits ajustements sur 1 000 à 2 000 lignes et 1 à 2 variables, soit quelques minutes par découpage sur 2 cœurs : le CPU suffit.",
+  "type_exemples": "courts"
+ },
+ "faits": {
+  "modeles": {
+   "Prior-Labs/TabPFN-v2-reg": {
+    "id": "Prior-Labs/TabPFN-v2-reg",
+    "sha": "02a44705ff7790b50cded404bc59adb94da456a1",
+    "tache": "tabular-regression",
+    "bibliotheque": "tabpfn",
+    "parametres": null,
+    "licence": "other",
+    "code_distant": false,
+    "langues": []
+   },
+   "Prior-Labs/TabPFN-v2-clf": {
+    "id": "Prior-Labs/TabPFN-v2-clf",
+    "sha": "275f19d2add9c2c0de38f9ebaded3856599fa2e7",
+    "tache": "tabular-classification",
+    "bibliotheque": "tabpfn",
+    "parametres": null,
+    "licence": "other",
+    "code_distant": false,
+    "langues": []
+   }
+  },
+  "jeu": {
+   "id": "gvlassis/california_housing",
+   "config": "default",
+   "splits": [
+    "train",
+    "validation",
+    "test"
+   ],
+   "licence": "mit",
+   "colonnes": {
+    "MedInc": "Value",
+    "HouseAge": "Value",
+    "AveRooms": "Value",
+    "AveBedrms": "Value",
+    "Population": "Value",
+    "AveOccup": "Value",
+    "Latitude": "Value",
+    "Longitude": "Value",
+    "MedHouseVal": "Value"
+   },
+   "exemple": {
+    "MedInc": 8.3252,
+    "HouseAge": 41.0,
+    "AveRooms": 6.984126984126984,
+    "AveBedrms": 1.0238095238095237,
+    "Population": 322.0,
+    "AveOccup": 2.5555555555555554,
+    "Latitude": 37.88,
+    "Longitude": -122.23,
+    "MedHouseVal": 4.526
+   },
+   "lignes": {
+    "train": 16640,
+    "validation": 2000,
+    "test": 2000
+   }
+  },
+  "paquets": {
+   "tabpfn==2.0.9": {
+    "paquet": "tabpfn",
+    "derniere_version": "10.5.0",
+    "licence": "",
+    "auteur": "Prior Labs <opensource@priorlabs.ai>",
+    "source": ""
+   }
+  }
+ },
+ "moteurs": {
+  "poc_code": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_reparation": {
+   "sdk": "claude",
+   "modele": "claude-opus-5-5"
+  },
+  "poc_revue": {
+   "sdk": "claude",
+   "modele": "claude-sonnet-5-5"
+  }
+ }
+}
