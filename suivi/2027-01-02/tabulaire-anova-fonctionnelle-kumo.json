@@ -5,10 +5,10 @@
  "depot": "20270102_tabpfn_functional_anova_xgboost",
  "titre": "Un score additif par ANOVA fonctionnelle sur modèle tabulaire gelé (TabPFN) perd-il beaucoup de précision face à XGBoost ?",
  "debut": "2027-01-02T02:05:06Z",
- "maj": "2027-01-02T03:02:52Z",
+ "maj": "2027-01-02T03:03:47Z",
  "statut": "en_cours",
- "etape": "revue",
- "detail": "revue de méthode : fuites, équité, validité statistique, fidélité",
+ "etape": "publication",
+ "detail": "dépôt public créé seulement si l'expérience est validée",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -44,19 +44,19 @@
   {
    "code": "revue",
    "libelle": "Revue de méthode",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2027-01-02T03:02:52Z",
-   "fin": null
+   "fin": "2027-01-02T03:03:47Z"
   },
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "a_venir",
-   "debut": null,
+   "statut": "en_cours",
+   "debut": "2027-01-02T03:03:47Z",
    "fin": null
   }
  ],
- "progression": 0.976,
- "estimation_fin": "2027-01-02T03:05:52Z",
+ "progression": 0.984,
+ "estimation_fin": "2027-01-02T03:05:47Z",
  "resultat": null
 }
