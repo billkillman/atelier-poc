@@ -5,10 +5,10 @@
  "depot": "20270102_tabpfn_functional_anova_xgboost",
  "titre": "Un score additif par ANOVA fonctionnelle sur modèle tabulaire gelé (TabPFN) perd-il beaucoup de précision face à XGBoost ?",
  "debut": "2027-01-02T02:05:06Z",
- "maj": "2027-01-02T03:03:47Z",
- "statut": "en_cours",
+ "maj": "2027-01-02T03:03:53Z",
+ "statut": "valide",
  "etape": "publication",
- "detail": "dépôt public créé seulement si l'expérience est validée",
+ "detail": "",
  "iteration": 3,
  "iterations_max": 3,
  "sous_progression": null,
@@ -51,12 +51,65 @@
   {
    "code": "publication",
    "libelle": "Publication",
-   "statut": "en_cours",
+   "statut": "fait",
    "debut": "2027-01-02T03:03:47Z",
-   "fin": null
+   "fin": "2027-01-02T03:03:53Z"
   }
  ],
- "progression": 0.984,
- "estimation_fin": "2027-01-02T03:05:47Z",
- "resultat": null
+ "progression": 1.0,
+ "estimation_fin": null,
+ "resultat": {
+  "statut": "valide",
+  "url": "https://github.com/billkillman/20270102_tabpfn_functional_anova_xgboost",
+  "depot": "20270102_tabpfn_functional_anova_xgboost",
+  "en_bref": "À cette petite échelle, le score additif lisible est proche de XGBoost, mais les écarts sont dans le bruit. On ne peut ni conclure qu'il ne coûte rien ni mesurer l'effet de la corrélation sur l'importance des variables.",
+  "synthese": "rmse : fANOVA TabPFN sans paire 0,627 contre 0,673 pour Splines additives (témoin) (500 exemples, échelle réduite, CPU du sandbox).",
+  "metrique_principale": "rmse",
+  "libelle_metrique": "RMSE",
+  "sens": "min",
+  "approches": [
+   {
+    "nom": "XGBoost",
+    "role": "reference",
+    "valeur": 0.6581556635326842,
+    "ic95": [
+     0.5828014364508741,
+     0.7331442173974687
+    ]
+   },
+   {
+    "nom": "fANOVA TabPFN + paires",
+    "role": "nouvelle",
+    "valeur": 0.6787092972359093,
+    "ic95": [
+     0.6126324857616191,
+     0.745857595758964
+    ]
+   },
+   {
+    "nom": "fANOVA TabPFN sans paire",
+    "role": "nouvelle",
+    "valeur": 0.6270319466973988,
+    "ic95": [
+     0.5745947955658908,
+     0.681058462089536
+    ]
+   },
+   {
+    "nom": "Splines additives (témoin)",
+    "role": "reference",
+    "valeur": 0.6727984055343066,
+    "ic95": [
+     0.6123949598372797,
+     0.7353581502723353
+    ]
+   }
+  ],
+  "n_exemples": 500,
+  "jeu": "gvlassis/california_housing (AUC : scikit-learn/credit-card-clients)",
+  "materiel": "CPU du sandbox",
+  "echelle": "reduite",
+  "confiance": "moyenne",
+  "tentatives": 1
+ }
 }
